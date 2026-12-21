@@ -1,19 +1,19 @@
 # Release tag: the tag goes out with the release PR.
 #
-# A release PR bumps VERSION (bun run version:auto). When it merges into main, this
+# A release PR bumps VERSION (bun run version:auto). When it merges into master, this
 # workflow checks the release (versions agree, changelog notes, a bump that covers the
 # Conventional Commits since the last tag), tags the merge commit vX.Y.Z and calls
 # release.yml with that tag, which builds the Android APK and AAB and creates a DRAFT release.
 #
 # A push that leaves VERSION at an already tagged version does nothing. A tag pushed with
 # the workflow token does not start other workflows, so release.yml is called directly
-# instead of waiting for the tag push. Run it by hand (on main) to retry a release whose
+# instead of waiting for the tag push. Run it by hand (on master) to retry a release whose
 # tag was never created.
 name: Release tag
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: [VERSION]
   workflow_dispatch:
 
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   tag:
     name: Tag the new version
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

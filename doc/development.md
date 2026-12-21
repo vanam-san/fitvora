@@ -183,13 +183,13 @@ tag, and the largest one wins:
 Workflows live in `.github/workflows/`. They use Bun only, and every action is pinned to a
 commit SHA.
 
-- **CI (`ci.yml`):** on every pull request and push to `main`. It runs lint, typecheck, tests,
+- **CI (`ci.yml`):** on every pull request and push to `master`. It runs lint, typecheck, tests,
   build and `release:check`. A Linux job then runs `cargo fmt --check`, clippy and `cargo test`
   (Fitvora is Android only, so nothing is packaged for Linux). It also builds an
   installable arm64 debug APK (see below).
 - **Android build (`android-build.yml`):** shared by CI and the release, so both build Android
   the same way. It caches Gradle's downloads with `gradle/actions/setup-gradle` (GitHub's cache
-  only): runs on `main` save the cache, and pull requests and tags only read it. Gradle retries
+  only): runs on `master` save the cache, and pull requests and tags only read it. Gradle retries
   rate-limited (HTTP 429) downloads up to 8 times, starting 2 seconds apart.
 - **Debug APK from CI:** open a CI run (Actions → CI), download the `android-arm64-debug-apk`
   artifact and install `Fitvora_<version>_arm64-v8a_debug.apk`, for example with
@@ -201,14 +201,14 @@ commit SHA.
   1. On a branch, run `bun run version:auto` (check it first with `--dry-run`), commit and open a
      PR titled `chore(release): vX.Y.Z`. CI's `release:check` confirms the bump matches the
      commits.
-  2. Merge it. **`release-tag.yml`** runs because `VERSION` changed on `main`. It skips a
+  2. Merge it. **`release-tag.yml`** runs because `VERSION` changed on `master`. It skips a
      version that is already tagged, runs `release:check --release --tag vX.Y.Z`, tags the merge
      commit and pushes the tag, then calls `release.yml` with it. A tag pushed with the workflow
      token starts no other workflow, so the call is direct and the release runs once.
   3. Publish the draft release on GitHub once you have checked it.
 
   Do not push release tags by hand. If the tag job failed before tagging, fix the cause and run
-  Release tag again by hand on `main` (Actions → Release tag → Run workflow). A tag pushed by
+  Release tag again by hand on `master` (Actions → Release tag → Run workflow). A tag pushed by
   hand still starts `release.yml` directly, as before.
 - **Release (`release.yml`):** called by `release-tag.yml` with the tag, or started by a pushed
   `vX.Y.Z` tag. The workflow then:
@@ -236,7 +236,7 @@ commit SHA.
   Without the Android signing secrets it still builds, with the APK and AAB marked `_unsigned`.
   You can start it on a branch to test workflow changes before merging
   (`gh workflow run release.yml --ref <branch>`). Run one before merging a release PR that
-  changes the build; a release run reads the Gradle cache that `main` saved.
+  changes the build; a release run reads the Gradle cache that `master` saved.
 
 **Signing secrets** (repository → Settings → Secrets and variables → Actions). The Android
 release secrets are required for a release; the debug keystore secret is optional. Without the
@@ -284,7 +284,7 @@ base64 -w0 debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_BASE64
   `docker/android.Dockerfile` and `JAVA_VERSION` in `android-build.yml` together.
 - **The Android job fails with "Received status code 429 from server: Too Many Requests":**
   Maven Central rate-limited the runner. Gradle already retried; re-run the failed job
-  (Actions → the run → Re-run failed jobs). Once a run on `main` has saved the Gradle cache,
+  (Actions → the run → Re-run failed jobs). Once a run on `master` has saved the Gradle cache,
   later runs download far less.
 - **A CI debug APK won't install ("signatures do not match"):** each CI run signs with a new
   debug key unless the `ANDROID_DEBUG_KEYSTORE_BASE64` secret is set. Uninstall the previous

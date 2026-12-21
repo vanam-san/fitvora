@@ -3,8 +3,9 @@
 One entry per commit: commit ID, changed paths with status, and a short description grounded in
 the diff. Generated from `git log` and `git show --name-status`.
 
-**History boundary:** the repository was created with `git init` on branch `main` and has **no
-commits yet**. The upstream history this project starts from lives in its source repositories:
+**History boundary:** the repository was created with `git init`; its default branch is `master`
+and its first commit is `efae1a5`. The upstream history this project starts from lives in its
+source repositories:
 
 - [tauri-vue-starter](https://github.com/vanam-san/tauri-vue-starter) at `3fed3e7` (v1.1.0), copied
   with `git archive HEAD`;
@@ -13,10 +14,19 @@ commits yet**. The upstream history this project starts from lives in its source
 - [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the feature source (no files
   copied yet; its migrations are ported in Phase 2).
 
-## Uncommitted — Phase 1: scaffold Fitvora for Android
+## Uncommitted — use `master` as the default branch
 
-Not yet committed; reconcile this entry with its commit ID on the next refresh. All paths are
-new (`A`) relative to the empty repository. Main groups:
+Not yet committed; reconcile this entry with its commit ID on the next refresh.
+
+- **Changed paths:** `M` `.github/workflows/ci.yml`, `.github/workflows/release-tag.yml`,
+  `.github/ISSUE_TEMPLATE/config.yml`, `SECURITY.md`, `doc/development.md`,
+  `doc/technical-log.md`.
+- The branch was renamed from `main` to `master`. CI, the release-tag workflow, the issue
+  template link and the docs now name `master`.
+
+## efae1a5 — feat: scaffold Fitvora as an Android-only Tauri app
+
+Phase 1. 512 paths, all added (`A`) to the empty repository. Main groups:
 
 - **App identity:** `VERSION` (1.0.0), `package.json` (name `fitvora`, Android build scripts,
   desktop-only and showcase dependencies removed), `bun.lock`, `src-tauri/Cargo.toml` (crate
@@ -44,7 +54,7 @@ new (`A`) relative to the empty repository. Main groups:
 - **Tests:** `src/__tests__/navigation.test.ts` (rewritten for Fitvora's sections, bottom bar and
   start pages), `src/__tests__/time.test.ts`, `src/__tests__/appearance.test.ts`.
 - **Toolchain and CI:** `compose.yaml`, `docker/{toolchain,android}.Dockerfile`,
-  `scripts/**`, `.github/workflows/{ci,android-build,release-tag,release}.yml` (branch `main`),
+  `scripts/**`, `.github/workflows/{ci,android-build,release-tag,release}.yml` (branch `master`),
   `eslint.config.js`.
 - **Docs:** `README.md`, `PROJECT_SHEET.md` (decisions D1–D9, sections, phases), `AGENTS.md`,
   `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`, `.github/ISSUE_TEMPLATE/*`,

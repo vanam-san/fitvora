@@ -2,12 +2,12 @@
 
 ## Supported versions
 
-Security fixes are made on the `main` branch and shipped in the next release. Only the latest
+Security fixes are made on the `master` branch and shipped in the next release. Only the latest
 release receives fixes.
 
 | Version | Supported |
 |---|---|
-| Latest release / `main` | ✅ |
+| Latest release / `master` | ✅ |
 | Older releases | ❌ |
 
 ## Reporting a vulnerability
