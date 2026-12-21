@@ -1,0 +1,32 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Least-privilege permissions for the main window. Local-only: no shell, no HTTP, no clipboard. Files are reached only through a dialog the user answers. Android-only APIs are granted in mobile.json.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "log:default",
+
+    "allow-app-info",
+    "allow-kv-load",
+    "allow-kv-set",
+    "allow-kv-remove",
+
+    "os:allow-platform",
+    "os:allow-version",
+    "os:allow-os-type",
+    "os:allow-family",
+    "os:allow-arch",
+    "os:allow-locale",
+
+    "dialog:allow-open",
+    "dialog:allow-save",
+
+    "fs:allow-read-file",
+    "fs:allow-read-text-file",
+    "fs:allow-write-file",
+    "fs:allow-write-text-file",
+    "fs:allow-stat",
+    "fs:allow-exists"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "Android/iOS only: lets the back-button handler leave the app at the start of the history, and shows local reminders (no push, no network).",
+  "windows": ["main"],
+  "platforms": ["android", "iOS"],
+  "permissions": [
+    "core:app:allow-exit",
+    "notification:allow-is-permission-granted",
+    "notification:allow-permission-state",
+    "notification:allow-request-permission",
+    "notification:allow-notify"
+  ]
+}

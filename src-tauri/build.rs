@@ -1,0 +1,12 @@
+/// App commands listed here get generated `allow-<command>` permissions. Once an
+/// app manifest is declared, a command is only callable from a window whose
+/// capability grants it (see `capabilities/*.json`).
+const COMMANDS: &[&str] = &["app_info", "kv_load", "kv_set", "kv_remove"];
+
+fn main() {
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),
+    )
+    .expect("failed to run tauri-build");
+}
