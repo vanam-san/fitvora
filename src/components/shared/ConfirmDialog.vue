@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -9,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
 </script>
 
@@ -22,9 +21,8 @@ import { confirmState, settleConfirm } from '@/composables/useConfirm'
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel @click="settleConfirm(false)">{{ confirmState.cancelLabel }}</AlertDialogCancel>
-        <AlertDialogAction :class="confirmState.destructive ? buttonVariants({ variant: 'destructive' }) : ''" @click="settleConfirm(true)">
-          {{ confirmState.confirmLabel }}
-        </AlertDialogAction>
+        <!-- Not AlertDialogAction: that closes the dialog first, which counts as cancelling. -->
+        <Button :variant="confirmState.destructive ? 'destructive' : 'default'" @click="settleConfirm(true)">{{ confirmState.confirmLabel }}</Button>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
