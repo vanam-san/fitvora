@@ -23,6 +23,13 @@ export function parseDecimal(text: string): number | null {
   return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null
 }
 
+/** A stored weight as shown in the chosen unit, without conversion noise. */
+export const displayWeight = (kg: number, unit: WeightUnit) => Math.round(fromKilograms(kg, unit) * 100) / 100
+
+/** A number for an input: no thousands separators, which `parseDecimal` does not read. */
+export const formatPlain = (value: number, locale: string) =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(value)
+
 // Two decimals keep 1.25 kg plates exact and hide conversion noise.
 const format = (value: number, locale: string) =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)

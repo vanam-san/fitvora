@@ -31,4 +31,7 @@ projects' histories are in their own changelogs.
 - Workout summary with new records; edit, repeat, move, share or delete a workout.
 - History as a month calendar or a list of past and planned workouts, with a filter for one category
   or exercise.
+- 1RM calculator with five formulas and your estimated best weight for 2 to 15 reps.
+- Set calculator: percentages of a weight, rounded to the plates you have.
+- Plate calculator for your own bar and plates, in kilograms or pounds.
 - A choice of Monday or Sunday as the first day of the week in calendars.

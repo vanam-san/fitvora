@@ -14,9 +14,27 @@ source repositories:
 - [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the feature source; its exercise
   list is the source of `0003_exercise_catalog.sql`.
 
-## Uncommitted — Phase 5: calendar and history
+## Uncommitted — Phase 6: calculators
 
 Not yet committed; reconcile this entry with its commit ID on the next refresh.
+
+- **Logic:** `A` `src/lib/oneRepMax.ts` (five formulas and their inverse), `src/lib/plates.ts`
+  (closest loads with the fewest plates).
+- **Screens:** `A` `src/pages/tools/{ToolsPage,ToolPage,OneRepMaxCalculator,SetCalculator,PlateCalculator}.vue`,
+  `src/pages/tools/descriptions.ts`,
+  `src/components/tools/LoadCard.vue`, `src/components/forms/{FormulaSelect,WeightField}.vue`,
+  `src/composables/{useBarbell,useQueryNumber,useUnitText}.ts`; `M` `src/router/pages.ts`,
+  `src/lib/units.ts`, `src/components/workout/SetRow.vue` (its unit formatting and parsing moved to
+  `useUnitText`).
+- **Settings:** `M` `src/config/settings.ts` (formula, bar and plates),
+  `src/pages/settings/GeneralSettings.vue`.
+- **Tests:** `A` `src/__tests__/{tools,tools-pages}.test.ts`.
+- **Docs:** `M` `README.md`, `CHANGELOG.md`, `PROJECT_SHEET.md` (D4, D5, Data),
+  `doc/{architecture,development,technical-log}.md`.
+
+## 03b1237 — feat: add the workout history calendar, list and filter
+
+Phase 5.
 
 - **Rust core:** `M` `src-tauri/src/database/workouts.rs` (history by date range and by page, with a
   filter), `src-tauri/src/models/mod.rs`, `src-tauri/src/commands/workouts.rs`,

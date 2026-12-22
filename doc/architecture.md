@@ -10,8 +10,8 @@ flowchart TB
     subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
-      Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, settings, setup, SectionPage placeholders"]
-      Components["components/ — ui (shadcn-vue), layout, shared, training, workout, charts, forms"]
+      Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, tools, settings, setup, SectionPage placeholders"]
+      Components["components/ — ui (shadcn-vue), layout, shared, training, workout, tools, charts, forms"]
       Stores["stores/ — Pinia: workout, exercises, routines, plan, appearance, settings, setup, ui"]
       Services["services/ — storage, db, reminders, restAlert, native, errors"]
       Router --> Layouts --> Pages --> Components
@@ -83,7 +83,13 @@ flowchart TB
   six weeks it shows. Weekly plan days come from the plan query, from today on only, because the plan
   keeps no earlier versions; a day whose routine is already logged or planned is left out, and a
   filter hides them all.
-- **Units** are converted only for display and input, in `lib/units.ts`.
+- **Tools** (`pages/tools/`) are calculators that need no database, so they also work in a plain
+  browser. `lib/oneRepMax.ts` holds the formulas. `lib/plates.ts` finds the closest loads with the
+  fewest plates by looking at every weight that can be made. Typed values are kept in the route's
+  query, weights in kilograms (`composables/useQueryNumber.ts`), which is also how one calculator
+  opens another. The formula, bar and plates are settings.
+- **Units** are converted only for display and input, in `lib/units.ts` and
+  `composables/useUnitText.ts`. Bar and plate sizes are never converted; each unit has its own.
 - **Errors** not handled where they happen reach `services/errors.ts`, which logs them and shows
   a toast; a page that fails to render is replaced by an error card.
 

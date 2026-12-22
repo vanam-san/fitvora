@@ -1,3 +1,5 @@
+import { ONE_REP_MAX_FORMULAS, type OneRepMaxFormula } from '@/lib/oneRepMax'
+import { DEFAULT_BAR, DEFAULT_PLATES, MAX_BAR, PLATE_SIZES } from '@/lib/plates'
 import { DISTANCE_UNITS, WEIGHT_UNITS, type DistanceUnit, type WeightUnit } from '@/lib/units'
 
 export const LOCALES = [
@@ -39,6 +41,11 @@ export interface AppSettings {
   planReminder: boolean
   /** Local time of that notification, `HH:MM`. */
   planReminderTime: string
+  oneRepMaxFormula: OneRepMaxFormula
+  /** Weight of the empty bar, in each unit itself (PROJECT_SHEET D4). */
+  bar: Record<WeightUnit, number>
+  /** Available plate sizes, heaviest first, in each unit itself. */
+  plates: Record<WeightUnit, number[]>
 }
 
 export const REST_SECONDS = { min: 15, max: 3600, step: 15 } as const
@@ -63,6 +70,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   restNotify: true,
   planReminder: false,
   planReminderTime: '07:00',
+  oneRepMaxFormula: 'epley',
+  bar: { ...DEFAULT_BAR },
+  plates: { kg: [...DEFAULT_PLATES.kg], lb: [...DEFAULT_PLATES.lb] },
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -72,11 +82,23 @@ export const isRestSeconds = (v: unknown): v is number =>
 
 export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
+export const isBarWeight = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= MAX_BAR
+
 /** Validate persisted settings field by field; unknown or invalid values fall back to defaults. */
 export function sanitizeSettings(raw: unknown): AppSettings {
   const v = isObject(raw) ? raw : {}
   const d = DEFAULT_SETTINGS
   const bool = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
+  const bars = isObject(v.bar) ? v.bar : {}
+  const bar = (unit: WeightUnit): number => {
+    const value = bars[unit]
+    return isBarWeight(value) ? value : d.bar[unit]
+  }
+  const saved = isObject(v.plates) ? v.plates : {}
+  const plates = (unit: WeightUnit): number[] => {
+    const list = saved[unit]
+    return Array.isArray(list) ? PLATE_SIZES[unit].filter((size) => list.includes(size)) : [...d.plates[unit]]
+  }
   return {
     locale: LOCALES.some((l) => l.id === v.locale) ? (v.locale as LocaleId) : d.locale,
     weekStartsOn: v.weekStartsOn === 0 || v.weekStartsOn === 1 ? v.weekStartsOn : d.weekStartsOn,
@@ -93,5 +115,8 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     restNotify: bool(v.restNotify, d.restNotify),
     planReminder: bool(v.planReminder, d.planReminder),
     planReminderTime: isTime(v.planReminderTime) ? v.planReminderTime : d.planReminderTime,
+    oneRepMaxFormula: ONE_REP_MAX_FORMULAS.find((f) => f.id === v.oneRepMaxFormula)?.id ?? d.oneRepMaxFormula,
+    bar: { kg: bar('kg'), lb: bar('lb') },
+    plates: { kg: plates('kg'), lb: plates('lb') },
   }
 }

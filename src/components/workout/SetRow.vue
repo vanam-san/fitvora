@@ -5,9 +5,9 @@ import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { useUnitText } from '@/composables/useUnitText'
 import type { SetItem } from '@/composables/useWorkoutEditor'
 import { hasReps } from '@/lib/exercises'
-import { fromKilograms, fromMetres, parseDecimal, toKilograms, toMetres } from '@/lib/units'
 import { MISSING_RESULT, hasResult } from '@/lib/workout'
 import { useSettingsStore } from '@/stores/settings'
 import type { ExerciseType } from '@/types/training'
@@ -22,25 +22,15 @@ const prefs = useSettingsStore()
 const title = computed(() => `${props.exerciseName}, set ${props.index + 1}`)
 const noteOpen = ref(false)
 
-const plain = (value: number) =>
-  new Intl.NumberFormat(prefs.locale, { maximumFractionDigits: 2, useGrouping: false }).format(value)
-const within = (value: number | null, max: number) => (value !== null && value <= max ? value : null)
-const weight = {
-  format: (kg: number) => plain(fromKilograms(kg, prefs.settings.weightUnit)),
-  parse: (text: string) => {
-    const value = parseDecimal(text)
-    return value === null ? null : within(toKilograms(value, prefs.settings.weightUnit), 2000)
-  },
-}
-const distance = {
-  format: (m: number) => plain(fromMetres(m, prefs.settings.distanceUnit)),
-  parse: (text: string) => {
-    const value = parseDecimal(text)
-    return value === null ? null : within(toMetres(value, prefs.settings.distanceUnit), 1_000_000)
-  },
-}
+const { weight, distance } = useUnitText()
 const reps = { format: String, parse: (text: string) => (/^\d{1,4}$/.test(text.trim()) ? Number(text) : null) }
-const time = { format: formatDuration, parse: (text: string) => within(parseDuration(text), 604_800) }
+const time = {
+  format: formatDuration,
+  parse: (text: string) => {
+    const seconds = parseDuration(text)
+    return seconds !== null && seconds <= 604_800 ? seconds : null
+  },
+}
 
 function toggle() {
   if (!set.value.done && !hasResult(set.value)) {

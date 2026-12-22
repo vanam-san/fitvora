@@ -32,6 +32,10 @@ export const SECTION_PAGES: Record<string, SectionPages> = {
     detail: () => import('@/pages/routines/RoutinePage.vue'),
   },
   plan: { index: () => import('@/pages/plan/WeeklyPlanPage.vue') },
+  tools: {
+    index: () => import('@/pages/tools/ToolsPage.vue'),
+    child: () => import('@/pages/tools/ToolPage.vue'),
+  },
   settings: { index: () => import('@/pages/settings/SettingsPage.vue') },
 }
 

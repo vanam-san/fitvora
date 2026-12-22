@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
+import FormulaSelect from '@/components/forms/FormulaSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -13,7 +14,7 @@ const store = useSettingsStore()
 const confirm = useConfirm()
 
 async function resetSettings() {
-  if (!(await confirm({ title: 'Reset settings?', description: 'General, unit, rest timer and training reminder settings return to their defaults. Appearance is kept.', confirmLabel: 'Reset' }))) return
+  if (!(await confirm({ title: 'Reset settings?', description: 'General, unit, rest timer, training reminder and calculator settings return to their defaults. Appearance is kept.', confirmLabel: 'Reset' }))) return
   store.reset()
   toast.success('Settings reset')
 }
@@ -60,6 +61,13 @@ async function resetSettings() {
               <SelectItem value="0">Sunday</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <Label for="formula">1RM formula</Label>
+            <p class="text-muted-foreground text-sm">Used to estimate your one-rep max.</p>
+          </div>
+          <FormulaSelect id="formula" class="w-40" />
         </div>
         <div class="flex items-center justify-between gap-4">
           <div>

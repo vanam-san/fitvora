@@ -25,8 +25,8 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 | D1 | **Android only.** No desktop build; the starter's tray, desktop capability and Windows, macOS and Linux packaging are removed. The browser preview stays for development. |
 | D2 | **Local only.** No account, sync, telemetry or network calls at runtime. Release builds have no `INTERNET` permission, and the CSP allows no remote origin. |
 | D3 | **No Android backup.** `allowBackup=false` and data extraction rules that exclude everything. Data leaves the phone only as a backup or export file the user saves, or as the text of a workout the user shares. |
-| D4 | **Units.** Weights are stored in kilograms, distances in metres and times in seconds. Kilograms or pounds and kilometres or miles are display settings. |
-| D5 | **1RM formula.** Epley by default; Brzycki, Lombardi and others can be chosen in Settings. |
+| D4 | **Units.** Weights are stored in kilograms, distances in metres and times in seconds. Kilograms or pounds and kilometres or miles are display settings. Bar and plate sizes are the exception: they are equipment made in one unit, so they are kept for kilograms and for pounds, each in its own unit. |
+| D5 | **1RM formula.** Epley by default; Brzycki, Lombardi, O'Conner and Wathan can be chosen in Settings. |
 | D6 | **Weight check-in.** Every N days, counted from the last weigh-in by default; "Fixed day" counts from a chosen start date instead. Shown as a notification and as a pop-up when the app opens. |
 | D7 | **Alarms.** The rest timer needs exact alarms to end on time in the background, so the app has the exact-alarm permission; training and check-in reminders use the same alarms. Reminders are set again after the phone restarts, a rest alert is not. |
 | D8 | **Navigation.** The bottom bar has Today, History, Progress and Body, plus More, which opens the drawer with every other section (Nutrition, Exercises, Routines, Weekly plan, Goals, Tools, Statistics, Records, Settings). |
@@ -64,8 +64,8 @@ has and which graphs and records apply.
 SQLite in the app's data folder, changed only through numbered migrations and parameterized
 queries. The schema is Fitvora's own (D9): exercises with categories, types and favourites; routines
 with supersets and the weekly plan; workouts; nutrition; body measurements; and goals. The
-built-in exercise list comes from fittrack. Unit, theme and rest timer choices are settings, not
-tables.
+built-in exercise list comes from fittrack. Unit, theme, rest timer and
+calculator choices are settings, not tables.
 
 ## Delivery phases
 
