@@ -9,11 +9,12 @@ import ThemeSwitcher from './ThemeSwitcher.vue'
 const ui = useUiStore()
 const { section, slug } = useActiveSection()
 
-const title = computed(() => {
-  const child = slug.value ? section.value?.children?.find((c) => c.slug === slug.value) : undefined
-  return child?.title ?? section.value?.title ?? 'Fitvora'
-})
-const subtitle = computed(() => (slug.value ? section.value?.title : undefined))
+// Settings names the open page in its own tabs, so the bar shows only the section there.
+const child = computed(() =>
+  section.value?.id === 'settings' ? undefined : section.value?.children?.find((c) => c.slug === slug.value),
+)
+const title = computed(() => child.value?.title ?? section.value?.title ?? 'Fitvora')
+const subtitle = computed(() => (child.value ? section.value?.title : undefined))
 </script>
 
 <template>
@@ -24,7 +25,7 @@ const subtitle = computed(() => (slug.value ? section.value?.title : undefined))
       </Button>
       <div class="min-w-0 flex-1 px-1">
         <p v-if="subtitle" class="text-muted-foreground truncate text-[11px] leading-tight">{{ subtitle }}</p>
-        <h1 class="truncate text-base leading-tight font-semibold">{{ title }}</h1>
+        <h1 class="truncate text-base leading-normal font-semibold">{{ title }}</h1>
       </div>
       <Button variant="ghost" size="icon" class="size-11" aria-label="Search" @click="ui.commandPaletteOpen = true">
         <SearchIcon class="size-5" />

@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
+import { useAdaptiveLayout } from '@/composables/usePlatform'
 
 defineProps<{
   title: string
   description?: string
   icon?: Component
 }>()
+
+// On phones the top bar already shows the page title.
+const { isMobile } = useAdaptiveLayout()
 </script>
 
 <template>
@@ -18,8 +22,8 @@ defineProps<{
         <component :is="icon" class="size-5" />
       </div>
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold tracking-tight">{{ title }}</h1>
-        <p v-if="description" class="text-muted-foreground mt-1 text-sm">{{ description }}</p>
+        <h1 v-if="!isMobile" class="text-2xl font-semibold tracking-tight">{{ title }}</h1>
+        <p v-if="description" class="text-muted-foreground text-sm md:mt-1">{{ description }}</p>
       </div>
     </div>
     <div v-if="$slots.actions" class="flex shrink-0 flex-wrap gap-2">

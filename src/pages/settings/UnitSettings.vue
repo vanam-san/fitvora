@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 <template>
   <Card>
     <CardHeader>
-      <CardTitle class="text-base">Units</CardTitle>
+      <CardTitle class="text-base">Weight and distance</CardTitle>
       <CardDescription>You can switch at any time. What you have logged stays the same and is shown in the new units.</CardDescription>
     </CardHeader>
     <CardContent><UnitFields /></CardContent>
