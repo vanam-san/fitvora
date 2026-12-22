@@ -116,11 +116,11 @@ src/
   composables/          platform detection, app info, native actions, breadcrumbs
   layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
                         browser preview)
-  pages/                SectionPage (phase placeholders), settings
+  pages/                SectionPage (phase placeholders), settings, first-run setup
   router/               routes generated from the navigation config
   services/             storage adapter (SQLite/localStorage), typed Rust commands, plugin wrappers,
                         global error handling
-  stores/               Pinia stores (appearance, settings, ui)
+  stores/               Pinia stores (appearance, settings, setup, ui)
   styles/               Tailwind 4 entry, design tokens, accent palettes
 src-tauri/
   src/commands/         Tauri commands (app, db)

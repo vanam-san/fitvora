@@ -30,7 +30,7 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 | D6 | **Weight check-in.** Every N days, counted from the last weigh-in by default; "Fixed day" counts from a chosen start date instead. Shown as a notification and as a pop-up when the app opens. |
 | D7 | **Reminders** use inexact alarms (no exact-alarm permission) and are set again after the phone restarts. |
 | D8 | **Navigation.** The bottom bar has Today, History, Progress and Body, plus More, which opens the drawer with every other section (Nutrition, Exercises, Routines, Weekly plan, Goals, Tools, Statistics, Records, Settings). |
-| D9 | **fittrack import.** A JSON export from the fittrack desktop app imports into Fitvora. |
+| D9 | **fittrack is a feature source only.** Fitvora has its own database schema; fittrack data and exports are not supported. |
 
 ## Sections
 
@@ -52,7 +52,7 @@ delivered shows an "In development — Phase N" page.
 | Tools | 1RM, set (percentage) and plate calculators | 6 |
 | Statistics | Totals by workout, week, month, year or custom dates | 9 |
 | Personal records | Best result for each exercise and the newest records | 9 |
-| Settings | General, Appearance and About now; units, rest timer and data settings from Phase 2 | 1–2 |
+| Settings | General, Units, Rest timer, Appearance and About; export, import and backup from Phase 10 | 1–2, 10 |
 
 ### Exercise types
 
@@ -62,9 +62,10 @@ has and which graphs and records apply.
 ### Data
 
 SQLite in the app's data folder, changed only through numbered migrations and parameterized
-queries. fittrack's migrations 001–006 (exercise catalog, workouts, sets, nutrition, weight,
-settings) are ported first; Fitvora's own migrations add categories, exercise types,
-favourites, supersets, goals, measurement types, timer settings and the weekly plan.
+queries. The schema is Fitvora's own (D9): exercises with categories, types and favourites; routines
+with supersets and the weekly plan; workouts; nutrition; body measurements; and goals. The
+built-in exercise list comes from fittrack. Unit, theme and rest timer choices are settings, not
+tables.
 
 ## Delivery phases
 
@@ -75,7 +76,7 @@ and stops for the owner's review.
 | Phase | Work | Gate |
 |---|---|---|
 | 1 | Scaffold from the starter; rename to Fitvora; Android only; Android project, manifests without network access in release, backup off; Docker toolchain; dumbbell icon | Checks pass; a debug APK builds |
-| 2 | Data layer (fittrack migrations, new migrations), settings for units, theme and rest timer, first-run setup | Migrations tested; settings persist |
+| 2 | Data layer (Fitvora's own schema and migrations), settings for units, theme and rest timer, first-run setup | Migrations tested; settings persist |
 | 3 | Exercises, routines, supersets, weekly plan with swap, skip and training-day reminder | CRUD and plan tests |
 | 4 | Workout logging for every exercise type, sets done, notes, supersets, copy, move, reorder and share, timing, rest timer with vibration, sound and notification, workout summary | Logging tests; timer survives the app going to the background |
 | 5 | Calendar and history | History tests |
@@ -83,4 +84,4 @@ and stops for the owner's review.
 | 7 | Nutrition | Nutrition tests |
 | 8 | Body tracking and the weight check-in reminder (notification and pop-up) | Body and reminder tests |
 | 9 | Progress graphs, rep records, statistics by period, goals, fittrack's analytics and dashboard | Analytics tests |
-| 10 | CSV and JSON export and import, SQLite backup and restore with the Android file picker, fittrack import, emulator check script, CI, README, user guide, CHANGELOG and `doc/` | Import and export round trips; emulator check on Android |
+| 10 | CSV and JSON export and import, SQLite backup and restore with the Android file picker, emulator check script, CI, README, user guide, CHANGELOG and `doc/` | Import and export round trips; emulator check on Android |

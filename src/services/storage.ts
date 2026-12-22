@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { isTauri } from '@/composables/usePlatform'
-import { SETTINGS_STORAGE_KEY } from '@/config/settings'
+import { SETTINGS_STORAGE_KEY, SETUP_STORAGE_KEY } from '@/config/settings'
 import { db, errorMessage, type Namespace } from './db'
 
 /**
@@ -95,7 +95,7 @@ export const appStorage = {
 }
 
 function isMigratableKey(key: string): boolean {
-  return key === SETTINGS_STORAGE_KEY
+  return key === SETTINGS_STORAGE_KEY || key === SETUP_STORAGE_KEY
 }
 
 /**

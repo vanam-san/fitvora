@@ -17,3 +17,12 @@ export function formatRelativeTime(date: Date | string, now = new Date(), locale
   }
   return rtf.format(0, 'second')
 }
+
+/** Whole seconds as a clock: `1:30`, or `1:05:00` from an hour up. */
+export function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds))
+  const two = (n: number) => String(n).padStart(2, '0')
+  const minutes = Math.floor(s / 60)
+  if (minutes < 60) return `${minutes}:${two(s % 60)}`
+  return `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(s % 60)}`
+}

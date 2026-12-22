@@ -10,10 +10,13 @@ import { useBackDismiss } from '@/composables/useBackDismiss'
 import { useAdaptiveLayout } from '@/composables/usePlatform'
 import { errorMessage } from '@/services/db'
 import { isChunkLoadError, reloadOnceForChunkError, reportError } from '@/services/errors'
+import FirstRunSetup from '@/pages/setup/FirstRunSetup.vue'
 import { useAppearanceStore } from '@/stores/appearance'
+import { useSetupStore } from '@/stores/setup'
 
 // Instantiating the store applies the persisted theme immediately.
 const appearance = useAppearanceStore()
+const setup = useSetupStore()
 const { layout } = useAdaptiveLayout()
 // Android back button: close overlays, then go back, then leave the app.
 useBackDismiss()
@@ -51,9 +54,12 @@ const MobileLayout = asyncLayout(() => import('@/layouts/MobileLayout.vue'))
 
 <template>
   <TooltipProvider :delay-duration="300">
-    <MobileLayout v-if="layout === 'mobile'" />
-    <DesktopLayout v-else />
-    <CommandPalette />
+    <FirstRunSetup v-if="!setup.done" />
+    <template v-else>
+      <MobileLayout v-if="layout === 'mobile'" />
+      <DesktopLayout v-else />
+      <CommandPalette />
+    </template>
     <ConfirmDialog />
     <Toaster
       :theme="appearance.isDark ? 'dark' : 'light'"

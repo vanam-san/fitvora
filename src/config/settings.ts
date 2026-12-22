@@ -1,3 +1,5 @@
+import { DISTANCE_UNITS, WEIGHT_UNITS, type DistanceUnit, type WeightUnit } from '@/lib/units'
+
 export const LOCALES = [
   { id: 'en-US', label: 'English (United States)' },
   { id: 'en-GB', label: 'English (United Kingdom)' },
@@ -25,9 +27,21 @@ export interface AppSettings {
   startPage: string
   motion: MotionPreference
   confirmDeletes: boolean
+  weightUnit: WeightUnit
+  distanceUnit: DistanceUnit
+  /** Rest used when a routine does not set its own, in seconds. */
+  restSeconds: number
+  restAutoStart: boolean
+  restVibrate: boolean
+  restSound: boolean
+  restNotify: boolean
 }
 
+export const REST_SECONDS = { min: 15, max: 3600, step: 15 } as const
+
 export const SETTINGS_STORAGE_KEY = 'fitvora:settings'
+/** Set once first-run setup is finished or skipped. Kept apart so "Reset settings" does not clear it. */
+export const SETUP_STORAGE_KEY = 'fitvora:setup-done'
 
 export const DEFAULT_SETTINGS: AppSettings = {
   locale: 'en-US',
@@ -36,9 +50,19 @@ export const DEFAULT_SETTINGS: AppSettings = {
   startPage: '/',
   motion: 'system',
   confirmDeletes: true,
+  weightUnit: 'kg',
+  distanceUnit: 'km',
+  restSeconds: 90,
+  restAutoStart: true,
+  restVibrate: true,
+  restSound: true,
+  restNotify: true,
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+export const isRestSeconds = (v: unknown): v is number =>
+  Number.isInteger(v) && (v as number) >= REST_SECONDS.min && (v as number) <= REST_SECONDS.max
 
 /** Validate persisted settings field by field; unknown or invalid values fall back to defaults. */
 export function sanitizeSettings(raw: unknown): AppSettings {
@@ -52,5 +76,12 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     startPage: START_PAGES.some((p) => p.path === v.startPage) ? (v.startPage as string) : d.startPage,
     motion: v.motion === 'reduce' || v.motion === 'full' || v.motion === 'system' ? v.motion : d.motion,
     confirmDeletes: bool(v.confirmDeletes, d.confirmDeletes),
+    weightUnit: WEIGHT_UNITS.find((u) => u === v.weightUnit) ?? d.weightUnit,
+    distanceUnit: DISTANCE_UNITS.find((u) => u === v.distanceUnit) ?? d.distanceUnit,
+    restSeconds: isRestSeconds(v.restSeconds) ? v.restSeconds : d.restSeconds,
+    restAutoStart: bool(v.restAutoStart, d.restAutoStart),
+    restVibrate: bool(v.restVibrate, d.restVibrate),
+    restSound: bool(v.restSound, d.restSound),
+    restNotify: bool(v.restNotify, d.restNotify),
   }
 }

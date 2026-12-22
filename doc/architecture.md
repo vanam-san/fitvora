@@ -10,9 +10,9 @@ flowchart TB
     subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
-      Pages["pages/ — SectionPage placeholders, settings"]
+      Pages["pages/ — SectionPage placeholders, settings, setup"]
       Components["components/ — ui (shadcn-vue), layout, shared, charts, forms"]
-      Stores["stores/ — Pinia: appearance, settings, ui"]
+      Stores["stores/ — Pinia: appearance, settings, setup, ui"]
       Services["services/ — storage, db, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
@@ -51,9 +51,13 @@ flowchart TB
   `SectionPage.vue`, which shows the phase its screens land in.
 - **Layouts.** `MobileLayout` is the Android app (top bar, bottom bar with More, drawer).
   `DesktopLayout` (sidebar and top bar) is used only by a wide browser preview.
-- **Settings and appearance** are Pinia stores persisted through `services/storage.ts`, which
-  keeps them in SQLite through the `kv_*` commands and falls back to `localStorage` in a plain
-  browser.
+- **Settings** are a Pinia store persisted through `services/storage.ts`, which keeps them in
+  SQLite through the `kv_*` commands and falls back to `localStorage` in a plain browser.
+  **Appearance** always uses `localStorage`, because `index.html` reads it before the first paint.
+- **First-run setup** (`pages/setup/FirstRunSetup.vue`) replaces the layout in `App.vue` until it
+  is finished or skipped. The `setup` store records that under its own key, so resetting the
+  settings does not show it again.
+- **Units** are converted only for display and input, in `lib/units.ts`.
 - **Errors** not handled where they happen reach `services/errors.ts`, which logs them and shows
   a toast; a page that fails to render is replaced by an error card.
 
@@ -62,10 +66,29 @@ flowchart TB
 - `lib.rs` registers the plugins and the commands and opens the database in the app data folder
   at startup.
 - `database/migrations.rs` applies the numbered SQL files in `src-tauri/migrations/` in a
-  transaction and refuses a database from a newer app version. Phase 1 has one table,
-  `settings` (key, value, updated_at).
+  transaction and refuses a database from a newer app version. The tables are listed
+  below; only `settings` has commands so far.
 - `database/repo.rs` reads and writes settings with parameterized queries and size limits.
 - Every command is listed in `build.rs` and granted in `capabilities/default.json`.
+
+### Schema
+
+Weights are kilograms, distances metres, durations seconds, days local `YYYY-MM-DD` text and
+instants Unix milliseconds.
+
+| Migration | Tables |
+|---|---|
+| `0001_init` | `settings` |
+| `0002_exercises` | `exercise_categories`, `exercises` |
+| `0003_exercise_catalog` | rows only: 9 categories and 170 built-in exercises |
+| `0004_routines` | `routines`, `routine_exercises`, `weekly_plan`, `weekly_plan_days`, `weekly_plan_changes` |
+| `0005_workouts` | `workouts`, `workout_exercises`, `workout_sets` |
+| `0006_nutrition` | `foods`, `food_entries` |
+| `0007_body` | `measurement_types` (body weight included), `measurements` |
+| `0008_goals` | `exercise_goals`, `measurement_goals`, `targets` |
+
+Workouts copy the exercise name and type, and food entries copy the preset, so deleting a routine,
+exercise or food does not change history.
 
 ## Android
 

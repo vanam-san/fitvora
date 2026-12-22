@@ -9,8 +9,9 @@ the only JavaScript runtime. It started from
 [tauri-vue-starter](https://github.com/vanam-san/tauri-vue-starter) and brings the features of the
 desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 
-> **Status:** in development, toward version 1.0.0. Phase 1 (the app shell, settings and Android
-> build) is done; the sections below are built in Phases 2–10. See
+> **Status:** in development, toward version 1.0.0. Phases 1 and 2 (the app shell, Android
+> build, database, settings and first-run setup) are done; the sections below are built in
+> Phases 3–10. See
 > [PROJECT_SHEET.md](PROJECT_SHEET.md) for the full scope and plan.
 
 ## Features (planned for 1.0.0)
@@ -25,8 +26,7 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
   few days.
 - **Nutrition:** a daily journal of meals, snacks and drinks.
 - **Tools:** 1RM, set and plate calculators.
-- **Your data:** CSV and JSON export and import, a full backup and restore, and import of fittrack
-  desktop exports.
+- **Your data:** CSV and JSON export and import, and a full backup and restore.
 
 ## Development
 

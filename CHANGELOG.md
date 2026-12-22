@@ -16,3 +16,7 @@ projects' histories are in their own changelogs.
   Android 13 and later).
 - Settings for start page, motion, deletion prompts, theme, accent colour and text size, kept on
   the phone.
+- First-run setup for units, theme and rest between sets; it can be skipped.
+- Kilograms or pounds and kilometres or miles, changeable at any time in Settings.
+- Rest timer preferences: default rest, automatic start, vibration, sound and notification. They
+  take effect when workout logging arrives.

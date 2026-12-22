@@ -8,6 +8,8 @@ import { useActiveSection } from '@/composables/useActiveSection'
 import AboutSettings from './AboutSettings.vue'
 import AppearanceSettings from './AppearanceSettings.vue'
 import GeneralSettings from './GeneralSettings.vue'
+import RestTimerSettings from './RestTimerSettings.vue'
+import UnitSettings from './UnitSettings.vue'
 
 const settings = findSection('settings')!
 const { slug } = useActiveSection()
@@ -15,6 +17,8 @@ const current = computed(() => settings.children?.find((c) => c.slug === slug.va
 
 const pages: Record<string, Component> = {
   general: GeneralSettings,
+  units: UnitSettings,
+  'rest-timer': RestTimerSettings,
   appearance: AppearanceSettings,
   about: AboutSettings,
 }

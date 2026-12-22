@@ -11,12 +11,26 @@ source repositories:
   with `git archive HEAD`;
 - [cuneva](https://github.com/vanam-san/cuneva), whose Docker toolchain, scripts, workflows,
   storage services and Android manifests were copied and renamed;
-- [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the feature source (no files
-  copied yet; its migrations are ported in Phase 2).
+- [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the feature source; its exercise
+  list is the source of `0003_exercise_catalog.sql`.
 
-## Uncommitted — use `master` as the default branch
+## Uncommitted — Phase 2: data layer, settings and first-run setup
 
 Not yet committed; reconcile this entry with its commit ID on the next refresh.
+
+- **Database:** `A` `src-tauri/migrations/0002_exercises.sql` to `0008_goals.sql` (Fitvora's own
+  schema and the built-in exercises), `M` `src-tauri/src/database/migrations.rs` (registers them;
+  tests for upgrade, rollback, constraints and history).
+- **Settings:** `A` `src/lib/units.ts`, `src/components/forms/{ChoiceGroup,UnitFields,RestDurationField}.vue`,
+  `src/pages/settings/{UnitSettings,RestTimerSettings}.vue`; `M` `src/config/{settings,navigation}.ts`,
+  `src/pages/settings/{SettingsPage,GeneralSettings}.vue`, `src/services/storage.ts`,
+  `src/utils/time.ts`.
+- **First-run setup:** `A` `src/pages/setup/FirstRunSetup.vue`, `src/stores/setup.ts`; `M` `src/App.vue`.
+- **Tests:** `A` `src/__tests__/{settings,units}.test.ts`.
+- **Docs:** `M` `PROJECT_SHEET.md` (D9: no fittrack data compatibility), `README.md`, `CHANGELOG.md`,
+  `doc/{architecture,development,releases,technical-log}.md`.
+
+## aabfef6 — ci: use master as the default branch
 
 - **Changed paths:** `M` `.github/workflows/ci.yml`, `.github/workflows/release-tag.yml`,
   `.github/ISSUE_TEMPLATE/config.yml`, `SECURITY.md`, `doc/development.md`,
