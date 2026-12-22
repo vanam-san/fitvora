@@ -7,6 +7,8 @@ declare module 'vue-router' {
     /** Navigation section this route belongs to. */
     sectionId?: string
     title?: string
+    /** A page for one record below the section's own page. */
+    detail?: boolean
   }
 }
 
@@ -24,6 +26,16 @@ export function buildRoutes(): RouteRecordRaw[] {
       routes.push({ path: section.path, redirect: `${section.path}/appearance` })
     } else {
       routes.push({ path: section.path, name: section.id, component: pages.index, meta })
+    }
+
+    if (pages.detail) {
+      routes.push({
+        path: `${section.path}/:id(\\d+|new)`,
+        name: `${section.id}-detail`,
+        component: pages.detail,
+        props: (route) => ({ id: route.params.id === 'new' ? null : Number(route.params.id) }),
+        meta: { ...meta, detail: true },
+      })
     }
 
     if (section.children?.length) {

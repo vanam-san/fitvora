@@ -1,7 +1,35 @@
 /// App commands listed here get generated `allow-<command>` permissions. Once an
 /// app manifest is declared, a command is only callable from a window whose
 /// capability grants it (see `capabilities/*.json`).
-const COMMANDS: &[&str] = &["app_info", "kv_load", "kv_set", "kv_remove"];
+const COMMANDS: &[&str] = &[
+    "app_info",
+    "kv_load",
+    "kv_set",
+    "kv_remove",
+    "exercise_library",
+    "exercise_create",
+    "exercise_update",
+    "exercise_set_favourite",
+    "exercise_usage",
+    "exercise_delete",
+    "category_create",
+    "category_update",
+    "category_delete",
+    "category_reorder",
+    "routine_list",
+    "routine_get",
+    "routine_save",
+    "routine_duplicate",
+    "routine_usage",
+    "routine_delete",
+    "routine_reorder",
+    "plan_get",
+    "plan_save",
+    "plan_dates",
+    "plan_skip",
+    "plan_swap",
+    "plan_clear_change",
+];
 
 fn main() {
     tauri_build::try_build(

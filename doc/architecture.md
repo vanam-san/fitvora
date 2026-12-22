@@ -10,16 +10,16 @@ flowchart TB
     subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
-      Pages["pages/ — SectionPage placeholders, settings, setup"]
-      Components["components/ — ui (shadcn-vue), layout, shared, charts, forms"]
-      Stores["stores/ — Pinia: appearance, settings, setup, ui"]
-      Services["services/ — storage, db, native, errors"]
+      Pages["pages/ — exercises, routines, plan, settings, setup, SectionPage placeholders"]
+      Components["components/ — ui (shadcn-vue), layout, shared, training, charts, forms"]
+      Stores["stores/ — Pinia: exercises, routines, plan, appearance, settings, setup, ui"]
+      Services["services/ — storage, db, reminders, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
     end
     subgraph Core["Rust core (src-tauri/src)"]
-      Commands["commands/ — app_info, kv_load, kv_set, kv_remove"]
-      Database["database/ — connection, migrations, repo"]
+      Commands["commands/ — app, db (settings), exercises, routines, plan"]
+      Database["database/ — connection, migrations, repo, exercises, routines, plan"]
       Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification"]
       Commands --> Database
     end
@@ -48,7 +48,8 @@ flowchart TB
   delivery phase and whether it is in the bottom bar. `router/routes.ts` builds the routes from
   it, and the sidebar, mobile drawer, bottom bar, breadcrumbs and command palette read the same
   list. `router/pages.ts` maps a section to its page; a section without one renders
-  `SectionPage.vue`, which shows the phase its screens land in.
+  `SectionPage.vue`, which shows the phase its screens land in. A section with a `detail` page also
+  gets `/<section>/<id>` and `/<section>/new`.
 - **Layouts.** `MobileLayout` is the Android app (top bar, bottom bar with More, drawer).
   `DesktopLayout` (sidebar and top bar) is used only by a wide browser preview.
 - **Settings** are a Pinia store persisted through `services/storage.ts`, which keeps them in
@@ -57,6 +58,16 @@ flowchart TB
 - **First-run setup** (`pages/setup/FirstRunSetup.vue`) replaces the layout in `App.vue` until it
   is finished or skipped. The `setup` store records that under its own key, so resetting the
   settings does not show it again.
+- **Training data** (exercises, routines, weekly plan) is read through the typed calls in
+  `services/db.ts` into one Pinia store each, which reloads after every change. It exists only in
+  SQLite, so a plain browser shows a notice instead (`components/shared/DataState.vue`).
+- **Supersets** are edited as links between neighbours (`lib/routineDraft.ts`) and stored as group
+  numbers.
+- **Training reminders** (`services/reminders.ts`): one notification for each training day of the
+  next 28 days, replaced when the app opens or returns and when the plan, a routine or the reminder
+  settings change. The notification plugin sets them with inexact alarms on Android 12 and later and restores
+  them after a restart. Android may show them up to an hour late. Their ids start at 1,000,000, so other
+  notifications are left alone.
 - **Units** are converted only for display and input, in `lib/units.ts`.
 - **Errors** not handled where they happen reach `services/errors.ts`, which logs them and shows
   a toast; a page that fails to render is replaced by an error card.
@@ -67,8 +78,15 @@ flowchart TB
   at startup.
 - `database/migrations.rs` applies the numbered SQL files in `src-tauri/migrations/` in a
   transaction and refuses a database from a newer app version. The tables are listed
-  below; only `settings` has commands so far.
+  below; `settings`, the exercise, routine and weekly plan tables have commands so far.
 - `database/repo.rs` reads and writes settings with parameterized queries and size limits.
+- `database/exercises.rs` and `database/routines.rs` hold the library and routines. A routine is
+  saved whole in one transaction, which also tidies its supersets: only neighbours, at least two
+  exercises, one shared rest.
+- `database/plan.rs` works out what falls on each date in one query: nothing before the start date,
+  then the weekday's routine, then a skip or swap for that date. The plan page and the reminders
+  use the same query.
+- Requests the user can correct return `AppError::Rejected` with a message to show as it is.
 - Every command is listed in `build.rs` and granted in `capabilities/default.json`.
 
 ### Schema

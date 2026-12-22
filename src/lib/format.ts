@@ -25,6 +25,9 @@ export const formatPercent = (value: number, digits = 1) =>
 export const formatDate = (value: Date | string | number, options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }) =>
   new Intl.DateTimeFormat(locale(), options).format(new Date(value))
 
+/** A nearby day, such as `Mon, Dec 28`. */
+export const formatDay = (value: Date) => formatDate(value, { weekday: 'short', day: 'numeric', month: 'short' })
+
 export const formatBytes = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`
   const units = ['KB', 'MB', 'GB', 'TB']

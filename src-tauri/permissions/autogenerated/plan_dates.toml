@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-dates"
+description = "Enables the plan_dates command without any pre-configured scope."
+commands.allow = ["plan_dates"]
+
+[[permission]]
+identifier = "deny-plan-dates"
+description = "Denies the plan_dates command without any pre-configured scope."
+commands.deny = ["plan_dates"]

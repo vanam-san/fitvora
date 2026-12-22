@@ -13,7 +13,7 @@ const store = useSettingsStore()
 const confirm = useConfirm()
 
 async function resetSettings() {
-  if (!(await confirm({ title: 'Reset settings?', description: 'General, unit and rest timer settings return to their defaults. Appearance is kept.', confirmLabel: 'Reset' }))) return
+  if (!(await confirm({ title: 'Reset settings?', description: 'General, unit, rest timer and training reminder settings return to their defaults. Appearance is kept.', confirmLabel: 'Reset' }))) return
   store.reset()
   toast.success('Settings reset')
 }

@@ -20,3 +20,9 @@ projects' histories are in their own changelogs.
 - Kilograms or pounds and kilometres or miles, changeable at any time in Settings.
 - Rest timer preferences: default rest, automatic start, vibration, sound and notification. They
   take effect when workout logging arrives.
+- Exercise library with 170 built-in exercises, search, favourites, your own exercises, and
+  categories whose names, colours and order you can change.
+- Routines with planned sets, reps and rest, supersets, and a way to duplicate them.
+- Weekly plan: a routine or a rest day for each weekday from a start date, with single days you can
+  swap or skip.
+- Optional reminder on training days.

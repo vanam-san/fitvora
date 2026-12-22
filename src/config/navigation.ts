@@ -128,7 +128,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: CalendarRangeIcon,
         phase: 3,
         description: 'A routine or a rest day for each weekday, repeating every week.',
-        features: ['A routine or rest day for each weekday', 'Start date', 'Reminder on training days'],
+        features: ['A routine or rest day for each weekday', 'Start date', 'Swap or skip one day', 'Reminder on training days'],
       },
       {
         id: 'nutrition',

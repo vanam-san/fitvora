@@ -1,7 +1,10 @@
 //! Local SQLite database: one connection shared behind a mutex.
 
+pub mod exercises;
 pub mod migrations;
+pub mod plan;
 pub mod repo;
+pub mod routines;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
@@ -55,6 +58,89 @@ fn configure(conn: &Connection) -> rusqlite::Result<()> {
     }
     conn.pragma_update(None, "synchronous", "NORMAL")?;
     Ok(())
+}
+
+/// Trim `value` and check its length in characters.
+fn check_text(field: &str, value: &str, min: usize, max: usize) -> AppResult<String> {
+    let value = value.trim();
+    let length = value.chars().count();
+    if length < min {
+        return Err(AppError::Rejected(format!("{field} is required.")));
+    }
+    if length > max {
+        return Err(AppError::Rejected(format!(
+            "{field} can have at most {max} characters."
+        )));
+    }
+    Ok(value.to_owned())
+}
+
+/// Turn a broken UNIQUE constraint on a name into a message for the user.
+fn unique_name(error: rusqlite::Error, what: &str, name: &str) -> AppError {
+    match error.sqlite_error() {
+        Some(e) if e.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE => {
+            AppError::Rejected(format!("There is already {what} called “{name}”."))
+        }
+        _ => error.into(),
+    }
+}
+
+/// A new order must contain every id that `sql` selects exactly once.
+fn check_order(conn: &Connection, sql: &str, ids: &[i64]) -> AppResult<()> {
+    let mut stored: Vec<i64> = conn
+        .prepare(sql)?
+        .query_map([], |r| r.get(0))?
+        .collect::<Result<_, _>>()?;
+    let mut given = ids.to_vec();
+    stored.sort_unstable();
+    given.sort_unstable();
+    if stored == given {
+        Ok(())
+    } else {
+        Err(AppError::Invalid("the order is out of date".into()))
+    }
+}
+
+/// Helpers shared by the tests of the submodules.
+#[cfg(test)]
+mod testing {
+    use super::*;
+    use crate::models::{RoutineExercise, RoutineInput};
+
+    pub fn db() -> Connection {
+        let mut conn = Connection::open_in_memory().unwrap();
+        configure(&conn).unwrap();
+        migrations::migrate(&mut conn).unwrap();
+        conn
+    }
+
+    pub fn item(exercise_id: i64) -> RoutineExercise {
+        RoutineExercise {
+            exercise_id,
+            superset_group: None,
+            planned_sets: 3,
+            planned_reps: Some(8),
+            rest_seconds: None,
+            notes: String::new(),
+        }
+    }
+
+    pub fn routine(conn: &mut Connection, name: &str, exercises: Vec<RoutineExercise>) -> i64 {
+        let input = RoutineInput {
+            name: name.into(),
+            notes: String::new(),
+            exercises,
+        };
+        routines::save(conn, None, input).unwrap()
+    }
+
+    /// The message of a request that must be refused.
+    pub fn rejected<T: std::fmt::Debug>(result: AppResult<T>) -> String {
+        match result.unwrap_err() {
+            AppError::Rejected(message) => message,
+            other => panic!("expected a rejection, got {other}"),
+        }
+    }
 }
 
 #[cfg(test)]

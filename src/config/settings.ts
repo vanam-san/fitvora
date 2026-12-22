@@ -35,6 +35,10 @@ export interface AppSettings {
   restVibrate: boolean
   restSound: boolean
   restNotify: boolean
+  /** Notification on the training days of the weekly plan. */
+  planReminder: boolean
+  /** Local time of that notification, `HH:MM`. */
+  planReminderTime: string
 }
 
 export const REST_SECONDS = { min: 15, max: 3600, step: 15 } as const
@@ -57,12 +61,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   restVibrate: true,
   restSound: true,
   restNotify: true,
+  planReminder: false,
+  planReminderTime: '07:00',
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
 export const isRestSeconds = (v: unknown): v is number =>
   Number.isInteger(v) && (v as number) >= REST_SECONDS.min && (v as number) <= REST_SECONDS.max
+
+export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
 /** Validate persisted settings field by field; unknown or invalid values fall back to defaults. */
 export function sanitizeSettings(raw: unknown): AppSettings {
@@ -83,5 +91,7 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     restVibrate: bool(v.restVibrate, d.restVibrate),
     restSound: bool(v.restSound, d.restSound),
     restNotify: bool(v.restNotify, d.restNotify),
+    planReminder: bool(v.planReminder, d.planReminder),
+    planReminderTime: isTime(v.planReminderTime) ? v.planReminderTime : d.planReminderTime,
   }
 }

@@ -3,3 +3,6 @@
 
 pub mod app;
 pub mod db;
+pub mod exercises;
+pub mod plan;
+pub mod routines;

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-routine-duplicate"
+description = "Enables the routine_duplicate command without any pre-configured scope."
+commands.allow = ["routine_duplicate"]
+
+[[permission]]
+identifier = "deny-routine-duplicate"
+description = "Denies the routine_duplicate command without any pre-configured scope."
+commands.deny = ["routine_duplicate"]

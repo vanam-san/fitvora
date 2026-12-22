@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-exercise-create"
+description = "Enables the exercise_create command without any pre-configured scope."
+commands.allow = ["exercise_create"]
+
+[[permission]]
+identifier = "deny-exercise-create"
+description = "Denies the exercise_create command without any pre-configured scope."
+commands.deny = ["exercise_create"]

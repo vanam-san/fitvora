@@ -112,19 +112,21 @@ src/
   components/ui/        shadcn-vue primitives (vendored via the shadcn-vue CLI)
   components/layout/    sidebar, top bar, breadcrumbs, command palette, mobile chrome
   components/shared/    app-level reusable pieces
+  components/training/  exercise filter, exercise picker, categories
   config/               navigation (single source of truth), appearance, settings
   composables/          platform detection, app info, native actions, breadcrumbs
   layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
                         browser preview)
-  pages/                SectionPage (phase placeholders), settings, first-run setup
+  pages/                exercises, routines, weekly plan, settings, first-run setup, SectionPage
+                        (phase placeholders)
   router/               routes generated from the navigation config
-  services/             storage adapter (SQLite/localStorage), typed Rust commands, plugin wrappers,
+  services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, plugin wrappers,
                         global error handling
-  stores/               Pinia stores (appearance, settings, setup, ui)
+  stores/               Pinia stores (exercises, routines, plan, appearance, settings, setup, ui)
   styles/               Tailwind 4 entry, design tokens, accent palettes
 src-tauri/
-  src/commands/         Tauri commands (app, db)
-  src/database/         connection, migrations runner, repository
+  src/commands/         Tauri commands (app, db, exercises, routines, plan)
+  src/database/         connection, migrations runner, queries by area
   migrations/           numbered .sql schema migrations
   capabilities/         default.json (app commands, dialogs, files), mobile.json (back button, notifications)
   gen/android/          Android Gradle project (from `tauri android init`, committed; manifest,

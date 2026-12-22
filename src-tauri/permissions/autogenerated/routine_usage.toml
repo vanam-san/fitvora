@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-routine-usage"
+description = "Enables the routine_usage command without any pre-configured scope."
+commands.allow = ["routine_usage"]
+
+[[permission]]
+identifier = "deny-routine-usage"
+description = "Denies the routine_usage command without any pre-configured scope."
+commands.deny = ["routine_usage"]

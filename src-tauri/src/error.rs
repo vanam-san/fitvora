@@ -9,6 +9,8 @@ pub enum AppError {
     Tauri(tauri::Error),
     /// Input rejected before it reached the database or file system.
     Invalid(String),
+    /// A request that cannot be carried out, with a message written for the user.
+    Rejected(String),
 }
 
 pub type AppResult<T> = Result<T, AppError>;
@@ -20,6 +22,7 @@ impl std::fmt::Display for AppError {
             Self::Io(e) => write!(f, "file system error: {e}"),
             Self::Tauri(e) => write!(f, "runtime error: {e}"),
             Self::Invalid(m) => write!(f, "invalid input: {m}"),
+            Self::Rejected(m) => f.write_str(m),
         }
     }
 }

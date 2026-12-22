@@ -7,6 +7,8 @@ export interface SectionPages {
   index: Loader
   /** Page for `/<section>/:slug`; receives `slug` as a prop. Defaults to `index`. */
   child?: Loader
+  /** Page for one record, `/<section>/<number>` or `/<section>/new`; receives `id` (null for new). */
+  detail?: Loader
 }
 
 const SectionPage: Loader = () => import('@/pages/SectionPage.vue')
@@ -16,10 +18,19 @@ const SectionPage: Loader = () => import('@/pages/SectionPage.vue')
  * SectionPage, which shows the build phase their screens land in.
  */
 export const SECTION_PAGES: Record<string, SectionPages> = {
+  exercises: {
+    index: () => import('@/pages/exercises/ExercisesPage.vue'),
+    detail: () => import('@/pages/exercises/ExercisePage.vue'),
+  },
+  routines: {
+    index: () => import('@/pages/routines/RoutinesPage.vue'),
+    detail: () => import('@/pages/routines/RoutinePage.vue'),
+  },
+  plan: { index: () => import('@/pages/plan/WeeklyPlanPage.vue') },
   settings: { index: () => import('@/pages/settings/SettingsPage.vue') },
 }
 
-export function pagesFor(sectionId: string): Required<SectionPages> {
+export function pagesFor(sectionId: string): Required<Omit<SectionPages, 'detail'>> & Pick<SectionPages, 'detail'> {
   const pages = SECTION_PAGES[sectionId]
-  return { index: pages?.index ?? SectionPage, child: pages?.child ?? pages?.index ?? SectionPage }
+  return { index: pages?.index ?? SectionPage, child: pages?.child ?? pages?.index ?? SectionPage, detail: pages?.detail }
 }

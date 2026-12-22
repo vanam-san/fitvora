@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-exercise-usage"
+description = "Enables the exercise_usage command without any pre-configured scope."
+commands.allow = ["exercise_usage"]
+
+[[permission]]
+identifier = "deny-exercise-usage"
+description = "Denies the exercise_usage command without any pre-configured scope."
+commands.deny = ["exercise_usage"]

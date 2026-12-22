@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-exercise-library"
+description = "Enables the exercise_library command without any pre-configured scope."
+commands.allow = ["exercise_library"]
+
+[[permission]]
+identifier = "deny-exercise-library"
+description = "Denies the exercise_library command without any pre-configured scope."
+commands.deny = ["exercise_library"]

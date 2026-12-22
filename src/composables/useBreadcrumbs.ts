@@ -18,7 +18,7 @@ export function breadcrumbsFor(route: Pick<RouteLocationNormalizedLoaded, 'meta'
   if (group) crumbs.push({ title: group.title })
   const slug = typeof route.params.slug === 'string' ? route.params.slug : undefined
   const child = slug ? section.children?.find((c) => c.slug === slug) : undefined
-  crumbs.push(child ? { title: section.title, to: section.path } : { title: section.title })
+  crumbs.push(child || route.meta.detail ? { title: section.title, to: section.path } : { title: section.title })
   if (child) crumbs.push({ title: child.title })
   return crumbs
 }
