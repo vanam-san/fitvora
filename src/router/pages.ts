@@ -3,8 +3,8 @@ import type { RouteComponent } from 'vue-router'
 type Loader = () => Promise<RouteComponent | { default: RouteComponent }>
 
 export interface SectionPages {
-  /** Page for the section root, e.g. `/history`. */
-  index: Loader
+  /** Page for the section root, e.g. `/history`. Defaults to SectionPage. */
+  index?: Loader
   /** Page for `/<section>/:slug`; receives `slug` as a prop. Defaults to `index`. */
   child?: Loader
   /** Page for one record, `/<section>/<number>` or `/<section>/new`; receives `id` (null for new). */
@@ -18,6 +18,9 @@ const SectionPage: Loader = () => import('@/pages/SectionPage.vue')
  * SectionPage, which shows the build phase their screens land in.
  */
 export const SECTION_PAGES: Record<string, SectionPages> = {
+  today: { index: () => import('@/pages/today/TodayPage.vue') },
+  // The list arrives in Phase 5; single workouts open from Today.
+  history: { detail: () => import('@/pages/history/WorkoutPage.vue') },
   exercises: {
     index: () => import('@/pages/exercises/ExercisesPage.vue'),
     detail: () => import('@/pages/exercises/ExercisePage.vue'),

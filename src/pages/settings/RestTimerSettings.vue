@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
 import RestDurationField from '@/components/forms/RestDurationField.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { reportError } from '@/services/errors'
+import { notificationsAllowed, remindersSupported } from '@/services/reminders'
 import { useSettingsStore } from '@/stores/settings'
 
 const store = useSettingsStore()
@@ -11,14 +15,27 @@ const alerts = [
   { key: 'restSound', label: 'Play a sound' },
   { key: 'restNotify', label: 'Show a notification' },
 ] as const
+
+/** The notification is on, but Android does not let the app show it. */
+const blocked = computed(() => store.settings.restNotify && denied.value)
+const denied = ref(false)
+async function check() {
+  if (!remindersSupported()) return
+  try {
+    denied.value = !(await notificationsAllowed())
+  } catch (e) {
+    reportError(e, 'Checking the notification permission failed')
+  }
+}
+onMounted(check)
+// Back from the phone's settings.
+useEventListener(document, 'visibilitychange', () => {
+  if (document.visibilityState === 'visible') void check()
+})
 </script>
 
 <template>
   <div class="space-y-6">
-    <p role="note" class="text-muted-foreground rounded-lg border border-dashed px-4 py-3 text-sm">
-      The rest timer arrives with workout logging. Your choices here are saved and will apply to it.
-    </p>
-
     <Card>
       <CardHeader>
         <CardTitle class="text-base">Rest between sets</CardTitle>
@@ -36,12 +53,16 @@ const alerts = [
     <Card>
       <CardHeader>
         <CardTitle class="text-base">When rest is over</CardTitle>
+        <CardDescription>The notification is what reaches you while Fitvora is in the background.</CardDescription>
       </CardHeader>
       <CardContent class="space-y-5">
         <div v-for="a in alerts" :key="a.key" class="flex items-center justify-between gap-4">
           <Label :for="a.key">{{ a.label }}</Label>
           <Switch :id="a.key" v-model="store.settings[a.key]" />
         </div>
+        <p v-if="blocked" role="alert" class="text-destructive text-sm">
+          Notifications are turned off for Fitvora, so rest ends silently in the background. Allow them in the phone's settings.
+        </p>
       </CardContent>
     </Card>
   </div>

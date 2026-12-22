@@ -164,7 +164,7 @@ function setTime(value: string | number) {
       <Card v-if="reminders">
         <CardHeader>
           <CardTitle class="text-base">Reminder</CardTitle>
-          <CardDescription>A notification on training days. Android may show it up to an hour late.</CardDescription>
+          <CardDescription>A notification on training days.</CardDescription>
         </CardHeader>
         <CardContent class="space-y-5">
           <div class="flex items-center justify-between gap-4">

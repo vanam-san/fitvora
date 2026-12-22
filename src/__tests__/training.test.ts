@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { dayToDate, localDay } from '@/lib/dates'
 import { filterExercises, groupByCategory } from '@/lib/exercises'
 import { moved } from '@/lib/order'
-import { addExercises, fromDraft, moveItem, removeItem, toDraft } from '@/lib/routineDraft'
+import { addExercises, fromDraft, toDraft } from '@/lib/routineDraft'
+import { moveItem, removeItem } from '@/lib/superset'
 import type { Exercise, RoutineExercise } from '@/types/training'
 
 const exercise = (id: number, change: Partial<Exercise> = {}): Exercise => ({

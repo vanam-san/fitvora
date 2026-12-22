@@ -9,6 +9,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useBackDismiss } from '@/composables/useBackDismiss'
 import { useAdaptiveLayout } from '@/composables/usePlatform'
 import { useReminderSync } from '@/composables/useReminderSync'
+import { useWorkoutSession } from '@/composables/useWorkoutSession'
 import { errorMessage } from '@/services/db'
 import { isChunkLoadError, reloadOnceForChunkError, reportError } from '@/services/errors'
 import FirstRunSetup from '@/pages/setup/FirstRunSetup.vue'
@@ -22,6 +23,7 @@ const { layout } = useAdaptiveLayout()
 // Android back button: close overlays, then go back, then leave the app.
 useBackDismiss()
 useReminderSync()
+useWorkoutSession()
 
 // If a layout chunk cannot be loaded: retry once, then reload once per version
 // (stale files after an update), then show a fallback with a Reload button.

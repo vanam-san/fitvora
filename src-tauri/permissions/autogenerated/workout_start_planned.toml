@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-workout-start-planned"
+description = "Enables the workout_start_planned command without any pre-configured scope."
+commands.allow = ["workout_start_planned"]
+
+[[permission]]
+identifier = "deny-workout-start-planned"
+description = "Denies the workout_start_planned command without any pre-configured scope."
+commands.deny = ["workout_start_planned"]

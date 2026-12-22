@@ -2,12 +2,17 @@ import { invoke } from '@tauri-apps/api/core'
 import type {
   ExerciseInput,
   ExerciseLibrary,
+  LastPerformance,
   PlanDate,
   Routine,
   RoutineInput,
   RoutineSummary,
   RoutineUsage,
   WeeklyPlan,
+  Workout,
+  WorkoutInput,
+  WorkoutRecord,
+  WorkoutSummary,
 } from '@/types/training'
 
 /** Typed wrappers for the Rust commands in `src-tauri/src/commands`. Tauri only. */
@@ -50,6 +55,27 @@ export const db = {
   planSkip: (date: string) => invoke<void>('plan_skip', { date }),
   planSwap: (date: string, routineId: number) => invoke<void>('plan_swap', { date, routineId }),
   planClearChange: (date: string) => invoke<void>('plan_clear_change', { date }),
+
+  /** The workout being done or paused. */
+  workoutCurrent: () => invoke<Workout | null>('workout_current'),
+  workoutGet: (id: number) => invoke<Workout>('workout_get', { id }),
+  /** Planned workouts, everything finished today, and the last few finished ones. */
+  workoutOverview: (today: string) => invoke<WorkoutSummary[]>('workout_overview', { today }),
+  workoutLast: (exerciseIds: number[]) => invoke<LastPerformance[]>('workout_last', { exerciseIds }),
+  workoutStart: (routineId: number | null, today: string) => invoke<number>('workout_start', { routineId, today }),
+  workoutStartPlanned: (id: number, today: string) => invoke<void>('workout_start_planned', { id, today }),
+  /** Returns the ids of the exercises in their order. */
+  workoutSave: (id: number, input: WorkoutInput) => invoke<number[]>('workout_save', { id, input }),
+  workoutPause: (id: number, paused: boolean) => invoke<void>('workout_pause', { id, paused }),
+  workoutRest: (id: number, endsAt: number | null) => invoke<void>('workout_rest', { id, endsAt }),
+  workoutFinish: (id: number) => invoke<void>('workout_finish', { id }),
+  workoutRecords: (id: number) => invoke<WorkoutRecord[]>('workout_records', { id }),
+  workoutCopy: (id: number, date: string, today: string) => invoke<number>('workout_copy', { id, date, today }),
+  workoutMove: (id: number, date: string, today: string) => invoke<void>('workout_move', { id, date, today }),
+  workoutDelete: (id: number) => invoke<void>('workout_delete', { id }),
+
+  /** Open Android's share sheet. */
+  shareText: (text: string) => invoke<void>('share_text', { text }),
 }
 
 /** Normalise an IPC rejection (a string from `AppError`) into a message. */

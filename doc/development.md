@@ -67,6 +67,12 @@ release builds.
   for `tauri android dev`.
 - **Emulator check:** Fitvora's own smoke and accessibility script for the emulator arrives in
   Phase 10. Until then, install the debug APK on the emulator and check by hand.
+- **Exact alarms:** Google Play allows `USE_EXACT_ALARM` only for apps whose main use needs exact
+  timing, such as timers. If Play refuses it, remove it and the `maxSdkVersion` of
+  `SCHEDULE_EXACT_ALARM`; people then allow exact alarms for Fitvora in the phone's settings.
+- **Rest alert limits:** force-stopping the app or restarting the phone cancels the alert (the
+  workout and the end time are kept). Android 7 has no notification channels, so the sound and
+  vibration choices may not apply to the notification there.
 - **Signing:** local release builds are unsigned unless signing values are provided (the
   release workflow requires them). Do not commit
   the keystore or its properties; both are git-ignored. Provide the values in either of these
@@ -80,7 +86,8 @@ release builds.
   history, and leaves the app from the first page (`src/composables/useBackDismiss.ts`).
 - **Regenerating the project:** if you re-run `tauri android init`, add back the project edits:
   the signing block in `app/build.gradle.kts` (marked "project addition"), the manifest
-  (`adjustResize`, backup settings, no Android TV entries),
+  (`adjustResize`, backup settings, alarm and vibration permissions, no Android TV entries),
+  `SharePlugin.kt`, `res/raw/`,
   `res/xml/data_extraction_rules.xml`, `src/release/AndroidManifest.xml` and the
   monochrome layer in `res/mipmap-anydpi-v26/ic_launcher.xml`.
 
@@ -113,19 +120,20 @@ src/
   components/layout/    sidebar, top bar, breadcrumbs, command palette, mobile chrome
   components/shared/    app-level reusable pieces
   components/training/  exercise filter, exercise picker, categories
+  components/workout/   workout editor, set fields, rest timer, workout list
   config/               navigation (single source of truth), appearance, settings
   composables/          platform detection, app info, native actions, breadcrumbs
   layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
                         browser preview)
-  pages/                exercises, routines, weekly plan, settings, first-run setup, SectionPage
+  pages/                today, history (one workout), exercises, routines, weekly plan, settings, first-run setup, SectionPage
                         (phase placeholders)
   router/               routes generated from the navigation config
-  services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, plugin wrappers,
+  services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, rest alert, plugin wrappers,
                         global error handling
-  stores/               Pinia stores (exercises, routines, plan, appearance, settings, setup, ui)
+  stores/               Pinia stores (workout, exercises, routines, plan, appearance, settings, setup, ui)
   styles/               Tailwind 4 entry, design tokens, accent palettes
 src-tauri/
-  src/commands/         Tauri commands (app, db, exercises, routines, plan)
+  src/commands/         Tauri commands (app, db, exercises, routines, plan, workouts)
   src/database/         connection, migrations runner, queries by area
   migrations/           numbered .sql schema migrations
   capabilities/         default.json (app commands, dialogs, files), mobile.json (back button, notifications)

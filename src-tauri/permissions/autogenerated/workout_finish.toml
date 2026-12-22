@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-workout-finish"
+description = "Enables the workout_finish command without any pre-configured scope."
+commands.allow = ["workout_finish"]
+
+[[permission]]
+identifier = "deny-workout-finish"
+description = "Denies the workout_finish command without any pre-configured scope."
+commands.deny = ["workout_finish"]

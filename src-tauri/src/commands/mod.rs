@@ -6,3 +6,4 @@ pub mod db;
 pub mod exercises;
 pub mod plan;
 pub mod routines;
+pub mod workouts;

@@ -29,6 +29,21 @@ const COMMANDS: &[&str] = &[
     "plan_skip",
     "plan_swap",
     "plan_clear_change",
+    "workout_current",
+    "workout_get",
+    "workout_overview",
+    "workout_last",
+    "workout_start",
+    "workout_start_planned",
+    "workout_save",
+    "workout_pause",
+    "workout_rest",
+    "workout_finish",
+    "workout_records",
+    "workout_copy",
+    "workout_move",
+    "workout_delete",
+    "share_text",
 ];
 
 fn main() {

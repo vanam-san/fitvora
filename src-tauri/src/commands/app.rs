@@ -1,5 +1,8 @@
 use serde::Serialize;
 
+use crate::error::AppResult;
+use crate::share;
+
 /// Static information about the running application and host platform.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -28,4 +31,10 @@ pub fn app_info(app: tauri::AppHandle) -> AppInfo {
         arch: std::env::consts::ARCH,
         debug: cfg!(debug_assertions),
     }
+}
+
+/// Open Android's share sheet with a text.
+#[tauri::command(async)]
+pub fn share_text(app: tauri::AppHandle, text: String) -> AppResult<()> {
+    share::text(&app, &text)
 }

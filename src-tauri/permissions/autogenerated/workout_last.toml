@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-workout-last"
+description = "Enables the workout_last command without any pre-configured scope."
+commands.allow = ["workout_last"]
+
+[[permission]]
+identifier = "deny-workout-last"
+description = "Denies the workout_last command without any pre-configured scope."
+commands.deny = ["workout_last"]

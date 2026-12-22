@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-workout-copy"
+description = "Enables the workout_copy command without any pre-configured scope."
+commands.allow = ["workout_copy"]
+
+[[permission]]
+identifier = "deny-workout-copy"
+description = "Denies the workout_copy command without any pre-configured scope."
+commands.deny = ["workout_copy"]

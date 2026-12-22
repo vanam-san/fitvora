@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-workout-overview"
+description = "Enables the workout_overview command without any pre-configured scope."
+commands.allow = ["workout_overview"]
+
+[[permission]]
+identifier = "deny-workout-overview"
+description = "Denies the workout_overview command without any pre-configured scope."
+commands.deny = ["workout_overview"]

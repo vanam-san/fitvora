@@ -172,3 +172,101 @@ pub struct PlanDate {
     /// `skip` or `swap` when this date differs from the weekly plan.
     pub change: Option<String>,
 }
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Workout {
+    pub id: i64,
+    pub name: String,
+    pub routine_id: Option<i64>,
+    pub date: String,
+    /// `planned`, `active`, `paused` or `completed`.
+    pub status: String,
+    pub notes: String,
+    pub started_at_ms: Option<i64>,
+    pub completed_at_ms: Option<i64>,
+    /// Time counted before `resumed_at_ms`, which is set while the clock runs.
+    pub elapsed_ms: i64,
+    pub resumed_at_ms: Option<i64>,
+    pub rest_ends_at_ms: Option<i64>,
+    pub exercises: Vec<WorkoutExercise>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutExercise {
+    pub id: i64,
+    /// `None` after the exercise was deleted from the library.
+    pub exercise_id: Option<i64>,
+    pub name: String,
+    pub exercise_type: ExerciseType,
+    pub superset_group: Option<i64>,
+    pub rest_seconds: Option<i64>,
+    pub notes: String,
+    pub sets: Vec<WorkoutSet>,
+}
+
+/// A field is `None` when the exercise type does not use it or it is not filled in yet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutSet {
+    pub weight_kg: Option<f64>,
+    pub reps: Option<i64>,
+    pub distance_m: Option<f64>,
+    pub duration_seconds: Option<i64>,
+    pub done: bool,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutInput {
+    pub name: String,
+    pub notes: String,
+    pub exercises: Vec<WorkoutExerciseInput>,
+}
+
+/// `id` for an exercise already in the workout, `exercise_id` for one being added.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutExerciseInput {
+    pub id: Option<i64>,
+    pub exercise_id: Option<i64>,
+    pub superset_group: Option<i64>,
+    pub rest_seconds: Option<i64>,
+    pub notes: String,
+    pub sets: Vec<WorkoutSet>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutSummary {
+    pub id: i64,
+    pub name: String,
+    pub routine_id: Option<i64>,
+    pub date: String,
+    pub status: String,
+    pub elapsed_ms: i64,
+    pub exercise_count: i64,
+    /// Done sets; all sets while the workout is planned.
+    pub set_count: i64,
+    pub colour: Option<String>,
+}
+
+/// The done sets of the last finished workout with an exercise.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LastPerformance {
+    pub exercise_id: i64,
+    pub date: String,
+    pub sets: Vec<WorkoutSet>,
+}
+
+/// A new best: kilograms, repetitions, metres or seconds, by exercise type.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutRecord {
+    pub exercise_name: String,
+    pub exercise_type: ExerciseType,
+    pub value: f64,
+}

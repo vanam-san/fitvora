@@ -11,8 +11,8 @@ import type { PlanDate } from '@/types/training'
 /**
  * Training-day reminders. Android gets one notification for each training day of the next
  * weeks, because a weekly alarm could not leave out a skipped day. They are replaced
- * whenever the app opens or the plan changes. The plugin uses inexact alarms (the app has no
- * exact-alarm permission) and sets them again after the phone restarts (PROJECT_SHEET D7).
+ * whenever the app opens or the plan changes. The plugin sets them again after the phone
+ * restarts (PROJECT_SHEET D7).
  */
 export const REMINDER_DAYS = 28
 
@@ -51,7 +51,7 @@ export function buildReminders(dates: PlanDate[], time: string, now = new Date()
   })
 }
 
-async function notificationsAllowed(): Promise<boolean> {
+export async function notificationsAllowed(): Promise<boolean> {
   // Asks Android each time: the plugin's own check keeps the answer from when the page loaded.
   const { permissionState } = await invoke<{ permissionState: string }>('plugin:notification|permission_state')
   return permissionState === 'granted'

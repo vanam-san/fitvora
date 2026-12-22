@@ -5,6 +5,7 @@ pub mod migrations;
 pub mod plan;
 pub mod repo;
 pub mod routines;
+pub mod workouts;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
@@ -73,6 +74,31 @@ fn check_text(field: &str, value: &str, min: usize, max: usize) -> AppResult<Str
         )));
     }
     Ok(value.to_owned())
+}
+
+fn in_range(what: &str, value: i64, min: i64, max: i64) -> AppResult<()> {
+    if (min..=max).contains(&value) {
+        Ok(())
+    } else {
+        Err(AppError::Rejected(format!(
+            "{what} must be from {min} to {max}."
+        )))
+    }
+}
+
+/// Number the supersets from 1, given the group and rest of each exercise in order. Only
+/// neighbours form a superset, one exercise alone is none, and all exercises of a superset get
+/// the rest of its last one.
+fn normalise_supersets(items: &mut [(Option<i64>, Option<i64>)]) {
+    let mut next = 1;
+    for run in items.chunk_by_mut(|a, b| a.0.is_some() && a.0 == b.0) {
+        let rest = run.last().and_then(|e| e.1);
+        let group = (run.len() > 1).then_some(next);
+        if group.is_some() {
+            next += 1;
+        }
+        run.fill((group, rest));
+    }
 }
 
 /// Turn a broken UNIQUE constraint on a name into a message for the user.

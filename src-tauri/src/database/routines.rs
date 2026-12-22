@@ -2,7 +2,7 @@
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
-use super::{check_order, check_text};
+use super::{check_order, check_text, in_range, normalise_supersets};
 use crate::error::{AppError, AppResult};
 use crate::models::{
     ExerciseType, Routine, RoutineExercise, RoutineInput, RoutineSummary, RoutineUsage,
@@ -73,35 +73,6 @@ pub fn get(conn: &Connection, id: i64) -> AppResult<Routine> {
     })
 }
 
-/// Number the supersets from 1. Only neighbours form a superset, one exercise alone is
-/// none, and all exercises of a superset get the rest of its last one.
-fn normalise_supersets(items: &mut [RoutineExercise]) {
-    let mut next = 1;
-    for run in items
-        .chunk_by_mut(|a, b| a.superset_group.is_some() && a.superset_group == b.superset_group)
-    {
-        let rest = run.last().and_then(|e| e.rest_seconds);
-        let group = (run.len() > 1).then_some(next);
-        if group.is_some() {
-            next += 1;
-        }
-        for e in run {
-            e.superset_group = group;
-            e.rest_seconds = rest;
-        }
-    }
-}
-
-fn in_range(what: &str, value: i64, min: i64, max: i64) -> AppResult<()> {
-    if (min..=max).contains(&value) {
-        Ok(())
-    } else {
-        Err(AppError::Rejected(format!(
-            "{what} must be from {min} to {max}."
-        )))
-    }
-}
-
 fn write_exercises(
     tx: &Transaction<'_>,
     id: i64,
@@ -115,7 +86,15 @@ fn write_exercises(
             "A routine can have at most {MAX_EXERCISES} exercises."
         )));
     }
-    normalise_supersets(&mut items);
+    let mut links: Vec<_> = items
+        .iter()
+        .map(|e| (e.superset_group, e.rest_seconds))
+        .collect();
+    normalise_supersets(&mut links);
+    for (e, (group, rest)) in items.iter_mut().zip(links) {
+        e.superset_group = group;
+        e.rest_seconds = rest;
+    }
     tx.execute("DELETE FROM routine_exercises WHERE routine_id = ?1", [id])?;
     let mut insert = tx.prepare(
         "INSERT INTO routine_exercises (routine_id, exercise_id, position, superset_group,

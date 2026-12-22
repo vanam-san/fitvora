@@ -26,3 +26,15 @@ export function formatDuration(totalSeconds: number): string {
   if (minutes < 60) return `${minutes}:${two(s % 60)}`
   return `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(s % 60)}`
 }
+
+/**
+ * Seconds from a typed time. The last two digits are seconds, the two before them minutes and
+ * the rest hours, with or without colons: `130` and `1:30` are both 90. Null when unreadable.
+ */
+export function parseDuration(text: string): number | null {
+  const t = text.trim()
+  if (/^\d{1,3}(:\d{1,2}){1,2}$/.test(t)) return t.split(':').reduce((total, part) => total * 60 + Number(part), 0)
+  if (!/^\d{1,7}$/.test(t)) return null
+  const digits = Number(t)
+  return Math.floor(digits / 10_000) * 3600 + (Math.floor(digits / 100) % 100) * 60 + (digits % 100)
+}

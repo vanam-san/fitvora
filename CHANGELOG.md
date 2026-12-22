@@ -18,11 +18,14 @@ projects' histories are in their own changelogs.
   the phone.
 - First-run setup for units, theme and rest between sets; it can be skipped.
 - Kilograms or pounds and kilometres or miles, changeable at any time in Settings.
-- Rest timer preferences: default rest, automatic start, vibration, sound and notification. They
-  take effect when workout logging arrives.
+- Rest timer that starts after a set and keeps time in the background, with vibration, sound and a
+  notification you can turn on or off.
 - Exercise library with 170 built-in exercises, search, favourites, your own exercises, and
   categories whose names, colours and order you can change.
 - Routines with planned sets, reps and rest, supersets, and a way to duplicate them.
 - Weekly plan: a routine or a rest day for each weekday from a start date, with single days you can
   swap or skip.
 - Optional reminder on training days.
+- Workout logging for weight and reps, reps, distance and time, or time, with notes, supersets, last
+  time's sets and a clock you can pause.
+- Workout summary with new records; edit, repeat, move, share or delete a workout.

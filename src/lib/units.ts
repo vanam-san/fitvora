@@ -17,6 +17,12 @@ export const toKilograms = (value: number, unit: WeightUnit) => value * KG_PER[u
 export const fromMetres = (metres: number, unit: DistanceUnit) => metres / METRES_PER[unit]
 export const toMetres = (value: number, unit: DistanceUnit) => value * METRES_PER[unit]
 
+/** A typed number with a comma or a point; null when it is not a positive number. */
+export function parseDecimal(text: string): number | null {
+  const t = text.trim().replace(',', '.')
+  return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null
+}
+
 // Two decimals keep 1.25 kg plates exact and hide conversion noise.
 const format = (value: number, locale: string) =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)

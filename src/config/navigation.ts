@@ -47,7 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
           'Start the workout planned for today, or swap or skip it',
           'Log sets for weight and reps, reps, distance and time, or time',
           'Mark sets done, notes on sets and exercises, supersets',
-          'Rest timer that starts after a set, with vibration, sound or a notification',
+          'Rest timer that starts after a set, with vibration, sound and a notification',
           'Workout summary with new records',
         ],
       },

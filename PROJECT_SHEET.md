@@ -24,11 +24,11 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 |---|---|
 | D1 | **Android only.** No desktop build; the starter's tray, desktop capability and Windows, macOS and Linux packaging are removed. The browser preview stays for development. |
 | D2 | **Local only.** No account, sync, telemetry or network calls at runtime. Release builds have no `INTERNET` permission, and the CSP allows no remote origin. |
-| D3 | **No Android backup.** `allowBackup=false` and data extraction rules that exclude everything. Data leaves the phone only as a backup or export file the user saves. |
+| D3 | **No Android backup.** `allowBackup=false` and data extraction rules that exclude everything. Data leaves the phone only as a backup or export file the user saves, or as the text of a workout the user shares. |
 | D4 | **Units.** Weights are stored in kilograms, distances in metres and times in seconds. Kilograms or pounds and kilometres or miles are display settings. |
 | D5 | **1RM formula.** Epley by default; Brzycki, Lombardi and others can be chosen in Settings. |
 | D6 | **Weight check-in.** Every N days, counted from the last weigh-in by default; "Fixed day" counts from a chosen start date instead. Shown as a notification and as a pop-up when the app opens. |
-| D7 | **Reminders** use inexact alarms (no exact-alarm permission) and are set again after the phone restarts. |
+| D7 | **Alarms.** The rest timer needs exact alarms to end on time in the background, so the app has the exact-alarm permission; training and check-in reminders use the same alarms. Reminders are set again after the phone restarts, a rest alert is not. |
 | D8 | **Navigation.** The bottom bar has Today, History, Progress and Body, plus More, which opens the drawer with every other section (Nutrition, Exercises, Routines, Weekly plan, Goals, Tools, Statistics, Records, Settings). |
 | D9 | **fittrack is a feature source only.** Fitvora has its own database schema; fittrack data and exports are not supported. |
 

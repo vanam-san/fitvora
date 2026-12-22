@@ -2,6 +2,7 @@ mod commands;
 mod database;
 mod error;
 mod models;
+mod share;
 
 use tauri::Manager;
 
@@ -25,6 +26,7 @@ pub fn run() {
         // Remembers locations the user picked in a dialog across restarts.
         .plugin(tauri_plugin_persisted_scope::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(share::init())
         .invoke_handler(tauri::generate_handler![
             commands::app::app_info,
             commands::db::kv_load,
@@ -53,6 +55,21 @@ pub fn run() {
             commands::plan::plan_skip,
             commands::plan::plan_swap,
             commands::plan::plan_clear_change,
+            commands::workouts::workout_current,
+            commands::workouts::workout_get,
+            commands::workouts::workout_overview,
+            commands::workouts::workout_last,
+            commands::workouts::workout_start,
+            commands::workouts::workout_start_planned,
+            commands::workouts::workout_save,
+            commands::workouts::workout_pause,
+            commands::workouts::workout_rest,
+            commands::workouts::workout_finish,
+            commands::workouts::workout_records,
+            commands::workouts::workout_copy,
+            commands::workouts::workout_move,
+            commands::workouts::workout_delete,
+            commands::app::share_text,
         ])
         .setup(|app| {
             log::info!(
