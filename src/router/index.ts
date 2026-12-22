@@ -7,8 +7,10 @@ export const router = createRouter({
   routes: buildRoutes(),
 })
 
-router.afterEach((to) => {
+router.afterEach((to, from) => {
   document.title = to.meta.title ? `${to.meta.title} · Fitvora` : 'Fitvora'
+  // A page that only changes its own query, like History, keeps its place.
+  if (to.path === from.path) return
   // Layouts scroll an inner <main> element rather than the window.
   document.getElementById('main-content')?.scrollTo({ top: 0 })
 })

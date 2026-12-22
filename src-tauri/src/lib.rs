@@ -58,6 +58,8 @@ pub fn run() {
             commands::workouts::workout_current,
             commands::workouts::workout_get,
             commands::workouts::workout_overview,
+            commands::workouts::workout_history,
+            commands::workouts::workout_history_page,
             commands::workouts::workout_last,
             commands::workouts::workout_start,
             commands::workouts::workout_start_planned,

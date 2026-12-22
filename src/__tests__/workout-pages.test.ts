@@ -383,7 +383,7 @@ describe('a saved workout', () => {
     expect(ran('workout_copy')).toEqual([{ id: 9, date: localDay(), today: localDay() }])
     await button('Delete').trigger('click')
     settleConfirm(true)
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/history'))
     expect(ran('workout_delete')).toEqual([{ id: 9 }])
   })
 

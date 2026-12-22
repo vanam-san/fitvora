@@ -2,6 +2,8 @@ import { invoke } from '@tauri-apps/api/core'
 import type {
   ExerciseInput,
   ExerciseLibrary,
+  HistoryFilter,
+  HistoryPage,
   LastPerformance,
   PlanDate,
   Routine,
@@ -61,6 +63,10 @@ export const db = {
   workoutGet: (id: number) => invoke<Workout>('workout_get', { id }),
   /** Planned workouts, everything finished today, and the last few finished ones. */
   workoutOverview: (today: string) => invoke<WorkoutSummary[]>('workout_overview', { today }),
+  /** Every workout from one day to another, both included. */
+  workoutHistory: (from: string, to: string, filter: HistoryFilter) => invoke<WorkoutSummary[]>('workout_history', { from, to, filter }),
+  /** Finished workouts after the workout `before`, newest first. */
+  workoutHistoryPage: (before: number | null, filter: HistoryFilter) => invoke<HistoryPage>('workout_history_page', { before, filter }),
   workoutLast: (exerciseIds: number[]) => invoke<LastPerformance[]>('workout_last', { exerciseIds }),
   workoutStart: (routineId: number | null, today: string) => invoke<number>('workout_start', { routineId, today }),
   workoutStartPlanned: (id: number, today: string) => invoke<void>('workout_start_planned', { id, today }),

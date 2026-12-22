@@ -50,6 +50,19 @@ async function resetSettings() {
         </div>
         <div class="flex items-center justify-between gap-4">
           <div>
+            <Label for="week-start">Week starts on</Label>
+            <p class="text-muted-foreground text-sm">First day of the week in calendars.</p>
+          </div>
+          <Select :model-value="String(store.settings.weekStartsOn)" @update:model-value="(v) => (store.settings.weekStartsOn = v === '0' ? 0 : 1)">
+            <SelectTrigger id="week-start" class="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">Monday</SelectItem>
+              <SelectItem value="0">Sunday</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div class="flex items-center justify-between gap-4">
+          <div>
             <Label for="motion">Motion</Label>
             <p class="text-muted-foreground text-sm">Reduce animations and transitions.</p>
           </div>

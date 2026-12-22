@@ -143,6 +143,20 @@ export interface WorkoutSummary {
   colour: string | null
 }
 
+/** Workouts with one exercise, or with any exercise of a category; null allows all. */
+export interface HistoryFilter {
+  exerciseId: number | null
+  categoryId: number | null
+}
+
+export interface HistoryPage {
+  /** Planned workouts and the one in progress, on the first page only. */
+  open: WorkoutSummary[]
+  /** Newest first. */
+  finished: WorkoutSummary[]
+  more: boolean
+}
+
 export interface LastPerformance {
   exerciseId: number
   date: string

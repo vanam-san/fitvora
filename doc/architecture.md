@@ -10,7 +10,7 @@ flowchart TB
     subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
-      Pages["pages/ — today, history (one workout), exercises, routines, plan, settings, setup, SectionPage placeholders"]
+      Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, settings, setup, SectionPage placeholders"]
       Components["components/ — ui (shadcn-vue), layout, shared, training, workout, charts, forms"]
       Stores["stores/ — Pinia: workout, exercises, routines, plan, appearance, settings, setup, ui"]
       Services["services/ — storage, db, reminders, restAlert, native, errors"]
@@ -78,6 +78,11 @@ flowchart TB
   next 28 days, replaced when the app opens or returns and when the plan, a routine or the reminder
   settings change. The notification plugin restores them after a restart. Their ids start at 1,000,000, so other
   notifications are left alone.
+- **History** (`pages/history/HistoryPage.vue`) keeps the view, day and filter in the route's query,
+  so going back from a workout restores them (`composables/useParentPage.ts`). The calendar reads the
+  six weeks it shows. Weekly plan days come from the plan query, from today on only, because the plan
+  keeps no earlier versions; a day whose routine is already logged or planned is left out, and a
+  filter hides them all.
 - **Units** are converted only for display and input, in `lib/units.ts`.
 - **Errors** not handled where they happen reach `services/errors.ts`, which logs them and shows
   a toast; a page that fails to render is replaced by an error card.
@@ -98,7 +103,10 @@ flowchart TB
   use the same query.
 - `database/workouts.rs` starts, saves, finishes, copies and moves workouts. An exercise already in
   a workout keeps the name and type it was logged with, whatever the frontend sends. Finishing
-  removes the sets that are not done. Records compare a workout's best sets with earlier ones.
+  removes the sets that are not done. Records compare a workout's best sets with earlier ones. The
+  history is read by date range for the calendar and in pages of 30 for the list, where a page
+  starts after the last workout shown. Its filter uses an exercise's current category, so a workout
+  whose exercise was deleted is found only without a filter.
 - `share.rs` passes a text to `SharePlugin.kt`, which opens Android's share sheet.
 - Requests the user can correct return `AppError::Rejected` with a message to show as it is.
 - Every command is listed in `build.rs` and granted in `capabilities/default.json`.

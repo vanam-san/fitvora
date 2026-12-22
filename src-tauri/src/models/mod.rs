@@ -253,6 +253,23 @@ pub struct WorkoutSummary {
     pub colour: Option<String>,
 }
 
+/// Workouts with one exercise, or with any exercise of a category; `None` allows all.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryFilter {
+    pub exercise_id: Option<i64>,
+    pub category_id: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryPage {
+    /// Planned workouts and the one in progress, on the first page only.
+    pub open: Vec<WorkoutSummary>,
+    pub finished: Vec<WorkoutSummary>,
+    pub more: bool,
+}
+
 /// The done sets of the last finished workout with an exercise.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]

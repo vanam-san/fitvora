@@ -7,8 +7,8 @@ use super::plan::check_date;
 use super::{check_text, in_range, normalise_supersets, routines};
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    ExerciseType, LastPerformance, Workout, WorkoutExercise, WorkoutInput, WorkoutRecord,
-    WorkoutSet, WorkoutSummary,
+    ExerciseType, HistoryFilter, HistoryPage, LastPerformance, Workout, WorkoutExercise,
+    WorkoutInput, WorkoutRecord, WorkoutSet, WorkoutSummary,
 };
 
 const MAX_EXERCISES: usize = 100;
@@ -118,37 +118,127 @@ pub fn current(conn: &Connection) -> AppResult<Option<Workout>> {
     .transpose()
 }
 
+/// Columns of a [`WorkoutSummary`] for the workout `w`.
+fn summary_columns() -> String {
+    format!(
+        "w.id, w.name, w.routine_id, w.workout_date, w.status, w.elapsed_ms,
+         (SELECT count(*) FROM workout_exercises x WHERE x.workout_id = w.id),
+         (SELECT count(*) FROM workout_exercises x
+          JOIN workout_sets s ON s.workout_exercise_id = x.id
+          WHERE x.workout_id = w.id AND (s.done = 1 OR w.status = 'planned')),
+         {COLOUR_SQL}"
+    )
+}
+
+fn read_summary(r: &rusqlite::Row<'_>) -> rusqlite::Result<WorkoutSummary> {
+    Ok(WorkoutSummary {
+        id: r.get(0)?,
+        name: r.get(1)?,
+        routine_id: r.get(2)?,
+        date: r.get(3)?,
+        status: r.get(4)?,
+        elapsed_ms: r.get(5)?,
+        exercise_count: r.get(6)?,
+        set_count: r.get(7)?,
+        colour: r.get(8)?,
+    })
+}
+
 /// Planned workouts, everything finished today, and the last few finished ones.
 pub fn overview(conn: &Connection, today: &str) -> AppResult<Vec<WorkoutSummary>> {
     check_date(conn, today)?;
     Ok(conn
         .prepare(&format!(
-            "SELECT w.id, w.name, w.routine_id, w.workout_date, w.status, w.elapsed_ms,
-               (SELECT count(*) FROM workout_exercises x WHERE x.workout_id = w.id),
-               (SELECT count(*) FROM workout_exercises x
-                JOIN workout_sets s ON s.workout_exercise_id = x.id
-                WHERE x.workout_id = w.id AND (s.done = 1 OR w.status = 'planned')),
-               {COLOUR_SQL}
-             FROM workouts w
+            "SELECT {} FROM workouts w
              WHERE w.status = 'planned' OR (w.status = 'completed' AND (w.workout_date = ?1
                OR w.id IN (SELECT id FROM workouts WHERE status = 'completed'
                            ORDER BY workout_date DESC, completed_at_ms DESC LIMIT ?2)))
-             ORDER BY w.workout_date DESC, w.completed_at_ms DESC, w.id DESC"
+             ORDER BY w.workout_date DESC, w.completed_at_ms DESC, w.id DESC",
+            summary_columns()
         ))?
-        .query_map(params![today, RECENT], |r| {
-            Ok(WorkoutSummary {
-                id: r.get(0)?,
-                name: r.get(1)?,
-                routine_id: r.get(2)?,
-                date: r.get(3)?,
-                status: r.get(4)?,
-                elapsed_ms: r.get(5)?,
-                exercise_count: r.get(6)?,
-                set_count: r.get(7)?,
-                colour: r.get(8)?,
-            })
-        })?
+        .query_map(params![today, RECENT], read_summary)?
         .collect::<Result<_, _>>()?)
+}
+
+/// The workout `w` has exercise `?1` and an exercise now in category `?2`; NULL allows all.
+const FILTER_SQL: &str = "(?1 IS NULL OR EXISTS (SELECT 1 FROM workout_exercises fx
+      WHERE fx.workout_id = w.id AND fx.exercise_id = ?1))
+    AND (?2 IS NULL OR EXISTS (SELECT 1 FROM workout_exercises fx
+      JOIN exercises fe ON fe.id = fx.exercise_id
+      WHERE fx.workout_id = w.id AND fe.category_id = ?2))";
+
+/// Every workout from `from` to `to`, both included, in the order they were done.
+pub fn history(
+    conn: &Connection,
+    from: &str,
+    to: &str,
+    filter: HistoryFilter,
+) -> AppResult<Vec<WorkoutSummary>> {
+    check_date(conn, from)?;
+    check_date(conn, to)?;
+    Ok(conn
+        .prepare(&format!(
+            "SELECT {} FROM workouts w
+             WHERE w.workout_date BETWEEN ?3 AND ?4 AND {FILTER_SQL}
+             ORDER BY w.workout_date, w.completed_at_ms IS NULL, w.completed_at_ms, w.id",
+            summary_columns()
+        ))?
+        .query_map(
+            params![filter.exercise_id, filter.category_id, from, to],
+            read_summary,
+        )?
+        .collect::<Result<_, _>>()?)
+}
+
+/// Up to `limit` finished workouts, newest first, that come after the workout `before` in that
+/// order. The first page also has the workouts that are not finished, earliest first.
+pub fn history_page(
+    conn: &Connection,
+    before: Option<i64>,
+    filter: HistoryFilter,
+    limit: usize,
+) -> AppResult<HistoryPage> {
+    let open = if let Some(id) = before {
+        status(conn, id)?;
+        Vec::new()
+    } else {
+        conn.prepare(&format!(
+            "SELECT {} FROM workouts w WHERE w.status <> 'completed' AND {FILTER_SQL}
+             ORDER BY w.workout_date, w.id",
+            summary_columns()
+        ))?
+        .query_map(
+            params![filter.exercise_id, filter.category_id],
+            read_summary,
+        )?
+        .collect::<Result<_, _>>()?
+    };
+    // One more than asked for tells whether there is a next page.
+    let mut finished: Vec<WorkoutSummary> = conn
+        .prepare(&format!(
+            "SELECT {} FROM workouts w WHERE w.status = 'completed' AND {FILTER_SQL}
+               AND (?3 IS NULL OR (w.workout_date, w.completed_at_ms, w.id) <
+                 (SELECT workout_date, completed_at_ms, id FROM workouts WHERE id = ?3))
+             ORDER BY w.workout_date DESC, w.completed_at_ms DESC, w.id DESC LIMIT ?4",
+            summary_columns()
+        ))?
+        .query_map(
+            params![
+                filter.exercise_id,
+                filter.category_id,
+                before,
+                limit as i64 + 1
+            ],
+            read_summary,
+        )?
+        .collect::<Result<_, _>>()?;
+    let more = finished.len() > limit;
+    finished.truncate(limit);
+    Ok(HistoryPage {
+        open,
+        finished,
+        more,
+    })
 }
 
 /// The done sets of the newest finished workout that has each exercise.
@@ -1032,5 +1122,120 @@ mod tests {
         assert_eq!(ids, [planned, done[6], done[5], done[4], done[3], done[2]]);
         assert_eq!((list[0].exercise_count, list[0].set_count), (1, 2));
         assert_eq!(list[1].set_count, 2);
+    }
+
+    fn ids(list: &[WorkoutSummary]) -> Vec<i64> {
+        list.iter().map(|w| w.id).collect()
+    }
+
+    const ALL: HistoryFilter = HistoryFilter {
+        exercise_id: None,
+        category_id: None,
+    };
+
+    fn by_exercise(id: i64) -> HistoryFilter {
+        HistoryFilter {
+            exercise_id: Some(id),
+            ..ALL
+        }
+    }
+
+    fn one_set(exercise_id: i64) -> Vec<WorkoutExerciseInput> {
+        vec![added(exercise_id, vec![set(None, Some(5))])]
+    }
+
+    #[test]
+    fn history_covers_both_ends_of_the_range_and_every_status() {
+        let mut conn = db();
+        let days = ["2027-12-31", "2028-01-01", "2028-02-29", "2028-03-01"];
+        let done = days.map(|day| log(&mut conn, day, one_set(1)));
+        // Planned before, but shown after what was finished that day.
+        let planned = copy(&mut conn, done[0], "2028-02-29", "2028-02-29").unwrap();
+        let later = log(&mut conn, "2028-02-29", one_set(1));
+        let active = start(&mut conn, None, "2028-02-28", 1).unwrap();
+        let list = history(&conn, "2028-01-01", "2028-02-29", ALL).unwrap();
+        assert_eq!(ids(&list), [done[1], active, done[2], later, planned]);
+        assert_eq!((list[0].exercise_count, list[0].set_count), (1, 1));
+        assert_eq!((list[1].exercise_count, list[1].set_count), (0, 0));
+        assert_eq!(list[4].set_count, 1);
+        assert!(
+            history(&conn, "2028-03-02", "2028-04-01", ALL)
+                .unwrap()
+                .is_empty()
+        );
+        for (from, to) in [("2028-02-30", "2028-03-01"), ("2028-02-01", "soon")] {
+            assert!(history(&conn, from, to, ALL).is_err());
+        }
+    }
+
+    #[test]
+    fn history_is_filtered_by_exercise_and_category_without_duplicates() {
+        let mut conn = db();
+        let category = |conn: &Connection, id: i64| -> i64 {
+            conn.query_row(
+                "SELECT category_id FROM exercises WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap()
+        };
+        let chest = category(&conn, 1);
+        let other: i64 = conn
+            .query_row(
+                "SELECT id FROM exercises WHERE category_id <> ?1 ORDER BY id",
+                [chest],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let sets = || vec![set(None, Some(5)); 2];
+        let twice = log(&mut conn, DAY, vec![added(1, sets()), added(1, sets())]);
+        let single = log(&mut conn, DAY, one_set(other));
+        let show = |conn: &Connection, filter| {
+            let page = history_page(conn, None, filter, 10).unwrap();
+            let mut listed = ids(&page.finished);
+            listed.reverse();
+            assert_eq!(ids(&history(conn, DAY, DAY, filter).unwrap()), listed);
+            listed
+        };
+        let by_category = |id| HistoryFilter {
+            category_id: Some(id),
+            ..ALL
+        };
+        assert_eq!(show(&conn, ALL), [twice, single]);
+        assert_eq!(show(&conn, by_exercise(1)), [twice]);
+        assert_eq!(show(&conn, by_category(chest)), [twice]);
+        assert_eq!(show(&conn, by_category(category(&conn, other))), [single]);
+        assert!(show(&conn, by_exercise(999)).is_empty());
+
+        // A deleted exercise leaves its workout in the history, but no filter finds it.
+        conn.execute("DELETE FROM exercises WHERE id = ?1", [other])
+            .unwrap();
+        assert_eq!(show(&conn, ALL), [twice, single]);
+        assert!(show(&conn, by_exercise(other)).is_empty());
+    }
+
+    #[test]
+    fn history_pages_do_not_repeat_or_miss_workouts_of_one_day() {
+        let mut conn = db();
+        // The same day and finishing time, so only the id tells them apart.
+        let done: Vec<i64> = (0..5).map(|_| log(&mut conn, DAY, one_set(1))).collect();
+        let older = log(&mut conn, "2027-01-03", one_set(1));
+        let planned = copy(&mut conn, older, "2027-01-09", DAY).unwrap();
+        let sooner = copy(&mut conn, older, "2027-01-08", DAY).unwrap();
+
+        let first = history_page(&conn, None, ALL, 2).unwrap();
+        assert_eq!(ids(&first.open), [sooner, planned]);
+        let mut seen = ids(&first.finished);
+        let mut more = first.more;
+        while more {
+            let page = history_page(&conn, seen.last().copied(), ALL, 2).unwrap();
+            assert!(page.open.is_empty());
+            seen.extend(ids(&page.finished));
+            more = page.more;
+        }
+        assert_eq!(seen, [done[4], done[3], done[2], done[1], done[0], older]);
+
+        delete(&conn, older).unwrap();
+        rejected(history_page(&conn, Some(older), ALL, 2));
     }
 }

@@ -29,3 +29,6 @@ projects' histories are in their own changelogs.
 - Workout logging for weight and reps, reps, distance and time, or time, with notes, supersets, last
   time's sets and a clock you can pause.
 - Workout summary with new records; edit, repeat, move, share or delete a workout.
+- History as a month calendar or a list of past and planned workouts, with a filter for one category
+  or exercise.
+- A choice of Monday or Sunday as the first day of the week in calendars.

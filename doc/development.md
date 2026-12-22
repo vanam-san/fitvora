@@ -120,12 +120,12 @@ src/
   components/layout/    sidebar, top bar, breadcrumbs, command palette, mobile chrome
   components/shared/    app-level reusable pieces
   components/training/  exercise filter, exercise picker, categories
-  components/workout/   workout editor, set fields, rest timer, workout list
+  components/workout/   workout editor, set fields, rest timer, workout list, history calendar and filter
   config/               navigation (single source of truth), appearance, settings
   composables/          platform detection, app info, native actions, breadcrumbs
   layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
                         browser preview)
-  pages/                today, history (one workout), exercises, routines, weekly plan, settings, first-run setup, SectionPage
+  pages/                today, history, exercises, routines, weekly plan, settings, first-run setup, SectionPage
                         (phase placeholders)
   router/               routes generated from the navigation config
   services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, rest alert, plugin wrappers,

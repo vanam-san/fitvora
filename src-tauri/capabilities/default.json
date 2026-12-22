@@ -38,6 +38,8 @@
     "allow-workout-current",
     "allow-workout-get",
     "allow-workout-overview",
+    "allow-workout-history",
+    "allow-workout-history-page",
     "allow-workout-last",
     "allow-workout-start",
     "allow-workout-start-planned",

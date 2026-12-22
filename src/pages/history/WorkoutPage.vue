@@ -13,6 +13,7 @@ import WorkoutEditor from '@/components/workout/WorkoutEditor.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useLoader } from '@/composables/useLoader'
 import { useNativeAction } from '@/composables/useNativeAction'
+import { goUp, previousPage } from '@/composables/useParentPage'
 import { useWorkoutEditor } from '@/composables/useWorkoutEditor'
 import { dayToDate, localDay } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
@@ -33,6 +34,12 @@ const confirm = useConfirm()
 const { busy, run } = useNativeAction()
 const editor = useWorkoutEditor()
 const { meta, name, notes, list } = editor
+
+/** Today when it was opened there, else History as it was left. */
+const parent = (() => {
+  const from = previousPage()
+  return from === '/' || from?.startsWith('/history?') ? from : '/history'
+})()
 
 const editing = ref(false)
 const records = ref<WorkoutRecord[]>([])
@@ -117,14 +124,14 @@ async function remove() {
     await editor.flush()
     await db.workoutDelete(props.id!)
     editor.set(null)
-    await router.replace('/')
+    await goUp(router, parent)
   })
 }
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
-    <BackLink to="/">Today</BackLink>
+    <BackLink :to="parent">{{ parent === '/' ? 'Today' : 'History' }}</BackLink>
     <DataState :status="status" :error="error" @retry="load">
       <template v-if="meta">
         <div v-if="editing" class="space-y-4">

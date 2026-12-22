@@ -32,6 +32,8 @@ const COMMANDS: &[&str] = &[
     "workout_current",
     "workout_get",
     "workout_overview",
+    "workout_history",
+    "workout_history_page",
     "workout_last",
     "workout_start",
     "workout_start_planned",

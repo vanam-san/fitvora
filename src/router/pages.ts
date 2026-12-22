@@ -19,8 +19,10 @@ const SectionPage: Loader = () => import('@/pages/SectionPage.vue')
  */
 export const SECTION_PAGES: Record<string, SectionPages> = {
   today: { index: () => import('@/pages/today/TodayPage.vue') },
-  // The list arrives in Phase 5; single workouts open from Today.
-  history: { detail: () => import('@/pages/history/WorkoutPage.vue') },
+  history: {
+    index: () => import('@/pages/history/HistoryPage.vue'),
+    detail: () => import('@/pages/history/WorkoutPage.vue'),
+  },
   exercises: {
     index: () => import('@/pages/exercises/ExercisesPage.vue'),
     detail: () => import('@/pages/exercises/ExercisePage.vue'),

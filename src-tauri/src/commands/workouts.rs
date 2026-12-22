@@ -7,7 +7,12 @@ use tauri::State;
 
 use crate::database::{Database, workouts};
 use crate::error::AppResult;
-use crate::models::{LastPerformance, Workout, WorkoutInput, WorkoutRecord, WorkoutSummary};
+use crate::models::{
+    HistoryFilter, HistoryPage, LastPerformance, Workout, WorkoutInput, WorkoutRecord,
+    WorkoutSummary,
+};
+
+const HISTORY_PAGE: usize = 30;
 
 fn now_ms() -> i64 {
     SystemTime::now()
@@ -28,6 +33,25 @@ pub fn workout_get(db: State<'_, Database>, id: i64) -> AppResult<Workout> {
 #[tauri::command(async)]
 pub fn workout_overview(db: State<'_, Database>, today: String) -> AppResult<Vec<WorkoutSummary>> {
     workouts::overview(&*db.conn()?, &today)
+}
+
+#[tauri::command(async)]
+pub fn workout_history(
+    db: State<'_, Database>,
+    from: String,
+    to: String,
+    filter: HistoryFilter,
+) -> AppResult<Vec<WorkoutSummary>> {
+    workouts::history(&*db.conn()?, &from, &to, filter)
+}
+
+#[tauri::command(async)]
+pub fn workout_history_page(
+    db: State<'_, Database>,
+    before: Option<i64>,
+    filter: HistoryFilter,
+) -> AppResult<HistoryPage> {
+    workouts::history_page(&*db.conn()?, before, filter, HISTORY_PAGE)
 }
 
 #[tauri::command(async)]
