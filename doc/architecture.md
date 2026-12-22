@@ -10,16 +10,16 @@ flowchart TB
     subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
-      Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, settings, setup, SectionPage placeholders"]
-      Components["components/ — ui (shadcn-vue), layout, shared, training, workout, nutrition, tools, charts, forms"]
-      Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, appearance, settings, setup, ui"]
+      Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, body, settings, setup, SectionPage placeholders"]
+      Components["components/ — ui (shadcn-vue), layout, shared, training, workout, nutrition, body, tools, charts, forms"]
+      Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, body, appearance, settings, setup, ui"]
       Services["services/ — storage, db, reminders, restAlert, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
     end
     subgraph Core["Rust core (src-tauri/src)"]
-      Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition"]
-      Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition"]
+      Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body"]
+      Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body"]
       Share["share.rs + SharePlugin.kt — Android share sheet"]
       Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification"]
       Commands --> Database
@@ -86,6 +86,15 @@ flowchart TB
 - **Nutrition** (`pages/nutrition/`) keeps the day in the route's query like History, and the entry
   page gets its day, kind or preset the same way. Rust returns the entries of a day; `lib/nutrition.ts`
   adds them up, and rounds only the text it shows. Presets are in the `foods` store.
+- **Body** (`pages/body/`): the `body` store has every measurement with its two newest values and its
+  goal; the page of one measurement reads all its values and reads them again whenever the store
+  reloads. `lib/body.ts` turns stored values into text, works out the distance to a goal and builds the
+  chart. Only values with the unit `kg` are converted.
+- **Weight check-in** (`lib/checkIn.ts`): one place works out which check-in is due and when the next
+  ones are, from the last weigh-in or from a fixed day. `services/reminders.ts` sets the next 8
+  notifications under ids from 2,000,000, again after every weigh-in. `components/body/CheckInDialog.vue`
+  asks when the app opens or returns, but not during a workout, over another dialog, or on a day it was
+  put off. It needs no notification permission.
 - **Tools** (`pages/tools/`) are calculators that need no database, so they also work in a plain
   browser. `lib/oneRepMax.ts` holds the formulas. `lib/plates.ts` finds the closest loads with the
   fewest plates by looking at every weight that can be made. Typed values are kept in the route's
@@ -102,7 +111,7 @@ flowchart TB
   at startup.
 - `database/migrations.rs` applies the numbered SQL files in `src-tauri/migrations/` in a
   transaction and refuses a database from a newer app version. The tables are listed
-  below; the body measurement and goal tables have no commands yet.
+  below; `exercise_goals` and `targets` have no commands yet.
 - `database/repo.rs` reads and writes settings with parameterized queries and size limits.
 - `database/exercises.rs` and `database/routines.rs` hold the library and routines. A routine is
   saved whole in one transaction, which also tidies its supersets: only neighbours, at least two
@@ -119,6 +128,9 @@ flowchart TB
 - `database/nutrition.rs` holds the food presets and the journal. An entry has its own copy of the
   food; the preset it came from is only a link, which is dropped when that preset is deleted, also
   while the entry is being edited.
+- `database/body.rs` holds measurement types, values and measurement goals. Body weight is the type with
+  the key `weight`. Built-in types can be renamed and hidden but not deleted, and a unit is fixed once a
+  value or goal uses it, so stored numbers keep their meaning.
 - `share.rs` passes a text to `SharePlugin.kt`, which opens Android's share sheet.
 - Requests the user can correct return `AppError::Rejected` with a message to show as it is.
 - Every command is listed in `build.rs` and granted in `capabilities/default.json`.

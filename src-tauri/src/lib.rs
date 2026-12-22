@@ -78,6 +78,17 @@ pub fn run() {
             commands::nutrition::food_entry_get,
             commands::nutrition::food_entry_save,
             commands::nutrition::food_entry_delete,
+            commands::body::measurement_types,
+            commands::body::measurement_type_save,
+            commands::body::measurement_type_show,
+            commands::body::measurement_type_reorder,
+            commands::body::measurement_type_delete,
+            commands::body::measurement_goal_set,
+            commands::body::measurement_list,
+            commands::body::measurement_add,
+            commands::body::measurement_update,
+            commands::body::measurement_delete,
+            commands::body::weigh_in_last,
             commands::app::share_text,
         ])
         .setup(|app| {

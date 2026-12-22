@@ -359,3 +359,88 @@ pub struct FoodEntry {
     #[serde(flatten)]
     pub entry: FoodEntryInput,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GoalDirection {
+    Increase,
+    Decrease,
+    Reach,
+}
+
+impl GoalDirection {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Increase => "increase",
+            Self::Decrease => "decrease",
+            Self::Reach => "reach",
+        }
+    }
+}
+
+impl rusqlite::types::FromSql for GoalDirection {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match value.as_str()? {
+            "increase" => Ok(Self::Increase),
+            "decrease" => Ok(Self::Decrease),
+            "reach" => Ok(Self::Reach),
+            _ => Err(rusqlite::types::FromSqlError::InvalidType),
+        }
+    }
+}
+
+/// Where a measurement should go. Only "reach" needs a target.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeasurementGoal {
+    pub direction: GoalDirection,
+    pub target: Option<f64>,
+}
+
+/// A measured value and its day. Body weight and other `kg` values are kilograms.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeasuredValue {
+    pub date: String,
+    pub value: f64,
+}
+
+/// Something that is measured, with its two newest values.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeasurementType {
+    pub id: i64,
+    /// Fixed name of a built-in type; `None` for the user's own.
+    pub key: Option<String>,
+    pub name: String,
+    pub unit: String,
+    pub visible: bool,
+    pub entries: i64,
+    pub latest: Option<MeasuredValue>,
+    pub previous: Option<MeasuredValue>,
+    pub goal: Option<MeasurementGoal>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeasurementInput {
+    pub date: String,
+    pub value: f64,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Measurement {
+    pub id: i64,
+    #[serde(flatten)]
+    pub entry: MeasurementInput,
+}
+
+/// The type body weight is logged under, and the last weigh-in.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeighIn {
+    pub type_id: i64,
+    pub latest: Option<MeasuredValue>,
+}

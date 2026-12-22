@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import type { Measurement, MeasurementGoal, MeasurementInput, MeasurementType, WeighIn } from '@/types/body'
 import type { Food, FoodDetails, FoodEntry, FoodEntryInput } from '@/types/nutrition'
 import type {
   ExerciseInput,
@@ -90,6 +91,21 @@ export const db = {
   foodEntryGet: (id: number) => invoke<FoodEntry>('food_entry_get', { id }),
   foodEntrySave: (id: number | null, input: FoodEntryInput) => invoke<number>('food_entry_save', { id, input }),
   foodEntryDelete: (id: number) => invoke<void>('food_entry_delete', { id }),
+
+  /** Every measurement in its order, hidden ones included. */
+  measurementTypes: () => invoke<MeasurementType[]>('measurement_types'),
+  measurementTypeSave: (id: number | null, name: string, unit: string) => invoke<number>('measurement_type_save', { id, name, unit }),
+  measurementTypeShow: (id: number, visible: boolean) => invoke<void>('measurement_type_show', { id, visible }),
+  measurementTypeReorder: (ids: number[]) => invoke<void>('measurement_type_reorder', { ids }),
+  measurementTypeDelete: (id: number) => invoke<void>('measurement_type_delete', { id }),
+  /** Null removes the goal. */
+  measurementGoalSet: (id: number, goal: MeasurementGoal | null, today: string) => invoke<void>('measurement_goal_set', { id, goal, today }),
+  /** Every value of a measurement, newest first. */
+  measurementList: (typeId: number) => invoke<Measurement[]>('measurement_list', { typeId }),
+  measurementAdd: (typeId: number, input: MeasurementInput) => invoke<number>('measurement_add', { typeId, input }),
+  measurementUpdate: (id: number, input: MeasurementInput) => invoke<void>('measurement_update', { id, input }),
+  measurementDelete: (id: number) => invoke<void>('measurement_delete', { id }),
+  weighInLast: () => invoke<WeighIn>('weigh_in_last'),
 
   /** Open Android's share sheet. */
   shareText: (text: string) => invoke<void>('share_text', { text }),

@@ -52,6 +52,17 @@ const COMMANDS: &[&str] = &[
     "food_entry_get",
     "food_entry_save",
     "food_entry_delete",
+    "measurement_types",
+    "measurement_type_save",
+    "measurement_type_show",
+    "measurement_type_reorder",
+    "measurement_type_delete",
+    "measurement_goal_set",
+    "measurement_list",
+    "measurement_add",
+    "measurement_update",
+    "measurement_delete",
+    "weigh_in_last",
     "share_text",
 ];
 

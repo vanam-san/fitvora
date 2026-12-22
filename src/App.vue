@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type Component, defineAsyncComponent, defineComponent, h } from 'vue'
 import 'vue-sonner/style.css'
+import CheckInDialog from '@/components/body/CheckInDialog.vue'
 import CommandPalette from '@/components/layout/CommandPalette.vue'
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue'
 import LoadErrorState from '@/components/shared/LoadErrorState.vue'
@@ -63,6 +64,7 @@ const MobileLayout = asyncLayout(() => import('@/layouts/MobileLayout.vue'))
       <MobileLayout v-if="layout === 'mobile'" />
       <DesktopLayout v-else />
       <CommandPalette />
+      <CheckInDialog />
     </template>
     <ConfirmDialog />
     <Toaster

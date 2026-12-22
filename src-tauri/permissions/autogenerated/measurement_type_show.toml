@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-measurement-type-show"
+description = "Enables the measurement_type_show command without any pre-configured scope."
+commands.allow = ["measurement_type_show"]
+
+[[permission]]
+identifier = "deny-measurement-type-show"
+description = "Denies the measurement_type_show command without any pre-configured scope."
+commands.deny = ["measurement_type_show"]

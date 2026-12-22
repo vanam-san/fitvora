@@ -96,6 +96,7 @@ export const NAV_GROUPS: NavGroup[] = [
           'Charts with a goal line',
           'Weight check-in every few days, as a notification or a pop-up',
         ],
+        children: leaves(['Measurements']),
       },
     ],
   },

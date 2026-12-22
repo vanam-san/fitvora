@@ -123,11 +123,12 @@ src/
   components/workout/   workout editor, set fields, rest timer, workout list, history calendar and filter
   components/tools/     plate load card
   components/nutrition/ food fields, preset picker, nutrient totals
+  components/body/      entry, goal and weight check-in dialogs, chart
   config/               navigation (single source of truth), appearance, settings
   composables/          platform detection, app info, native actions, breadcrumbs
   layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
                         browser preview)
-  pages/                today, history, exercises, routines, weekly plan, nutrition, tools, settings, first-run setup, SectionPage
+  pages/                today, history, exercises, routines, weekly plan, nutrition, body, tools, settings, first-run setup, SectionPage
                         (phase placeholders)
   router/               routes generated from the navigation config
   services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, rest alert, plugin wrappers,
@@ -135,7 +136,7 @@ src/
   stores/               Pinia stores (workout, exercises, routines, plan, foods, appearance, settings, setup, ui)
   styles/               Tailwind 4 entry, design tokens, accent palettes
 src-tauri/
-  src/commands/         Tauri commands (app, db, exercises, routines, plan, workouts, nutrition)
+  src/commands/         Tauri commands (app, db, exercises, routines, plan, workouts, nutrition, body)
   src/database/         connection, migrations runner, queries by area
   migrations/           numbered .sql schema migrations
   capabilities/         default.json (app commands, dialogs, files), mobile.json (back button, notifications)

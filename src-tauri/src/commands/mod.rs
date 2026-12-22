@@ -2,6 +2,7 @@
 //! Every command must also be listed in `build.rs` and granted in a capability.
 
 pub mod app;
+pub mod body;
 pub mod db;
 pub mod exercises;
 pub mod nutrition;

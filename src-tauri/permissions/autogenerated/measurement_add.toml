@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-measurement-add"
+description = "Enables the measurement_add command without any pre-configured scope."
+commands.allow = ["measurement_add"]
+
+[[permission]]
+identifier = "deny-measurement-add"
+description = "Denies the measurement_add command without any pre-configured scope."
+commands.deny = ["measurement_add"]

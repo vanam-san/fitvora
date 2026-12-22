@@ -37,4 +37,7 @@ projects' histories are in their own changelogs.
 - Food journal: meals, snacks and drinks for each day, with calories, protein, carbohydrates and fat
   for every entry and the whole day.
 - Food presets to log the same food again; changing one leaves past days as they are.
+- Body weight, body fat and 13 other measurements, plus your own, with notes, a chart and a goal to go
+  up, go down or reach a value.
+- Optional weight check-in every few days, as a notification and a question when you open the app.
 - A choice of Monday or Sunday as the first day of the week in calendars.

@@ -1,3 +1,4 @@
+import { parseDay } from '@/lib/history'
 import { ONE_REP_MAX_FORMULAS, type OneRepMaxFormula } from '@/lib/oneRepMax'
 import { DEFAULT_BAR, DEFAULT_PLATES, MAX_BAR, PLATE_SIZES } from '@/lib/plates'
 import { DISTANCE_UNITS, WEIGHT_UNITS, type DistanceUnit, type WeightUnit } from '@/lib/units'
@@ -41,6 +42,15 @@ export interface AppSettings {
   planReminder: boolean
   /** Local time of that notification, `HH:MM`. */
   planReminderTime: string
+  /** Ask for the body weight every `checkInDays` days (PROJECT_SHEET D6). */
+  checkIn: boolean
+  checkInDays: number
+  /** Count from the last weigh-in, or from `checkInStart` whatever was logged. */
+  checkInMode: 'last' | 'fixed'
+  /** First check-in, `YYYY-MM-DD`; also used until there is a weigh-in. Empty until turned on. */
+  checkInStart: string
+  /** Local time of its notification, `HH:MM`. */
+  checkInTime: string
   oneRepMaxFormula: OneRepMaxFormula
   /** Weight of the empty bar, in each unit itself (PROJECT_SHEET D4). */
   bar: Record<WeightUnit, number>
@@ -49,10 +59,13 @@ export interface AppSettings {
 }
 
 export const REST_SECONDS = { min: 15, max: 3600, step: 15 } as const
+export const CHECK_IN_DAYS = { min: 1, max: 90 } as const
 
 export const SETTINGS_STORAGE_KEY = 'fitvora:settings'
 /** Set once first-run setup is finished or skipped. Kept apart so "Reset settings" does not clear it. */
 export const SETUP_STORAGE_KEY = 'fitvora:setup-done'
+/** The day the weight check-in was last put off with "Later". */
+export const CHECK_IN_LATER_KEY = 'fitvora:check-in-later'
 
 export const DEFAULT_SETTINGS: AppSettings = {
   locale: 'en-US',
@@ -70,6 +83,11 @@ export const DEFAULT_SETTINGS: AppSettings = {
   restNotify: true,
   planReminder: false,
   planReminderTime: '07:00',
+  checkIn: false,
+  checkInDays: 7,
+  checkInMode: 'last',
+  checkInStart: '',
+  checkInTime: '07:00',
   oneRepMaxFormula: 'epley',
   bar: { ...DEFAULT_BAR },
   plates: { kg: [...DEFAULT_PLATES.kg], lb: [...DEFAULT_PLATES.lb] },
@@ -79,6 +97,9 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 
 export const isRestSeconds = (v: unknown): v is number =>
   Number.isInteger(v) && (v as number) >= REST_SECONDS.min && (v as number) <= REST_SECONDS.max
+
+export const isCheckInDays = (v: unknown): v is number =>
+  Number.isInteger(v) && (v as number) >= CHECK_IN_DAYS.min && (v as number) <= CHECK_IN_DAYS.max
 
 export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
@@ -115,6 +136,11 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     restNotify: bool(v.restNotify, d.restNotify),
     planReminder: bool(v.planReminder, d.planReminder),
     planReminderTime: isTime(v.planReminderTime) ? v.planReminderTime : d.planReminderTime,
+    checkIn: bool(v.checkIn, d.checkIn),
+    checkInDays: isCheckInDays(v.checkInDays) ? v.checkInDays : d.checkInDays,
+    checkInMode: v.checkInMode === 'fixed' || v.checkInMode === 'last' ? v.checkInMode : d.checkInMode,
+    checkInStart: parseDay(v.checkInStart) ?? d.checkInStart,
+    checkInTime: isTime(v.checkInTime) ? v.checkInTime : d.checkInTime,
     oneRepMaxFormula: ONE_REP_MAX_FORMULAS.find((f) => f.id === v.oneRepMaxFormula)?.id ?? d.oneRepMaxFormula,
     bar: { kg: bar('kg'), lb: bar('lb') },
     plates: { kg: plates('kg'), lb: plates('lb') },

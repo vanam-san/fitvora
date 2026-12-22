@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-measurement-type-reorder"
+description = "Enables the measurement_type_reorder command without any pre-configured scope."
+commands.allow = ["measurement_type_reorder"]
+
+[[permission]]
+identifier = "deny-measurement-type-reorder"
+description = "Denies the measurement_type_reorder command without any pre-configured scope."
+commands.deny = ["measurement_type_reorder"]

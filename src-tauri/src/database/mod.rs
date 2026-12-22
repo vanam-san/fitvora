@@ -1,5 +1,6 @@
 //! Local SQLite database: one connection shared behind a mutex.
 
+pub mod body;
 pub mod exercises;
 pub mod migrations;
 pub mod nutrition;

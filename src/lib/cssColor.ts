@@ -1,5 +1,6 @@
 /**
- * Resolve a CSS colour (including oklch() and var()) to an sRGB hex string.
+ * Resolve a CSS colour (including oklch() and var()) to an sRGB hex string, or rgba() when it is
+ * partly transparent, like the borders of the dark theme.
  * ECharts/zrender cannot parse oklch, so token colours are rasterised once.
  */
 let ctx: CanvasRenderingContext2D | null | undefined
@@ -24,6 +25,7 @@ export function resolveCssColor(value: string, fallback = '#888888'): string {
   ctx.fillRect(0, 0, 1, 1)
   const [r = 0, g = 0, b = 0, a = 0] = ctx.getImageData(0, 0, 1, 1).data
   if (a === 0) return fallback
+  if (a < 255) return `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 100) / 100})`
   return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`
 }
 

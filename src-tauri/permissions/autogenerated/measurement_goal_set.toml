@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-measurement-goal-set"
+description = "Enables the measurement_goal_set command without any pre-configured scope."
+commands.allow = ["measurement_goal_set"]
+
+[[permission]]
+identifier = "deny-measurement-goal-set"
+description = "Denies the measurement_goal_set command without any pre-configured scope."
+commands.deny = ["measurement_goal_set"]

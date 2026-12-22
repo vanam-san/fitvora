@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-measurement-update"
+description = "Enables the measurement_update command without any pre-configured scope."
+commands.allow = ["measurement_update"]
+
+[[permission]]
+identifier = "deny-measurement-update"
+description = "Denies the measurement_update command without any pre-configured scope."
+commands.deny = ["measurement_update"]

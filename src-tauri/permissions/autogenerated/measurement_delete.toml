@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-measurement-delete"
+description = "Enables the measurement_delete command without any pre-configured scope."
+commands.allow = ["measurement_delete"]
+
+[[permission]]
+identifier = "deny-measurement-delete"
+description = "Denies the measurement_delete command without any pre-configured scope."
+commands.deny = ["measurement_delete"]
