@@ -1,11 +1,16 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { SETTINGS_STORAGE_KEY } from '@/config/settings'
 import { buildRoutes } from '@/router/routes'
 import { __resetStorageForTests } from '@/services/storage'
 import { useSettingsStore } from '@/stores/settings'
+
+// Reading the pages for the first time can take longer than one test may.
+beforeAll(async () => {
+  await Promise.all([import('@/pages/tools/ToolsPage.vue'), import('@/pages/tools/ToolPage.vue'), import('@/pages/tools/OneRepMaxCalculator.vue'), import('@/pages/tools/SetCalculator.vue'), import('@/pages/tools/PlateCalculator.vue')])
+}, 60_000)
 
 beforeEach(() => {
   localStorage.clear()

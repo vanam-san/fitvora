@@ -1,7 +1,7 @@
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
 import { localDay } from '@/lib/dates'
@@ -14,6 +14,11 @@ import { useWorkoutStore } from '@/stores/workout'
 import type { ExerciseType, Workout, WorkoutExercise, WorkoutInput } from '@/types/training'
 
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
+
+// Reading the pages for the first time can take longer than one test may.
+beforeAll(async () => {
+  await Promise.all([import('@/pages/today/TodayPage.vue'), import('@/pages/history/WorkoutPage.vue')])
+}, 60_000)
 
 type Args = Record<string, unknown>
 let calls: [string, Args][] = []
@@ -55,6 +60,9 @@ beforeEach(() => {
     workout_overview: [],
     workout_last: [{ exerciseId: 1, date: '2027-01-01', sets: [{ ...emptySet(), weightKg: 60, reps: 8, done: true }] }],
     workout_records: [],
+    statistics_range: { training: [], categories: [], food: [], weights: [] },
+    goal_list: { exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null } },
+    measurement_types: [],
     'plugin:notification|permission_state': { permissionState: 'granted' },
   }
   mockIPC((cmd, args) => {
@@ -114,7 +122,7 @@ describe('today', () => {
     ]
     const { w, button } = await open('/')
     expect(w.text()).toContain('Done for today')
-    expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['/history/21', '/history/20'])
+    expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['/history/21', '/statistics', '/body', '/nutrition', '/history/20'])
     await button('Start Pull').trigger('click')
     expect(ran('workout_start')).toMatchObject([{ routineId: 5 }])
   })

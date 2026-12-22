@@ -89,6 +89,13 @@ pub fn run() {
             commands::body::measurement_update,
             commands::body::measurement_delete,
             commands::body::weigh_in_last,
+            commands::insights::progress_sets,
+            commands::insights::record_list,
+            commands::insights::statistics_range,
+            commands::insights::statistics_workout,
+            commands::insights::goal_list,
+            commands::insights::exercise_goal_set,
+            commands::insights::targets_set,
             commands::app::share_text,
         ])
         .setup(|app| {

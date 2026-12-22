@@ -1,7 +1,7 @@
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { settleConfirm } from '@/composables/useConfirm'
 import { daysBetween, groupByMonth, monthGrid, openPlanDays, parseDay } from '@/lib/history'
@@ -60,6 +60,11 @@ describe('history dates', () => {
     expect(groups.map((g) => [g.month, g.workouts.map((w) => w.id)])).toEqual([['2027-01', [3, 2]], ['2026-12', [1]]])
   })
 })
+
+// Reading the pages for the first time can take longer than one test may.
+beforeAll(async () => {
+  await Promise.all([import('@/pages/history/HistoryPage.vue'), import('@/pages/history/WorkoutPage.vue')])
+}, 60_000)
 
 type Args = Record<string, unknown>
 let calls: [string, Args][] = []

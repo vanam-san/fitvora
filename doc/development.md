@@ -124,19 +124,24 @@ src/
   components/tools/     plate load card
   components/nutrition/ food fields, preset picker, nutrient totals
   components/body/      entry, goal and weight check-in dialogs, chart
+  components/charts/    ECharts wrapper, chart values as a table
+  components/goals/     goal progress bar, exercise goal and weekly and daily goal dialogs
+  components/today/     overview cards
   config/               navigation (single source of truth), appearance, settings
   composables/          platform detection, app info, native actions, breadcrumbs
   layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
                         browser preview)
-  pages/                today, history, exercises, routines, weekly plan, nutrition, body, tools, settings, first-run setup, SectionPage
-                        (phase placeholders)
+  pages/                today, history, exercises, routines, weekly plan, nutrition, body, progress,
+                        goals, statistics, records, tools, settings, first-run setup, SectionPage (placeholder
+                        for a section without a page)
   router/               routes generated from the navigation config
   services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, rest alert, plugin wrappers,
                         global error handling
-  stores/               Pinia stores (workout, exercises, routines, plan, foods, appearance, settings, setup, ui)
+  stores/               Pinia stores (workout, exercises, routines, plan, foods, body, goals, appearance, settings, setup, ui)
   styles/               Tailwind 4 entry, design tokens, accent palettes
 src-tauri/
-  src/commands/         Tauri commands (app, db, exercises, routines, plan, workouts, nutrition, body)
+  src/commands/         Tauri commands (app, db, exercises, routines, plan, workouts, nutrition, body,
+                        insights: progress, records, statistics, goals)
   src/database/         connection, migrations runner, queries by area
   migrations/           numbered .sql schema migrations
   capabilities/         default.json (app commands, dialogs, files), mobile.json (back button, notifications)

@@ -2,11 +2,14 @@
 
 pub mod body;
 pub mod exercises;
+pub mod goals;
 pub mod migrations;
 pub mod nutrition;
 pub mod plan;
+pub mod progress;
 pub mod repo;
 pub mod routines;
+pub mod statistics;
 pub mod workouts;
 
 use std::path::Path;
@@ -160,6 +163,78 @@ mod testing {
             exercises,
         };
         routines::save(conn, None, input).unwrap()
+    }
+
+    pub fn exercise_of(conn: &Connection, kind: &str) -> i64 {
+        conn.query_row(
+            "SELECT id FROM exercises WHERE exercise_type = ?1 ORDER BY id",
+            [kind],
+            |r| r.get(0),
+        )
+        .unwrap()
+    }
+
+    /// A done set for [`finished`].
+    pub struct Logged {
+        exercise_id: i64,
+        weight_kg: Option<f64>,
+        reps: Option<i64>,
+        distance_m: Option<f64>,
+        duration_seconds: Option<i64>,
+    }
+
+    impl Logged {
+        pub fn lift(exercise_id: i64, weight_kg: f64, reps: i64) -> Self {
+            Self {
+                exercise_id,
+                weight_kg: Some(weight_kg),
+                reps: Some(reps),
+                distance_m: None,
+                duration_seconds: None,
+            }
+        }
+
+        pub fn effort(exercise_id: i64, metres: Option<f64>, seconds: Option<i64>) -> Self {
+            Self {
+                exercise_id,
+                weight_kg: None,
+                reps: None,
+                distance_m: metres,
+                duration_seconds: seconds,
+            }
+        }
+    }
+
+    /// A finished workout of one minute with these sets, each as an exercise of its own.
+    pub fn finished(conn: &Connection, date: &str, sets: &[Logged]) -> i64 {
+        conn.execute(
+            "INSERT INTO workouts (name, workout_date, status, started_at_ms, completed_at_ms, elapsed_ms)
+             VALUES ('Test', ?1, 'completed', 1, 60001, 60000)",
+            [date],
+        )
+        .unwrap();
+        let id = conn.last_insert_rowid();
+        for (position, s) in (0_i64..).zip(sets) {
+            conn.execute(
+                "INSERT INTO workout_exercises (workout_id, exercise_id, exercise_name, exercise_type, position)
+                 SELECT ?1, id, name, exercise_type, ?3 FROM exercises WHERE id = ?2",
+                [id, s.exercise_id, position],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO workout_sets (workout_exercise_id, position, weight_kg, reps, distance_m,
+                   duration_seconds, done) VALUES (?1, 0, ?2, ?3, ?4, ?5, 1)",
+                rusqlite::params![
+                    conn.last_insert_rowid(),
+                    s.weight_kg,
+                    s.reps,
+                    s.distance_m,
+                    s.duration_seconds
+                ],
+            )
+            .unwrap();
+        }
+        id
     }
 
     /// The message of a request that must be refused.

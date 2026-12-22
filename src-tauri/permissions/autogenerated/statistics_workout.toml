@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-statistics-workout"
+description = "Enables the statistics_workout command without any pre-configured scope."
+commands.allow = ["statistics_workout"]
+
+[[permission]]
+identifier = "deny-statistics-workout"
+description = "Denies the statistics_workout command without any pre-configured scope."
+commands.deny = ["statistics_workout"]

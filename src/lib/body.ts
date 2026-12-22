@@ -1,7 +1,5 @@
-import type { EChartsOption } from 'echarts'
-import type { ChartTheme } from '@/composables/useChartTheme'
-import { addDays, dayToDate } from '@/lib/dates'
-import { formatDate } from '@/lib/format'
+import { lineChart, type ChartColours } from '@/lib/charts'
+import { addDays } from '@/lib/dates'
 import { displayWeight, formatPlain, parseDecimal, toKilograms, type WeightUnit } from '@/lib/units'
 import type { GoalDirection, MeasuredValue, MeasurementType } from '@/types/body'
 
@@ -80,69 +78,5 @@ export function chartPoints(entries: readonly MeasuredValue[], range: ChartRange
   return [...byDay.values()].reverse()
 }
 
-const DAY_MS = 86_400_000
-
-/** A round distance between axis lines that gives about five of them. */
-function axisStep(range: number): number {
-  const rough = (range || 1) / 5
-  const power = 10 ** Math.floor(Math.log10(rough))
-  return ([1, 2, 5].find((n) => n * power >= rough) ?? 10) * power
-}
-
 /** A line over time, with a dashed line at the goal's target. */
-export function measurementChart(points: MeasuredValue[], target: number | null, m: MeasureText, colours: Pick<ChartTheme, 'muted' | 'border'>): EChartsOption {
-  const values = points.map((p) => m.shown(p.value))
-  const goal = target === null ? null : m.shown(target)
-  const all = goal === null ? values : [...values, goal]
-  const low = Math.min(...all)
-  const high = Math.max(...all)
-  // The axis does not start at 0: a change of one kilogram has to be visible.
-  const step = axisStep(high - low)
-  // Always past the lowest and highest value, so that a goal line is not on the edge.
-  const bottom = Math.max(0, (Math.ceil(low / step) - 1) * step)
-  const top = (Math.floor(high / step) + 1) * step
-  return {
-    grid: { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
-    tooltip: {
-      trigger: 'axis',
-      formatter: (params: unknown) => {
-        const first = (Array.isArray(params) ? params[0] : params) as { dataIndex?: number } | undefined
-        const point = points[first?.dataIndex ?? -1]
-        // Escaped: ECharts puts this into the page as HTML, and the unit is typed by the user.
-        return point ? `${escapeHtml(m.text(point.value))}<br>${escapeHtml(formatDate(dayToDate(point.date)))}` : ''
-      },
-    },
-    xAxis: {
-      type: 'time',
-      minInterval: DAY_MS,
-      splitNumber: 4,
-      splitLine: { show: false },
-      axisLabel: { color: colours.muted, hideOverlap: true, formatter: (at: number) => formatDate(at, { month: 'short', day: 'numeric' }) },
-    },
-    yAxis: { type: 'value', min: bottom, max: top, interval: step, splitLine: { lineStyle: { color: colours.border } } },
-    series: [
-      {
-        type: 'line',
-        data: points.map((p, i) => [dayToDate(p.date).getTime(), values[i]!]),
-        lineStyle: { width: 2 },
-        symbol: 'circle',
-        symbolSize: 8,
-        // One value alone has no line, so it always needs its dot.
-        showSymbol: points.length <= 31,
-        ...(goal === null || target === null
-          ? {}
-          : {
-              markLine: {
-                silent: true,
-                symbol: 'none',
-                lineStyle: { type: 'dashed', width: 1, color: colours.muted },
-                label: { position: 'insideStartTop', color: colours.muted, formatter: () => `Goal ${m.text(target)}` },
-                data: [{ yAxis: goal }],
-              },
-            }),
-      },
-    ],
-  }
-}
-
-const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+export const measurementChart = (points: MeasuredValue[], target: number | null, m: MeasureText, colours: ChartColours) => lineChart(points, m, colours, { target })

@@ -9,10 +9,10 @@ the only JavaScript runtime. It started from
 [tauri-vue-starter](https://github.com/vanam-san/tauri-vue-starter) and brings the features of the
 desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 
-> **Status:** in development, toward version 1.0.0. Phases 1 to 8 (the app shell, Android
+> **Status:** in development, toward version 1.0.0. Phases 1 to 9 (the app shell, Android
 > build, database, settings, exercises, routines, the weekly plan, workout logging, the rest
-> timer, the workout history, the calculators, the food journal and body tracking) are done; the rest
-> is built in Phases 9 and 10. See [PROJECT_SHEET.md](PROJECT_SHEET.md) for the full scope and plan.
+> timer, the workout history, the calculators, the food journal, body tracking, progress, records,
+> statistics and goals) are done; export, import, backup and the release checks follow in Phase 10. See [PROJECT_SHEET.md](PROJECT_SHEET.md) for the full scope and plan.
 
 ## Features (planned for 1.0.0)
 

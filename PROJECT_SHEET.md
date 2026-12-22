@@ -40,7 +40,7 @@ delivered shows an "In development — Phase N" page.
 
 | Section | What it does | Phase |
 |---|---|---|
-| Today | Today's planned workout, live logging, rest timer, workout summary | 4 |
+| Today | Today's planned workout, live logging, rest timer, workout summary; an overview of the week, food and weight (Phase 9) | 4, 9 |
 | History | Month and list views of past and planned workouts; copy, move, reorder and share | 5 |
 | Progress | Graphs (estimated 1RM, heaviest weight, volume, reps, distance, time, pace), records for each rep count, exercise goals | 9 |
 | Body | Weight, body fat and custom measurements with goals and charts; weight check-in reminder | 8 |
@@ -48,7 +48,7 @@ delivered shows an "In development — Phase N" page.
 | Routines | Saved workouts with planned sets, reps and rest; supersets | 3 |
 | Weekly plan | A routine or rest day for each weekday, repeating every week; swap or skip one day; training-day reminder | 3 |
 | Nutrition | Daily journal of meals, snacks and drinks with totals and food presets | 7 |
-| Goals | Exercise, body and workouts-per-week goals | 9 |
+| Goals | Exercise, body, workouts-per-week and daily nutrition goals | 9 |
 | Tools | 1RM, set (percentage) and plate calculators | 6 |
 | Statistics | Totals by workout, week, month, year or custom dates | 9 |
 | Personal records | Best result for each exercise and the newest records | 9 |

@@ -5,6 +5,7 @@ pub mod app;
 pub mod body;
 pub mod db;
 pub mod exercises;
+pub mod insights;
 pub mod nutrition;
 pub mod plan;
 pub mod routines;

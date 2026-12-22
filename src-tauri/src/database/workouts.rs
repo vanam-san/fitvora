@@ -685,7 +685,7 @@ pub fn records(conn: &Connection, id: i64) -> AppResult<Vec<WorkoutRecord>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::database::testing::{db, item, rejected, routine};
+    use crate::database::testing::{db, exercise_of, item, rejected, routine};
     use crate::models::{RoutineExercise, WorkoutExerciseInput};
 
     const DAY: &str = "2027-01-04";
@@ -755,15 +755,6 @@ mod tests {
         save(conn, id, &with(exercises)).unwrap();
         finish(conn, id, 1 + MINUTE).unwrap();
         id
-    }
-
-    fn exercise_of(conn: &Connection, kind: &str) -> i64 {
-        conn.query_row(
-            "SELECT id FROM exercises WHERE exercise_type = ?1 ORDER BY id",
-            [kind],
-            |r| r.get(0),
-        )
-        .unwrap()
     }
 
     #[test]

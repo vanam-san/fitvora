@@ -41,3 +41,10 @@ projects' histories are in their own changelogs.
   up, go down or reach a value.
 - Optional weight check-in every few days, as a notification and a question when you open the app.
 - A choice of Monday or Sunday as the first day of the week in calendars.
+- Progress graphs for every exercise: estimated 1RM, heaviest weight, volume, reps, distance, time, speed
+  or pace, with an optional trend line.
+- Personal records: your best results, the heaviest weight for 1 to 15 reps, and the newest records.
+- Goals for exercises, workouts per week, and calories, protein, carbs and fat for each day.
+- Statistics for a workout, week, month, year or your own dates: training, sets by category, food and body
+  weight.
+- An overview on Today with this week's workouts, today's food and your last weight.

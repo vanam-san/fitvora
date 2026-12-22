@@ -69,6 +69,13 @@
     "allow-measurement-update",
     "allow-measurement-delete",
     "allow-weigh-in-last",
+    "allow-progress-sets",
+    "allow-record-list",
+    "allow-statistics-range",
+    "allow-statistics-workout",
+    "allow-goal-list",
+    "allow-exercise-goal-set",
+    "allow-targets-set",
     "allow-share-text",
 
     "os:allow-platform",

@@ -63,6 +63,13 @@ const COMMANDS: &[&str] = &[
     "measurement_update",
     "measurement_delete",
     "weigh_in_last",
+    "progress_sets",
+    "record_list",
+    "statistics_range",
+    "statistics_workout",
+    "goal_list",
+    "exercise_goal_set",
+    "targets_set",
     "share_text",
 ];
 

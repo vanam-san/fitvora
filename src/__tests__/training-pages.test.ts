@@ -1,7 +1,7 @@
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { breadcrumbsFor } from '@/composables/useBreadcrumbs'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
@@ -22,6 +22,11 @@ const library = {
     { ...base, id: 3, name: 'Plank', categoryId: null, exerciseType: 'time', builtIn: true },
   ],
 }
+
+// Reading the pages for the first time can take longer than one test may.
+beforeAll(async () => {
+  await Promise.all([import('@/pages/exercises/ExercisesPage.vue'), import('@/pages/exercises/ExercisePage.vue'), import('@/pages/routines/RoutinesPage.vue'), import('@/pages/routines/RoutinePage.vue'), import('@/pages/plan/WeeklyPlanPage.vue')])
+}, 60_000)
 
 beforeEach(() => {
   localStorage.clear()

@@ -444,3 +444,195 @@ pub struct WeighIn {
     pub type_id: i64,
     pub latest: Option<MeasuredValue>,
 }
+
+/// A counted set of an exercise and the workout it belongs to.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProgressSet {
+    pub workout_id: i64,
+    pub date: String,
+    pub weight_kg: Option<f64>,
+    pub reps: Option<i64>,
+    pub distance_m: Option<f64>,
+    pub duration_seconds: Option<i64>,
+}
+
+/// A best value, and when it was reached first.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Best {
+    pub value: f64,
+    pub date: String,
+    pub workout_id: i64,
+}
+
+/// The heaviest weight for exactly `reps` repetitions; 16 stands for 16 and more.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RepBest {
+    pub reps: i64,
+    #[serde(flatten)]
+    pub best: Best,
+}
+
+/// Bests of one set, except `volume`, which is of one workout.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExerciseBests {
+    pub exercise_id: i64,
+    pub workouts: i64,
+    pub last_date: String,
+    pub weight: Option<Best>,
+    pub reps: Option<Best>,
+    pub volume: Option<Best>,
+    pub distance: Option<Best>,
+    pub time: Option<Best>,
+    /// Metres per second.
+    pub speed: Option<Best>,
+    /// By rising reps; numbers never done are missing.
+    pub rep_bests: Vec<RepBest>,
+}
+
+/// A workout that beat every earlier one, by the measure of [`WorkoutRecord`].
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewRecord {
+    pub exercise_id: i64,
+    #[serde(flatten)]
+    pub best: Best,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Records {
+    pub exercises: Vec<ExerciseBests>,
+    pub newest: Vec<NewRecord>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrainingTotals {
+    pub workouts: i64,
+    pub elapsed_ms: i64,
+    pub sets: i64,
+    pub reps: i64,
+    pub volume_kg: f64,
+    pub distance_m: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrainingDay {
+    pub date: String,
+    #[serde(flatten)]
+    pub totals: TrainingTotals,
+}
+
+/// Done sets of a category; the name is `None` for sets without one.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CategorySets {
+    pub name: Option<String>,
+    pub colour: Option<String>,
+    pub sets: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FoodDayTotal {
+    pub date: String,
+    pub calories: f64,
+    pub protein: f64,
+    pub carbohydrates: f64,
+    pub fat: f64,
+}
+
+/// Days in a range that have something, oldest first.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Statistics {
+    pub training: Vec<TrainingDay>,
+    pub categories: Vec<CategorySets>,
+    pub food: Vec<FoodDayTotal>,
+    pub weights: Vec<MeasuredValue>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutStatistics {
+    pub id: i64,
+    pub name: String,
+    pub date: String,
+    pub totals: TrainingTotals,
+    pub categories: Vec<CategorySets>,
+    /// The finished workouts before and after this one.
+    pub previous: Option<i64>,
+    pub next: Option<i64>,
+}
+
+/// What an exercise goal is about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GoalMetric {
+    #[serde(rename = "estimated_1rm")]
+    EstimatedOneRepMax,
+    Weight,
+    Reps,
+    Volume,
+    Distance,
+    Time,
+}
+
+impl GoalMetric {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::EstimatedOneRepMax => "estimated_1rm",
+            Self::Weight => "weight",
+            Self::Reps => "reps",
+            Self::Volume => "volume",
+            Self::Distance => "distance",
+            Self::Time => "time",
+        }
+    }
+}
+
+impl rusqlite::types::FromSql for GoalMetric {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match value.as_str()? {
+            "estimated_1rm" => Ok(Self::EstimatedOneRepMax),
+            "weight" => Ok(Self::Weight),
+            "reps" => Ok(Self::Reps),
+            "volume" => Ok(Self::Volume),
+            "distance" => Ok(Self::Distance),
+            "time" => Ok(Self::Time),
+            _ => Err(rusqlite::types::FromSqlError::InvalidType),
+        }
+    }
+}
+
+/// The target is in kilograms, repetitions, metres or seconds.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExerciseGoal {
+    pub exercise_id: i64,
+    pub metric: GoalMetric,
+    pub target: f64,
+}
+
+/// Weekly workouts, and kilocalories and grams for each day; `None` is not set.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Targets {
+    pub workouts_per_week: Option<i64>,
+    pub calories: Option<f64>,
+    pub protein: Option<f64>,
+    pub carbohydrates: Option<f64>,
+    pub fat: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Goals {
+    pub exercises: Vec<ExerciseGoal>,
+    pub targets: Targets,
+}

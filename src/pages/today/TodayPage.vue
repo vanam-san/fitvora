@@ -9,6 +9,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import OverviewCards from '@/components/today/OverviewCards.vue'
 import LiveWorkout from '@/components/workout/LiveWorkout.vue'
 import WorkoutList from '@/components/workout/WorkoutList.vue'
 import { useLoader } from '@/composables/useLoader'
@@ -108,6 +109,8 @@ const start = (routineId: number | null) => run('Starting the workout', () => st
             <Button variant="outline" class="h-11 w-full" :disabled="busy" @click="start(null)">Start an empty workout</Button>
           </CardContent>
         </Card>
+
+        <OverviewCards />
 
         <section v-if="finished.length" aria-labelledby="recent-heading" class="space-y-2">
           <h2 id="recent-heading" class="text-sm font-medium">Recent workouts</h2>

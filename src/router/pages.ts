@@ -31,6 +31,13 @@ export const SECTION_PAGES: Record<string, SectionPages> = {
     index: () => import('@/pages/routines/RoutinesPage.vue'),
     detail: () => import('@/pages/routines/RoutinePage.vue'),
   },
+  progress: {
+    index: () => import('@/pages/progress/ProgressPage.vue'),
+    detail: () => import('@/pages/progress/ExerciseProgressPage.vue'),
+  },
+  goals: { index: () => import('@/pages/goals/GoalsPage.vue') },
+  statistics: { index: () => import('@/pages/statistics/StatisticsPage.vue') },
+  records: { index: () => import('@/pages/records/RecordsPage.vue') },
   body: {
     index: () => import('@/pages/body/BodyPage.vue'),
     child: () => import('@/pages/body/MeasurementsPage.vue'),

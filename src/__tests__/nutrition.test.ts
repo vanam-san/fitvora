@@ -1,7 +1,7 @@
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { confirmState, settleConfirm } from '@/composables/useConfirm'
 import { addDays } from '@/lib/dates'
@@ -64,6 +64,11 @@ describe('nutrition values', () => {
 type Args = Record<string, unknown>
 let calls: [string, Args][] = []
 let replies: Record<string, unknown> = {}
+
+// Reading the pages for the first time can take longer than one test may.
+beforeAll(async () => {
+  await Promise.all([import('@/pages/nutrition/NutritionPage.vue'), import('@/pages/nutrition/FoodEntryPage.vue'), import('@/pages/nutrition/FoodPresetsPage.vue')])
+}, 60_000)
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 13, 12) })

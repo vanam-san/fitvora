@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { Measurement, MeasurementGoal, MeasurementInput, MeasurementType, WeighIn } from '@/types/body'
+import type { ExerciseGoalMetric, Goals, ProgressSet, Records, Statistics, Targets, WorkoutStatistics } from '@/types/insights'
 import type { Food, FoodDetails, FoodEntry, FoodEntryInput } from '@/types/nutrition'
 import type {
   ExerciseInput,
@@ -106,6 +107,19 @@ export const db = {
   measurementUpdate: (id: number, input: MeasurementInput) => invoke<void>('measurement_update', { id, input }),
   measurementDelete: (id: number) => invoke<void>('measurement_delete', { id }),
   weighInLast: () => invoke<WeighIn>('weigh_in_last'),
+
+  /** Every done set of an exercise in finished workouts, oldest first. */
+  progressSets: (exerciseId: number) => invoke<ProgressSet[]>('progress_sets', { exerciseId }),
+  recordList: () => invoke<Records>('record_list'),
+  /** Days from one to another, both included, that have something. */
+  statisticsRange: (from: string, to: string) => invoke<Statistics>('statistics_range', { from, to }),
+  /** One finished workout, the newest for null; null when there is none. */
+  statisticsWorkout: (id: number | null) => invoke<WorkoutStatistics | null>('statistics_workout', { id }),
+  goalList: () => invoke<Goals>('goal_list'),
+  /** Null removes the goal. */
+  exerciseGoalSet: (exerciseId: number, metric: ExerciseGoalMetric, target: number | null, today: string) =>
+    invoke<void>('exercise_goal_set', { exerciseId, metric, target, today }),
+  targetsSet: (targets: Targets) => invoke<void>('targets_set', { targets }),
 
   /** Open Android's share sheet. */
   shareText: (text: string) => invoke<void>('share_text', { text }),

@@ -148,7 +148,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: TargetIcon,
         phase: 9,
         description: 'Exercise, body and training goals with progress.',
-        features: ['Exercise goals', 'Body goals', 'Workouts per week'],
+        features: ['Exercise goals', 'Body goals', 'Workouts per week', 'Calories, protein, carbs and fat for each day'],
       },
     ],
   },
