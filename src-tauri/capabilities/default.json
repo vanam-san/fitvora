@@ -51,6 +51,13 @@
     "allow-workout-copy",
     "allow-workout-move",
     "allow-workout-delete",
+    "allow-food-list",
+    "allow-food-save",
+    "allow-food-delete",
+    "allow-food-day",
+    "allow-food-entry-get",
+    "allow-food-entry-save",
+    "allow-food-entry-delete",
     "allow-share-text",
 
     "os:allow-platform",

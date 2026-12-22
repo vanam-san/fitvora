@@ -2,6 +2,7 @@
 
 pub mod exercises;
 pub mod migrations;
+pub mod nutrition;
 pub mod plan;
 pub mod repo;
 pub mod routines;

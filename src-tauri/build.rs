@@ -45,6 +45,13 @@ const COMMANDS: &[&str] = &[
     "workout_copy",
     "workout_move",
     "workout_delete",
+    "food_list",
+    "food_save",
+    "food_delete",
+    "food_day",
+    "food_entry_get",
+    "food_entry_save",
+    "food_entry_delete",
     "share_text",
 ];
 

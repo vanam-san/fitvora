@@ -20,6 +20,12 @@ export function dayToDate(day: string): Date {
   return new Date(y, m - 1, d)
 }
 
+/** The day `days` after (or, when negative, before) a `YYYY-MM-DD` day. */
+export function addDays(day: string, days: number): string {
+  const d = dayToDate(day)
+  return localDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + days))
+}
+
 /** ISO weekdays, 1 = Monday. */
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((label, i) => ({
   value: i + 1,

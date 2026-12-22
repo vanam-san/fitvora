@@ -287,3 +287,75 @@ pub struct WorkoutRecord {
     pub exercise_type: ExerciseType,
     pub value: f64,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FoodKind {
+    Meal,
+    Snack,
+    Drink,
+}
+
+impl FoodKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Meal => "meal",
+            Self::Snack => "snack",
+            Self::Drink => "drink",
+        }
+    }
+}
+
+impl rusqlite::types::FromSql for FoodKind {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match value.as_str()? {
+            "meal" => Ok(Self::Meal),
+            "snack" => Ok(Self::Snack),
+            "drink" => Ok(Self::Drink),
+            _ => Err(rusqlite::types::FromSqlError::InvalidType),
+        }
+    }
+}
+
+/// A food and what one serving of it contains: kilocalories, and grams of the rest.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FoodDetails {
+    pub name: String,
+    /// What one serving is, such as `100 g`; may be empty.
+    pub serving: String,
+    pub calories: f64,
+    pub protein: f64,
+    pub carbohydrates: f64,
+    pub fat: f64,
+}
+
+/// A food preset.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Food {
+    pub id: i64,
+    #[serde(flatten)]
+    pub details: FoodDetails,
+}
+
+/// Something eaten or drunk on a day. It has its own copy of the food.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FoodEntryInput {
+    /// The preset it was made from; `None` without one or after it was deleted.
+    pub food_id: Option<i64>,
+    pub date: String,
+    pub kind: FoodKind,
+    pub servings: f64,
+    #[serde(flatten)]
+    pub details: FoodDetails,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FoodEntry {
+    pub id: i64,
+    #[serde(flatten)]
+    pub entry: FoodEntryInput,
+}

@@ -34,4 +34,7 @@ projects' histories are in their own changelogs.
 - 1RM calculator with five formulas and your estimated best weight for 2 to 15 reps.
 - Set calculator: percentages of a weight, rounded to the plates you have.
 - Plate calculator for your own bar and plates, in kilograms or pounds.
+- Food journal: meals, snacks and drinks for each day, with calories, protein, carbohydrates and fat
+  for every entry and the whole day.
+- Food presets to log the same food again; changing one leaves past days as they are.
 - A choice of Monday or Sunday as the first day of the week in calendars.

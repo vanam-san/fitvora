@@ -138,6 +138,7 @@ export const NAV_GROUPS: NavGroup[] = [
         phase: 7,
         description: 'A daily journal of meals, snacks and drinks.',
         features: ['Meals, snacks and drinks', 'Servings and daily totals', 'Food presets'],
+        children: leaves(['Food presets']),
       },
       {
         id: 'goals',

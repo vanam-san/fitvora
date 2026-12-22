@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import type { Food, FoodDetails, FoodEntry, FoodEntryInput } from '@/types/nutrition'
 import type {
   ExerciseInput,
   ExerciseLibrary,
@@ -79,6 +80,16 @@ export const db = {
   workoutCopy: (id: number, date: string, today: string) => invoke<number>('workout_copy', { id, date, today }),
   workoutMove: (id: number, date: string, today: string) => invoke<void>('workout_move', { id, date, today }),
   workoutDelete: (id: number) => invoke<void>('workout_delete', { id }),
+
+  /** Food presets by name. */
+  foodList: () => invoke<Food[]>('food_list'),
+  foodSave: (id: number | null, input: FoodDetails) => invoke<number>('food_save', { id, input }),
+  foodDelete: (id: number) => invoke<void>('food_delete', { id }),
+  /** Everything logged on a day, in the order it was added. */
+  foodDay: (date: string) => invoke<FoodEntry[]>('food_day', { date }),
+  foodEntryGet: (id: number) => invoke<FoodEntry>('food_entry_get', { id }),
+  foodEntrySave: (id: number | null, input: FoodEntryInput) => invoke<number>('food_entry_save', { id, input }),
+  foodEntryDelete: (id: number) => invoke<void>('food_entry_delete', { id }),
 
   /** Open Android's share sheet. */
   shareText: (text: string) => invoke<void>('share_text', { text }),

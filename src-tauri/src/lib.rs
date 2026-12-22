@@ -71,6 +71,13 @@ pub fn run() {
             commands::workouts::workout_copy,
             commands::workouts::workout_move,
             commands::workouts::workout_delete,
+            commands::nutrition::food_list,
+            commands::nutrition::food_save,
+            commands::nutrition::food_delete,
+            commands::nutrition::food_day,
+            commands::nutrition::food_entry_get,
+            commands::nutrition::food_entry_save,
+            commands::nutrition::food_entry_delete,
             commands::app::share_text,
         ])
         .setup(|app| {

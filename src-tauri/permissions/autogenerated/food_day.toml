@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-food-day"
+description = "Enables the food_day command without any pre-configured scope."
+commands.allow = ["food_day"]
+
+[[permission]]
+identifier = "deny-food-day"
+description = "Denies the food_day command without any pre-configured scope."
+commands.deny = ["food_day"]
