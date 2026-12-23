@@ -14,9 +14,22 @@ source repositories:
 - [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the feature source; its exercise
   list is the source of `0003_exercise_catalog.sql`.
 
-## Uncommitted — Phase 10: backup, export, import, emulator check and CI
+## Uncommitted — chore(release): v1.0.0
 
-Not yet committed; reconcile this entry with its commit ID on the next refresh.
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- **Release:** `M` `CHANGELOG.md` (the unreleased notes moved under 1.0.0 with
+  `bun run version:changelog`; `VERSION` was already 1.0.0).
+- **CI:** `M` `.github/workflows/ci.yml` (without the emulator jobs and their x86_64 build; the
+  emulator check runs locally), `.github/workflows/android-build.yml` (comment).
+- **Emulator check:** `M` `scripts/lib/android-devtools.ts` (waits until apps can be installed),
+  `scripts/emulator-check.ts` (keeps the emulator's log, and Android's log after an error).
+- **Docs:** `M` `README.md` (status), `CONTRIBUTING.md` and `doc/development.md` (CI), `doc/releases.md`
+  `doc/technical-log.md` (this entry, and the commit ID of phase 10).
+
+## 7b53fb0 — feat: add backup, restore, export and import
+
+Phase 10.
 
 - **Rust core:** `A` `src-tauri/src/database/backup.rs` (backup, checked restore, undo copy),
   `src-tauri/src/database/transfer/{mod,merge,csv,tests}.rs` (JSON document, import that only adds, CSV),

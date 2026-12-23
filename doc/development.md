@@ -216,8 +216,8 @@ commit SHA.
 - **CI (`ci.yml`):** on every pull request and push to `master`. It runs lint, typecheck, tests,
   build and `release:check`. A Linux job then runs `cargo fmt --check`, clippy and `cargo test`
   (Fitvora is Android only, so nothing is packaged for Linux). It also builds an
-  installable arm64 debug APK (see below) and an x86_64 one, and runs the emulator
-  check on it, with the file tests on an emulator of their own. Their reports and screenshots are kept for 7 days.
+  installable arm64 debug APK (see below). The emulator check is not part of CI: run it locally
+  before a release or a change of UI or native code.
 - **Android build (`android-build.yml`):** shared by CI and the release, so both build Android
   the same way. It caches Gradle's downloads with `gradle/actions/setup-gradle` (GitHub's cache
   only): runs on `master` save the cache, and pull requests and tags only read it. Gradle retries

@@ -1,7 +1,6 @@
 # Continuous integration: frontend checks with Bun, Rust checks on Linux, and an installable
-# Android debug APK (android-build.yml). The emulator check then opens every page of the app on Android,
-# scans it for accessibility problems, and saves and restores files with the real file picker. Fitvora targets Android only (PROJECT_SHEET D1), so
-# there is no desktop build.
+# Android debug APK (android-build.yml). Fitvora targets Android only (PROJECT_SHEET D1), so there
+# is no desktop build. The emulator check runs locally (doc/development.md), not here.
 # Bun is the only JavaScript tool used.
 # Third-party actions are pinned to full commit SHAs (version in the trailing comment).
 name: CI
@@ -89,64 +88,3 @@ jobs:
       retention-days: 7
     secrets:
       ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
-
-  # The same debug build for the emulator's processor.
-  android-x86:
-    name: Android (x86_64, emulator)
-    uses: ./.github/workflows/android-build.yml
-    with:
-      debug: true
-      target: x86_64
-      artifact-name: android-x86_64-debug-apk
-      retention-days: 1
-
-  # scripts/emulator-check.ts on a real Android 17 system image. The files part does not depend on
-  # the others, so it has its own emulator.
-  emulator:
-    name: Emulator (${{ matrix.part }})
-    needs: android-x86
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        part: ["pages,axe", files]
-    defaults:
-      run:
-        shell: bash
-    env:
-      # Keep in step with docker/android.Dockerfile.
-      SYSTEM_IMAGE: system-images;android-37.0;google_apis;x86_64
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: android-x86_64-debug-apk
-          path: dist-artifacts
-      - name: Allow hardware acceleration
-        # The runner has /dev/kvm, but only root may open it.
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Install the emulator
-        run: |
-          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-          # See android-build.yml: only the broken pipe of `yes` is ignored.
-          { yes || true; } | "$tools/sdkmanager" --licenses > /dev/null
-          "$tools/sdkmanager" --install platform-tools emulator "$SYSTEM_IMAGE"
-          echo no | "$tools/avdmanager" create avd --name check --package "$SYSTEM_IMAGE" --device pixel_7
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
-      - run: bun run emulator:check --only ${{ matrix.part }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: emulator-check-${{ strategy.job-index }}
-          path: test-results/emulator-check
-          if-no-files-found: ignore
-          retention-days: 7

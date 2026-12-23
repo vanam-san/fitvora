@@ -16,10 +16,11 @@
  *   picker.
  *
  * It clears the debug app and its files in Download, so it refuses to run on anything but an
- * emulator. Report and screenshots: test-results/emulator-check/.
+ * emulator. Report, screenshots and the emulator's log: test-results/emulator-check/. If the check
+ * stops with an error, Android's log is there too.
  */
 import { $ } from 'bun'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,9 +69,11 @@ async function startEmulator(): Promise<void> {
   const avd = (await $`emulator -list-avds`.text()).trim().split('\n').at(-1)
   if (!avd) throw new Error('no emulator image; run this in the android-emulator container')
   console.log(`starting the emulator (${avd})`)
+  mkdirSync(OUT, { recursive: true })
+  const log = openSync(join(OUT, 'emulator.log'), 'w')
   Bun.spawn(['emulator', '-avd', avd, '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot', '-gpu', 'swiftshader_indirect'], {
-    stdout: 'ignore',
-    stderr: 'ignore',
+    stdout: log,
+    stderr: log,
   }).unref()
 }
 
@@ -321,6 +324,7 @@ async function main(): Promise<number> {
   await startEmulator()
   await waitForBoot()
   if ((await sh('getprop ro.boot.qemu')) !== '1') throw new Error('this check clears the app’s data and runs only on an emulator')
+  console.log(`the device is ready; its storage:\n${await sh('df -h /data')}`)
   await $`adb install -r -g ${values.apk ?? findApk()}`.quiet()
   await sh('settings put system screen_off_timeout 1800000')
   await sh('input keyevent KEYCODE_WAKEUP')
@@ -358,8 +362,11 @@ async function main(): Promise<number> {
 if (import.meta.main) {
   main().then(
     (code) => process.exit(code),
-    (e) => {
+    async (e) => {
       console.error(e)
+      mkdirSync(OUT, { recursive: true })
+      const log = await $`timeout 30 adb logcat -d -t 5000`.nothrow().quiet()
+      writeFileSync(join(OUT, 'logcat.txt'), log.stdout)
       process.exit(2)
     },
   )

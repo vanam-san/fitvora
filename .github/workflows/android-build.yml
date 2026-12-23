@@ -2,7 +2,7 @@
 #
 # - CI calls it with `debug: true`: an installable debug APK (app ID suffix `.debug`),
 #   uploaded as a short-lived workflow artifact.
-#   `target: x86_64` builds it for the emulator check instead of a phone.
+#   `target: x86_64` builds it for an emulator instead of a phone.
 # - Release calls it with `debug: false`: the release APK and AAB, signed when the
 #   ANDROID_KEYSTORE_* secrets exist and otherwise named `…_unsigned`. With
 #   `require-signing: true` (real releases) a missing keystore fails the build instead:

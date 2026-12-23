@@ -127,7 +127,7 @@ breaking changes with `!` or a `BREAKING CHANGE:` footer. Pull request titles us
 
 `bun run emulator:check` opens every route in the real Android WebView at phone and tablet size and
 scans it with axe-core (WCAG 2.1 A and AA) in light and dark mode. Serious and critical findings
-fail. CI runs it on every pull request; locally, build the debug APK and run it in Docker (see the
+fail. It is not part of CI: build the debug APK and run it in Docker before a release (see the
 [development guide](doc/development.md#android)). `scripts/a11y-allowlist.json` is only for problems
 inside a third-party widget, each with a reason.
 

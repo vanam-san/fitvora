@@ -2,9 +2,9 @@
 
 Sources: Git tags (`vX.Y.Z`), GitHub releases and `CHANGELOG.md`.
 
-No release has been made yet. The repository has no tags, and `CHANGELOG.md` has only
-an `[Unreleased]` section. The first release is planned as **1.0.0** (`VERSION`).
+1.0.0 is the first release. Its date is the one in `CHANGELOG.md`; the tag `v1.0.0` is created
+when the release PR merges, and the GitHub release starts as a draft.
 
 | Version | Date | Summary |
 |---|---|---|
-| — | — | No releases recorded |
+| 1.0.0 | 2026-12-23 | First release: offline workout logging, routines and weekly plan, history, calculators, food journal, body measurements, progress and goals, backup, export and import |
