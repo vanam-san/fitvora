@@ -21,7 +21,9 @@ Its commit ID is assigned after this snapshot; reconcile this entry on the next 
 - **Release:** `M` `CHANGELOG.md` (the unreleased notes moved under 1.0.0 with
   `bun run version:changelog`; `VERSION` was already 1.0.0).
 - **CI:** `M` `.github/workflows/ci.yml` (`ANDROID_AVD_HOME`, so that the emulator finds the virtual
-  device that avdmanager made).
+  device that avdmanager made; prints the free disk space).
+- **Emulator check:** `M` `scripts/lib/android-devtools.ts` (waits until apps can be installed),
+  `scripts/emulator-check.ts` (keeps the emulator's log, and Android's log after an error).
 - **Docs:** `M` `README.md` (status), `doc/releases.md` (first release),
   `doc/technical-log.md` (this entry, and the commit ID of phase 10).
 

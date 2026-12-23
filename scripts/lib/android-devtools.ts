@@ -20,11 +20,23 @@ export async function sh(cmd: string): Promise<string> {
   return (await $`adb shell ${cmd}`.nothrow().text()).trim()
 }
 
+/**
+ * Wait until apps can be installed. Android reports the end of its boot before that: its services
+ * may still be starting, or start again, so the package service has to answer for a while.
+ */
 export async function waitForBoot(timeoutMs = 300_000): Promise<void> {
   await $`adb wait-for-device`.quiet()
   const end = Date.now() + timeoutMs
+  let system = ''
+  let since = 0
   while (Date.now() < end) {
-    if ((await sh('getprop sys.boot_completed')) === '1') return
+    const booted = (await sh('getprop sys.boot_completed')) === '1'
+    const ready = booted && (await sh('pm path android')).startsWith('package:')
+    // Another process ID means that Android's services started again.
+    const pid = ready ? await sh('pidof system_server') : ''
+    if (!pid || pid !== system) since = Date.now()
+    else if (Date.now() - since >= 10_000) return
+    system = pid
     await sleep(2000)
   }
   throw new Error('the device did not finish booting')
