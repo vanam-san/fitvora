@@ -10,6 +10,8 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
 ### Added
 
 - Fitvora for Android phones and tablets, with the dumbbell app icon (also as a themed icon on
