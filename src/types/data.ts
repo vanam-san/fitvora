@@ -5,7 +5,8 @@ export interface BackupContents {
   routines: number
   foodEntries: number
   measurements: number
-  /** Newest day with a finished workout, food or a measurement. */
+  stepDays: number
+  /** Newest day with a finished workout, food, a measurement or steps. */
   lastDate: string | null
 }
 
@@ -25,6 +26,8 @@ export type ImportSummary = Record<
   | 'measurements'
   | 'measurementTypes'
   | 'goals'
+  | 'stepDays'
+  | 'profile'
   | 'weeklyPlan',
   ImportCount
 >

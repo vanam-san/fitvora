@@ -13,7 +13,7 @@ const child = computed(() => (slug.value ? section.value?.children?.find((c) => 
 </script>
 
 <template>
-  <div v-if="section" class="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+  <div v-if="section" class="page space-y-6">
     <PageHeader
       :title="child ? child.title : section.title"
       :description="section.description"

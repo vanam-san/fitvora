@@ -10,6 +10,15 @@ const WITH_RECORDS = ['history', 'exercises', 'routines', 'progress', 'body', 'n
 const WITH_NEW = ['exercises', 'routines', 'nutrition']
 const MISSING_ID = 999_999
 
+/** The routes named in a comma-separated list, each with the pages below it; `/` is only the start page. */
+export function pickRoutes(routes: string[], list: string): string[] {
+  const named = list.split(',').map((path) => path.trim()).filter(Boolean)
+  const under = (route: string, path: string) => route === path || (path !== '/' && route.startsWith(`${path}/`))
+  const unknown = named.length ? named.find((path) => !routes.some((route) => under(route, path))) : list
+  if (unknown !== undefined) throw new Error(`no page ${unknown || '(empty)'} to check`)
+  return routes.filter((route) => named.some((path) => under(route, path)))
+}
+
 /** Every section, child page and record page. `ids` has a real record for each section with one. */
 export function allRoutes(ids: Record<string, number>): string[] {
   const routes: string[] = []

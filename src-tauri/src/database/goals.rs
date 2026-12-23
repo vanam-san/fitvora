@@ -28,7 +28,7 @@ pub fn all(conn: &Connection) -> AppResult<Goals> {
             })?
             .collect::<Result<_, _>>()?,
         targets: conn.query_row(
-            "SELECT workouts_per_week, calories, protein, carbohydrates, fat FROM targets",
+            "SELECT workouts_per_week, calories, protein, carbohydrates, fat, steps_per_day FROM targets",
             [],
             |r| {
                 Ok(Targets {
@@ -37,6 +37,7 @@ pub fn all(conn: &Connection) -> AppResult<Goals> {
                     protein: r.get(2)?,
                     carbohydrates: r.get(3)?,
                     fat: r.get(4)?,
+                    steps_per_day: r.get(5)?,
                 })
             },
         )?,
@@ -107,6 +108,9 @@ pub fn set_targets(conn: &Connection, targets: &Targets) -> AppResult<()> {
     if let Some(count) = targets.workouts_per_week {
         in_range("Workouts per week", count, 1, 14)?;
     }
+    if let Some(steps) = targets.steps_per_day {
+        in_range("Steps", steps, 100, 100_000)?;
+    }
     for (name, value, max) in [
         ("Calories", targets.calories, 20_000.0),
         ("Protein", targets.protein, 5_000.0),
@@ -121,13 +125,14 @@ pub fn set_targets(conn: &Connection, targets: &Targets) -> AppResult<()> {
     }
     conn.execute(
         "UPDATE targets SET workouts_per_week = ?1, calories = ?2, protein = ?3,
-           carbohydrates = ?4, fat = ?5",
+           carbohydrates = ?4, fat = ?5, steps_per_day = ?6",
         params![
             targets.workouts_per_week,
             targets.calories,
             targets.protein,
             targets.carbohydrates,
-            targets.fat
+            targets.fat,
+            targets.steps_per_day
         ],
     )?;
     Ok(())
@@ -186,6 +191,7 @@ mod tests {
             workouts_per_week: Some(4),
             calories: Some(2500.0),
             protein: Some(160.0),
+            steps_per_day: Some(8000),
             ..none.clone()
         };
         set_targets(&conn, &targets).unwrap();
@@ -193,6 +199,10 @@ mod tests {
         for bad in [
             Targets {
                 workouts_per_week: Some(15),
+                ..none.clone()
+            },
+            Targets {
+                steps_per_day: Some(50),
                 ..none.clone()
             },
             Targets {

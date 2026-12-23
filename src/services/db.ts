@@ -2,6 +2,8 @@ import { invoke } from '@tauri-apps/api/core'
 import type { Measurement, MeasurementGoal, MeasurementInput, MeasurementType, WeighIn } from '@/types/body'
 import type { BackupContents, CsvTable, ImportSummary } from '@/types/data'
 import type { ExerciseGoalMetric, Goals, ProgressSet, Records, Statistics, Targets, WorkoutStatistics } from '@/types/insights'
+import type { Profile, StoredDashboard } from '@/types/profile'
+import type { StepDay, StepStatus } from '@/types/steps'
 import type { Food, FoodDetails, FoodEntry, FoodEntryInput } from '@/types/nutrition'
 import type {
   ExerciseInput,
@@ -121,6 +123,27 @@ export const db = {
   exerciseGoalSet: (exerciseId: number, metric: ExerciseGoalMetric, target: number | null, today: string) =>
     invoke<void>('exercise_goal_set', { exerciseId, metric, target, today }),
   targetsSet: (targets: Targets) => invoke<void>('targets_set', { targets }),
+
+  profileGet: () => invoke<Profile>('profile_get'),
+  profileSet: (profile: Profile) => invoke<void>('profile_set', { profile }),
+
+  dashboardList: () => invoke<StoredDashboard[]>('dashboard_list'),
+  dashboardSave: (id: number | null, name: string, cards: object[]) => invoke<number>('dashboard_save', { id, name, cards }),
+  dashboardReorder: (ids: number[]) => invoke<void>('dashboard_reorder', { ids }),
+  dashboardDelete: (id: number) => invoke<void>('dashboard_delete', { id }),
+
+  /** Copy new steps into the database and say how the counter is doing. */
+  stepsSync: (today: string) => invoke<StepStatus>('steps_sync', { today }),
+  /** Asks for the permission when needed; false when it was refused. */
+  stepsTurn: (on: boolean) => invoke<boolean>('steps_turn', { on }),
+  stepsPause: (paused: boolean, untilMs: number | null) => invoke<void>('steps_pause', { paused, untilMs }),
+  stepsOpenSettings: (page: 'battery' | 'app') => invoke<void>('steps_open_settings', { page }),
+  stepsDismiss: () => invoke<void>('steps_dismiss'),
+  /** Days with steps from one to another, both included, oldest first. */
+  stepsDays: (from: string, to: string) => invoke<StepDay[]>('steps_days', { from, to }),
+  /** 24 counts, from midnight. */
+  stepsHours: (day: string) => invoke<number[]>('steps_hours', { day }),
+  stepsCorrect: (day: string, steps: number | null, today: string) => invoke<void>('steps_correct', { day, steps, today }),
 
   /** Open Android's share sheet. */
   shareText: (text: string) => invoke<void>('share_text', { text }),

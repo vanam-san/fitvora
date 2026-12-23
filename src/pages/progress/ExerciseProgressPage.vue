@@ -115,7 +115,7 @@ const row = 'hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 w-full 
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <BackLink :to="parent.to">{{ parent.title }}</BackLink>
     <DataState :status="status" :error="error" @retry="load">
       <template v-if="exercise">
@@ -128,64 +128,68 @@ const row = 'hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 w-full 
         </div>
 
         <p v-if="!sets.length" class="text-muted-foreground py-6 text-center text-sm">No finished workout has this exercise yet.</p>
-        <section v-else aria-label="Graph" class="space-y-3">
-          <Select v-if="metrics.length > 1" v-model="metric">
-            <SelectTrigger class="w-full data-[size=default]:h-11" aria-label="Graph of"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="m in metrics" :key="m" :value="m" class="min-h-11">{{ METRIC_LABEL[m] }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <ChoiceGroup v-model="range" label="Period" :options="CHART_RANGES" class="[&_button]:px-1" />
-          <template v-if="points.length">
-            <EChart :option="option" :theme="theme" :label="chartLabel" height="260px" />
-            <div class="flex flex-wrap gap-x-6">
-              <Label class="min-h-11 gap-3"><Switch v-model="trend" :disabled="points.length < 3" /> Trend line</Label>
-              <Label class="min-h-11 gap-3"><Switch v-model="fromZero" /> Start at 0</Label>
-            </div>
-            <p v-if="metric === 'pace'" class="text-muted-foreground text-xs">Lower is faster.</p>
-            <ChartTable :caption="`${METRIC_LABEL[metric]} by day`" :rows="table" />
-          </template>
-          <p v-else class="text-muted-foreground py-8 text-center text-sm">Nothing to show in this period.</p>
-        </section>
+        <div v-else class="page-columns">
+          <section aria-label="Graph" class="space-y-3">
+            <Select v-if="metrics.length > 1" v-model="metric">
+              <SelectTrigger class="w-full data-[size=default]:h-11" aria-label="Graph of"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="m in metrics" :key="m" :value="m" class="min-h-11">{{ METRIC_LABEL[m] }}</SelectItem>
+              </SelectContent>
+            </Select>
+            <ChoiceGroup v-model="range" label="Period" :options="CHART_RANGES" class="[&_button]:px-1" />
+            <template v-if="points.length">
+              <EChart class="chart-bleed" :option="option" :theme="theme" :label="chartLabel" height="260px" />
+              <div class="flex flex-wrap gap-x-6">
+                <Label class="min-h-11 gap-3"><Switch v-model="trend" :disabled="points.length < 3" /> Trend line</Label>
+                <Label class="min-h-11 gap-3"><Switch v-model="fromZero" /> Start at 0</Label>
+              </div>
+              <p v-if="metric === 'pace'" class="text-muted-foreground text-xs">Lower is faster.</p>
+              <ChartTable :caption="`${METRIC_LABEL[metric]} by day`" :rows="table" />
+            </template>
+            <p v-else class="text-muted-foreground py-8 text-center text-sm">Nothing to show in this period.</p>
+          </section>
 
-        <section v-if="goalRows.length" aria-labelledby="goals-heading" class="space-y-2">
-          <h3 id="goals-heading" class="text-sm font-medium">Goals</h3>
-          <ul class="bg-card divide-y rounded-lg border">
-            <li v-for="g in goalRows" :key="g.metric">
-              <button type="button" :class="row" @click="editGoal(g.metric)"><span class="sr-only">Edit goal:</span><GoalProgress class="flex-1" :label="g.label" :text="g.text" :percent="g.percent" /></button>
-            </li>
-          </ul>
-        </section>
+          <div class="space-y-4">
+            <section v-if="goalRows.length" aria-labelledby="goals-heading" class="space-y-2">
+              <h3 id="goals-heading" class="text-sm font-medium">Goals</h3>
+              <ul class="bg-card divide-y rounded-lg border">
+                <li v-for="g in goalRows" :key="g.metric">
+                  <button type="button" :class="row" @click="editGoal(g.metric)"><span class="sr-only">Edit goal:</span><GoalProgress class="flex-1" :label="g.label" :text="g.text" :percent="g.percent" /></button>
+                </li>
+              </ul>
+            </section>
 
-        <section v-if="records.length" aria-labelledby="records-heading" class="space-y-2">
-          <h3 id="records-heading" class="text-sm font-medium">Records</h3>
-          <ul class="bg-card divide-y rounded-lg border">
-            <li v-for="r in records" :key="r.metric">
-              <RouterLink :to="`/history/${r.workoutId}`" :class="row">
-                <span class="min-w-0 flex-1"><span class="block">{{ r.label }}</span><span class="text-muted-foreground">{{ r.date }}</span></span>
-                <span class="font-medium tabular-nums">{{ r.value }}</span>
-                <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-              </RouterLink>
-            </li>
-          </ul>
-        </section>
+            <section v-if="records.length" aria-labelledby="records-heading" class="space-y-2">
+              <h3 id="records-heading" class="text-sm font-medium">Records</h3>
+              <ul class="bg-card divide-y rounded-lg border">
+                <li v-for="r in records" :key="r.metric">
+                  <RouterLink :to="`/history/${r.workoutId}`" :class="row">
+                    <span class="min-w-0 flex-1"><span class="block">{{ r.label }}</span><span class="text-muted-foreground">{{ r.date }}</span></span>
+                    <span class="font-medium tabular-nums">{{ r.value }}</span>
+                    <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+                  </RouterLink>
+                </li>
+              </ul>
+            </section>
 
-        <section v-if="byReps.length" aria-labelledby="reps-heading" class="space-y-2">
-          <h3 id="reps-heading" class="text-sm font-medium">Heaviest weight by reps</h3>
-          <table class="bg-card w-full rounded-lg border text-sm">
-            <caption class="text-muted-foreground caption-bottom pt-2 text-left text-xs">A set with more reps also counts for fewer.</caption>
-            <thead class="text-muted-foreground text-xs">
-              <tr class="border-b"><th scope="col" class="px-3 py-2 text-left font-medium">Reps</th><th scope="col" class="px-3 py-2 text-right font-medium">Weight</th><th scope="col" class="px-3 py-2 text-right font-medium">Date</th></tr>
-            </thead>
-            <tbody>
-              <tr v-for="r in byReps" :key="r.reps" class="border-b last:border-0">
-                <th scope="row" class="px-3 py-2 text-left font-normal tabular-nums">{{ r.reps }}</th>
-                <td class="px-3 py-2 text-right font-medium tabular-nums">{{ r.value }}</td>
-                <td class="text-muted-foreground px-3 py-2 text-right">{{ r.date }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+            <section v-if="byReps.length" aria-labelledby="reps-heading" class="space-y-2">
+              <h3 id="reps-heading" class="text-sm font-medium">Heaviest weight by reps</h3>
+              <table class="bg-card w-full rounded-lg border text-sm">
+                <caption class="text-muted-foreground caption-bottom pt-2 text-left text-xs">A set with more reps also counts for fewer.</caption>
+                <thead class="text-muted-foreground text-xs">
+                  <tr class="border-b"><th scope="col" class="px-3 py-2 text-left font-medium">Reps</th><th scope="col" class="px-3 py-2 text-right font-medium">Weight</th><th scope="col" class="px-3 py-2 text-right font-medium">Date</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="r in byReps" :key="r.reps" class="border-b last:border-0">
+                    <th scope="row" class="px-3 py-2 text-left font-normal tabular-nums">{{ r.reps }}</th>
+                    <td class="px-3 py-2 text-right font-medium tabular-nums">{{ r.value }}</td>
+                    <td class="text-muted-foreground px-3 py-2 text-right">{{ r.date }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
         <ExerciseGoalDialog v-model:open="goalOpen" :exercise="exercise" :metric="goalMetric" />
       </template>
     </DataState>

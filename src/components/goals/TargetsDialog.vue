@@ -14,6 +14,7 @@ import type { Targets } from '@/types/insights'
 
 /** The goals for each week and each day. An empty field is no goal. */
 const open = defineModel<boolean>('open', { required: true })
+const emit = defineEmits<{ saved: [] }>()
 const store = useGoalsStore()
 const prefs = useSettingsStore()
 const { busy, run } = useNativeAction()
@@ -31,6 +32,7 @@ const save = () =>
   run('Saving the goals', async () => {
     await store.setTargets({ ...form.value })
     open.value = false
+    emit('saved')
   })
 </script>
 
@@ -43,6 +45,7 @@ const save = () =>
       </DialogHeader>
       <form class="space-y-4" @submit.prevent="save">
         <CountField v-model="form.workoutsPerWeek" label="Workouts per week" :min="1" :max="14" :start="3" optional placeholder="–" />
+        <CountField v-model="form.stepsPerDay" label="Steps each day" :min="100" :max="100000" :step="500" :start="8000" optional placeholder="–" />
         <fieldset>
           <legend class="mb-2 text-sm font-medium">Food each day</legend>
           <div class="grid grid-cols-2 gap-3">

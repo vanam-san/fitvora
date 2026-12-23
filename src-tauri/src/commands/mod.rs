@@ -9,5 +9,7 @@ pub mod exercises;
 pub mod insights;
 pub mod nutrition;
 pub mod plan;
+pub mod profile;
 pub mod routines;
+pub mod steps;
 pub mod workouts;

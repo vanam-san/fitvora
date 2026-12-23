@@ -10,21 +10,27 @@ flowchart TB
     subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
-      Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, body, progress, goals, statistics, records, settings, setup"]
-      Components["components/ — ui (shadcn-vue), layout, shared, training, workout, nutrition, body, goals, today, tools, charts, forms"]
-      Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, body, goals, appearance, settings, setup, ui"]
+      Pages["pages/ — today, dashboard, steps, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, body, progress, goals, statistics, records, settings, setup"]
+      Components["components/ — ui (shadcn-vue), layout, dashboard, steps, profile, shared, training, workout, nutrition, body, goals, today, tools, charts, forms"]
+      Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, body, goals, profile, steps, dashboards, appearance, settings, setup, ui"]
       Services["services/ — storage, db, userData, reminders, restAlert, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
     end
     subgraph Core["Rust core (src-tauri/src)"]
-      Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body, insights, data (backup, export, import)"]
-      Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body, progress, statistics, goals, backup, transfer (JSON, CSV)"]
+      Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body, insights, profile (and dashboards), steps, data (backup, export, import)"]
+      Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body, progress, statistics, goals, profile, steps, dashboards, backup, transfer (JSON, CSV)"]
       Share["share.rs + SharePlugin.kt — Android share sheet"]
       Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification"]
+      Steps["steps.rs + StepPlugin.kt — step counter"]
       Commands --> Database
+      Commands --> Steps
       Commands --> Share
     end
+    StepService["StepService.kt — foreground service, step sensor"]
+    StepDb[("step store (StepStore.kt)")]
+    Steps --> StepDb
+    StepService --> StepDb
     SQLite[("fitvora.db (app data folder)")]
     Caps["capabilities/ — default.json, mobile.json"]
     Services -- "invoke (IPC)" --> Commands
@@ -35,7 +41,7 @@ flowchart TB
   end
   subgraph Build["Build and release"]
     Docker["docker/ + compose.yaml — dev, android, android-emulator"]
-    Scripts["scripts/ — build-android, emulator-check, collect-bundles, version, release-*"]
+    Scripts["scripts/ — check, build-android, emulator-check, collect-bundles, version, release-*"]
     CI[".github/workflows — ci, android-build, release-tag, release"]
     Gradle["src-tauri/gen/android — Gradle project, manifests, icons"]
     Docker --> Scripts --> Gradle
@@ -105,14 +111,33 @@ flowchart TB
 - **Goals** (`pages/goals/`): the `goals` store has the exercise goals and the weekly and daily ones; goals
   of measurements stay in the `body` store. `composables/useTargetProgress.ts` compares the weekly and daily
   goals with this week and today, for the Goals page and the overview on Today.
+- **Steps** (`stores/steps.ts`, `pages/steps/`): `composables/useStepSession.ts` syncs the counter when the
+  app opens or returns, and now and then on pages that show it live. `lib/steps.ts` works out streaks,
+  milestones, distance and walking calories.
+- **BMI and daily calories** (`lib/energy.ts`, `components/body/EnergyCard.vue`): worked out from the
+  profile and the newest weight, never stored.
+- **Dashboards** (`pages/dashboard/`): a dashboard is a name and a list of cards, stored as JSON.
+  `lib/dashboard.ts` lists the kinds of cards and checks stored ones field by field.
+  `composables/useCardContent.ts` loads one card and turns it into a chart, bars or a list, so a card that
+  fails does not stop the others.
+- **Page widths** are the utilities `page`, `page-columns` (two columns from 768 px) and `chart-bleed` in
+  `styles/main.css`.
+- **Lists and times**: `components/ui/native-select` and `components/forms/TimeField.vue` open lists inside
+  the page with a limited height, because Android shows its own pickers over the whole screen.
+- **Swipe for the menu** (`composables/useDrawerSwipe.ts`) starts in the left half, but not in the 32 px at
+  the edge that belong to Android's Back gesture, nor on fields, charts or rows that scroll sideways. The page has
+  `touch-pan-y`, because the WebView otherwise takes the swipe for scrolling and reports little of it.
 - **Charts** (`lib/charts.ts`) have two forms, a line over time and bars, drawn by
   `components/charts/EChart.vue` in the theme's colours. The Progress and Statistics charts can also be
   read as a table.
-- **Tools** (`pages/tools/`) are calculators that need no database, so they also work in a plain
+- **Tools** (`pages/tools/`) are calculators that work without the database, so also in a plain
   browser. `lib/oneRepMax.ts` holds the formulas. `lib/plates.ts` finds the closest loads with the
   fewest plates by looking at every weight that can be made. Typed values are kept in the route's
   query, weights in kilograms (`composables/useQueryNumber.ts`), which is also how one calculator
-  opens another. The formula, bar and plates are settings.
+  opens another. The formula, bar and plates are settings. The pace, BMI, calorie, body fat and macro
+  calculators use `lib/{pace,energy,bodyFat,macros}.ts`. `composables/useKnownBody.ts` fills their empty
+  fields from the profile, the last measurements and the calorie goal; what is typed only goes to the
+  query. The body estimates are hidden when the profile says under 18.
 - **Your data** (`services/userData.ts`, `pages/settings/DataSettings.vue`): the frontend asks where a file
   is with the system picker and passes only that location to Rust. Waiting settings are written before
   a backup. After a restore, import or undo, `discardStorage()` stops any later write of old settings and
@@ -164,6 +189,10 @@ flowchart TB
   `merge.rs` adds a document in one transaction: a finished workout is known by its start time, other
   records by their content, and what the phone has is never changed. The preview is the same import,
   rolled back. `tests/fixtures/export-v1.json` keeps version 1 files readable.
+- `database/steps.rs` keeps steps by hour, and one row for each day that was corrected or estimated.
+  `database/profile.rs` and `database/dashboards.rs` hold what their names say.
+- `steps.rs` talks to `StepPlugin.kt`. The app reads the hours from the counter's own store into SQLite;
+  a sync keeps the larger value of an hour and does not add to it, so doing it twice changes nothing.
 - `commands/data.rs` opens picked files through the fs plugin and accepts only `content://` locations on
   Android. Restore, import and undo are refused during a workout.
 - `share.rs` passes a text to `SharePlugin.kt`, which opens Android's share sheet.
@@ -185,6 +214,9 @@ instants Unix milliseconds.
 | `0006_nutrition` | `foods`, `food_entries` |
 | `0007_body` | `measurement_types` (body weight included), `measurements` |
 | `0008_goals` | `exercise_goals`, `measurement_goals`, `targets` |
+| `0009_profile` | `profile` |
+| `0010_steps` | `step_hours`, `step_days`; a daily step goal in `targets` |
+| `0011_dashboards` | `dashboards`, with one to start from |
 
 Workouts copy the exercise name and type, and food entries copy the preset, so deleting a routine,
 exercise or food does not change history.
@@ -195,5 +227,10 @@ exercise or food does not change history.
   `dev.vanam.fitvora`. The main manifest turns Android backup off; the release manifest removes
   `INTERNET` and `ACCESS_LOCAL_NETWORK`. `USE_EXACT_ALARM` (`SCHEDULE_EXACT_ALARM` on Android 12)
   lets the rest timer end on time, and `VIBRATE` is for the alert while the app is open.
+- **Step counter** (`StepService.kt`): a foreground service of type `health` listens to the phone's step
+  sensor, which counts by itself and delivers its readings in batches. `StepLedger.kt` turns readings into
+  steps for each hour. Steps missed while nothing listened are counted at the next reading, and the day is marked as estimated; it has unit
+  tests in `app/src/test`. `StepStore.kt` is a store of its own, so counting never waits for the app's
+  database. `StepStartReceiver.kt` starts it again after a restart or an update.
 - Icons are generated by `bun run tauri icon src-tauri/app-icon.json` from `app-icon.svg` and
   `app-icon-foreground.svg`; the adaptive icon adds a monochrome layer for themed icons.

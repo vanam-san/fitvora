@@ -19,6 +19,8 @@ const SectionPage: Loader = () => import('@/pages/SectionPage.vue')
  */
 export const SECTION_PAGES: Record<string, SectionPages> = {
   today: { index: () => import('@/pages/today/TodayPage.vue') },
+  dashboard: { index: () => import('@/pages/dashboard/DashboardPage.vue') },
+  steps: { index: () => import('@/pages/steps/StepsPage.vue') },
   history: {
     index: () => import('@/pages/history/HistoryPage.vue'),
     detail: () => import('@/pages/history/WorkoutPage.vue'),

@@ -9,7 +9,7 @@ const section = findSection('tools')!
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <PageHeader title="Tools" :description="section.description" :icon="CalculatorIcon" />
     <ul class="space-y-2">
       <li v-for="c in section.children" :key="c.slug">

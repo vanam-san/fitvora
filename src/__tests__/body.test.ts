@@ -9,6 +9,7 @@ import { buildRoutes } from '@/router/routes'
 import { __resetStorageForTests } from '@/services/storage'
 import { useSettingsStore } from '@/stores/settings'
 import type { MeasurementType } from '@/types/body'
+import { NO_STEPS } from './ipcDefaults'
 
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
 // The test page has no canvas to draw on.
@@ -121,6 +122,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   calls = []
   replies = {
+    ...NO_STEPS,
     measurement_types: [weight, waist, wrist],
     measurement_list: [{ id: 9, date: '2027-01-12', value: 80, notes: 'After breakfast' }, { id: 8, date: '2027-01-05', value: 81.5, notes: '' }],
     weigh_in_last: { typeId: 1, latest: weight.latest },

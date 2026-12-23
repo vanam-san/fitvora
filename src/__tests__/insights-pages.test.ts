@@ -8,6 +8,7 @@ import { __resetStorageForTests } from '@/services/storage'
 import { useSettingsStore } from '@/stores/settings'
 import type { MeasurementType } from '@/types/body'
 import type { Best, Goals, Records, Statistics, WorkoutStatistics } from '@/types/insights'
+import { NO_STEPS } from './ipcDefaults'
 
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
 // The test page has no canvas to draw on.
@@ -39,7 +40,7 @@ const records: Records = {
   ],
   newest: [{ exerciseId: 7, ...best(100) }],
 }
-const goals: Goals = { exercises: [{ exerciseId: 7, metric: 'weight', target: 120 }], targets: { workoutsPerWeek: 4, calories: 2500, protein: null, carbohydrates: null, fat: null } }
+const goals: Goals = { exercises: [{ exerciseId: 7, metric: 'weight', target: 120 }], targets: { workoutsPerWeek: 4, calories: 2500, protein: null, carbohydrates: null, fat: null, stepsPerDay: null } }
 const totals = { workouts: 1, elapsedMs: 45 * 60_000, sets: 6, reps: 30, volumeKg: 3000, distanceM: 0 }
 const statistics: Statistics = {
   training: [{ date: '2027-01-11', ...totals }, { date: '2027-01-12', ...totals }],
@@ -60,6 +61,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   calls = []
   replies = {
+    ...NO_STEPS,
     exercise_library: { categories: [{ id: 2, name: 'Chest', colour: '#ef4444' }], exercises: [exercise(7, 'Bench press'), exercise(8, 'Running', 'distance_time'), exercise(9, 'Dips')] },
     record_list: records,
     goal_list: goals,
@@ -198,7 +200,7 @@ describe('Goals', () => {
     await field('Fat (g)').setValue('0')
     await button('Save').trigger('submit')
     await flushPromises()
-    expect(ran('targets_set')).toEqual([{ targets: { workoutsPerWeek: 4, calories: null, protein: 150, carbohydrates: null, fat: null } }])
+    expect(ran('targets_set')).toEqual([{ targets: { workoutsPerWeek: 4, calories: null, protein: 150, carbohydrates: null, fat: null, stepsPerDay: null } }])
   })
 
   it('adds a goal for a chosen exercise', async () => {
@@ -228,6 +230,22 @@ describe('Statistics', () => {
     expect(button('Next week').attributes('disabled')).toBeUndefined()
   })
 
+  it('shows the steps of the period, also when nothing else can be loaded with them', async () => {
+    const day = (date: string, steps: number) => ({ date, steps, estimated: false, corrected: false })
+    replies.steps_days = [day('2027-01-05', 20_000), day('2027-01-11', 9000), day('2027-01-12', 4000)]
+    const { w, button } = await open('/statistics')
+    const steps = () => w.find('[aria-labelledby=steps-heading]')
+    for (const part of ['13,000', '6,500', 'Jan 11, 2027', '9.17 km']) expect(steps().text()).toContain(part)
+    expect(steps().find('[role=img]').attributes('aria-label')).toContain('Steps by day, Jan 11, 2027 – Jan 17, 2027. The most: 9,000 steps')
+    await button('Previous week').trigger('click')
+    await flushPromises()
+    expect(steps().text()).toContain('20,000')
+    replies.steps_sync = new Error('no answer')
+    const failed = (await open('/statistics')).w
+    expect(failed.find('[aria-labelledby=steps-heading] [role=alert]').exists()).toBe(true)
+    expect(failed.text()).toContain('6,000 kg')
+  })
+
   it('reads months, years and own dates, also given the wrong way round', async () => {
     await open('/statistics?by=month&day=2026-02-10')
     await open('/statistics?by=year')
@@ -251,7 +269,7 @@ describe('Statistics', () => {
   it('says when there is nothing', async () => {
     replies.statistics_range = empty
     const { w } = await open('/statistics')
-    for (const part of ['No finished workouts in this period', 'No food logged', 'No weight logged']) expect(w.text()).toContain(part)
+    for (const part of ['No finished workouts in this period', 'No food logged', 'No steps in this period', 'No weight logged']) expect(w.text()).toContain(part)
     replies.statistics_workout = null
     expect((await open('/statistics?by=workout')).w.text()).toContain('No finished workouts yet')
   })

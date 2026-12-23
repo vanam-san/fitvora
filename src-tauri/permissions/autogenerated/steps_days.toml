@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steps-days"
+description = "Enables the steps_days command without any pre-configured scope."
+commands.allow = ["steps_days"]
+
+[[permission]]
+identifier = "deny-steps-days"
+description = "Denies the steps_days command without any pre-configured scope."
+commands.deny = ["steps_days"]

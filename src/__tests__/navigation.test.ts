@@ -27,11 +27,16 @@ describe('navigation config', () => {
     for (const page of START_PAGES) expect(paths.has(page.path), page.path).toBe(true)
   })
 
-  it('lists the three calculators under Tools', () => {
+  it('lists the calculators under Tools', () => {
     expect(NAV_SECTIONS.find((s) => s.id === 'tools')?.children?.map((c) => c.slug)).toEqual([
       '1rm-calculator',
       'set-calculator',
       'plate-calculator',
+      'pace-calculator',
+      'bmi-calculator',
+      'calorie-calculator',
+      'body-fat-calculator',
+      'macro-calculator',
     ])
   })
 })

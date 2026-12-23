@@ -45,8 +45,7 @@ const years = computed(() => {
   const first = Math.min(now - 20, shown.value.year)
   return Array.from({ length: Math.max(now + 2, shown.value.year) - first + 1 }, (_, i) => first + i)
 })
-const pick = (event: Event, part: 'month' | 'year') =>
-  (shown.value = shown.value.set({ day: 1, [part]: Number((event.target as HTMLSelectElement).value) }))
+const pick = (value: number | undefined, part: 'month' | 'year') => (shown.value = shown.value.set({ day: 1, [part]: value }))
 
 interface Mark {
   key: string
@@ -91,11 +90,11 @@ function label(date: DateValue) {
     <div class="flex items-center gap-1">
       <Button variant="ghost" size="icon" class="size-11 shrink-0" aria-label="Previous month" @click="step(-1)"><ChevronLeftIcon /></Button>
       <!-- The names stay whole on narrow phones with large text. -->
-      <div class="flex min-w-0 flex-1 flex-wrap justify-center gap-1 *:shrink-0 **:data-[slot=native-select-icon]:right-1.5">
-        <NativeSelect class="h-11 pr-6 pl-2 font-medium" aria-label="Month" :model-value="shown.month" @change="(e: Event) => pick(e, 'month')">
+      <div class="flex min-w-0 flex-1 flex-wrap justify-center gap-1 *:shrink-0">
+        <NativeSelect class="h-11 gap-1 px-2 font-medium" aria-label="Month" :model-value="shown.month" @update:model-value="(v) => pick(v, 'month')">
           <NativeSelectOption v-for="(name, i) in months" :key="i" :value="i + 1">{{ name }}</NativeSelectOption>
         </NativeSelect>
-        <NativeSelect class="h-11 pr-6 pl-2 font-medium" aria-label="Year" :model-value="shown.year" @change="(e: Event) => pick(e, 'year')">
+        <NativeSelect class="h-11 gap-1 px-2 font-medium" aria-label="Year" :model-value="shown.year" @update:model-value="(v) => pick(v, 'year')">
           <NativeSelectOption v-for="y in years" :key="y" :value="y">{{ y }}</NativeSelectOption>
         </NativeSelect>
       </div>

@@ -36,7 +36,16 @@ async function open(path: string) {
 
 it('lists the calculators', async () => {
   const { w } = await open('/tools')
-  expect(w.findAll('li a').map((a) => a.attributes('href'))).toEqual(['/tools/1rm-calculator', '/tools/set-calculator', '/tools/plate-calculator'])
+  expect(w.findAll('li a').map((a) => a.attributes('href'))).toEqual([
+    '/tools/1rm-calculator',
+    '/tools/set-calculator',
+    '/tools/plate-calculator',
+    '/tools/pace-calculator',
+    '/tools/bmi-calculator',
+    '/tools/calorie-calculator',
+    '/tools/body-fat-calculator',
+    '/tools/macro-calculator',
+  ])
 })
 
 describe('1RM calculator', () => {

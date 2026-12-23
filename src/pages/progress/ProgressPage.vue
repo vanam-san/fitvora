@@ -44,7 +44,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <PageHeader title="Progress" description="Choose an exercise to see its graphs and records." :icon="ChartLineIcon" />
     <DataState :status="status" :error="error" @retry="load">
       <Empty v-if="!done.length" class="border border-dashed">

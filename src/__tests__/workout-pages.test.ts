@@ -12,6 +12,7 @@ import { __resetStorageForTests } from '@/services/storage'
 import { useSettingsStore } from '@/stores/settings'
 import { useWorkoutStore } from '@/stores/workout'
 import type { ExerciseType, Workout, WorkoutExercise, WorkoutInput } from '@/types/training'
+import { NO_STEPS } from './ipcDefaults'
 
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
 
@@ -50,6 +51,7 @@ beforeEach(() => {
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
   Object.defineProperty(navigator, 'vibrate', { value: vi.fn(), configurable: true })
   replies = {
+    ...NO_STEPS,
     exercise_library: { categories: [], exercises: [] },
     routine_list: [
       { id: 4, name: 'Push', exerciseCount: 2, setCount: 6, colour: null },
@@ -61,7 +63,7 @@ beforeEach(() => {
     workout_last: [{ exerciseId: 1, date: '2027-01-01', sets: [{ ...emptySet(), weightKg: 60, reps: 8, done: true }] }],
     workout_records: [],
     statistics_range: { training: [], categories: [], food: [], weights: [] },
-    goal_list: { exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null } },
+    goal_list: { exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null, stepsPerDay: null } },
     measurement_types: [],
     'plugin:notification|permission_state': { permissionState: 'granted' },
   }
@@ -122,7 +124,7 @@ describe('today', () => {
     ]
     const { w, button } = await open('/')
     expect(w.text()).toContain('Done for today')
-    expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['/history/21', '/statistics', '/body', '/nutrition', '/history/20'])
+    expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['/history/21', '/statistics', '/body', '/steps', '/nutrition', '/history/20'])
     await button('Start Pull').trigger('click')
     expect(ran('workout_start')).toMatchObject([{ routineId: 5 }])
   })

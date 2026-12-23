@@ -60,7 +60,7 @@ async function remove(food: Food) {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <BackLink :to="parent">Nutrition</BackLink>
     <PageHeader title="Food presets" description="Foods you log often. Changing one does not change past days." :icon="BookmarkIcon">
       <template v-if="store.status === 'ready' && store.foods.length" #actions>

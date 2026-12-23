@@ -6,16 +6,16 @@ use std::collections::HashMap;
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde::Serialize;
 
-use super::{Data, ExerciseDoc, MeasurementTypeDoc, PlanDoc, WorkoutDoc};
+use super::{Data, ExerciseDoc, MeasurementTypeDoc, PlanDoc, StepDayDoc, WorkoutDoc};
 use crate::database::plan::check_date;
 use crate::database::{
-    body, check_text, exercises, goals, in_range, normalise_supersets, nutrition, routines,
-    workouts,
+    body, check_text, exercises, goals, in_range, normalise_supersets, nutrition, profile,
+    routines, workouts,
 };
 use crate::error::{AppError, AppResult};
 use crate::models::{
     ExerciseInput, ExerciseType, FoodDetails, FoodEntryInput, MeasurementGoal, MeasurementInput,
-    RoutineExercise,
+    Profile, RoutineExercise,
 };
 
 /// Ten years: only stops nonsense, as a clock can be left running.
@@ -53,6 +53,9 @@ pub struct ImportSummary {
     pub measurements: Count,
     pub measurement_types: Count,
     pub goals: Count,
+    pub step_days: Count,
+    /// One when the file has a profile. A phone that has one keeps it.
+    pub profile: Count,
     /// One when the file has a plan. A phone that has a plan keeps it.
     pub weekly_plan: Count,
 }
@@ -139,7 +142,45 @@ pub fn merge(tx: &Transaction<'_>, data: &Data) -> AppResult<ImportSummary> {
     add_food(tx, data, &mut summary)?;
     let types = add_measurements(tx, data, &mut summary)?;
     add_goals(tx, data, &library, &types, &mut summary)?;
+    if let Some(profile) = data.profile.as_ref().filter(|p| **p != Profile::default()) {
+        let added = profile::get(tx)? == Profile::default();
+        summary.profile.add(added);
+        if added {
+            at(profile::set(tx, profile), || "Profile".into())?;
+        }
+    }
+    for day in &data.steps {
+        let added = at(add_steps(tx, day), || format!("Steps on {}", day.date))?;
+        summary.step_days.add(added);
+    }
     Ok(summary)
+}
+
+/// A day the phone has steps for stays as it is.
+fn add_steps(tx: &Transaction<'_>, day: &StepDayDoc) -> AppResult<bool> {
+    check_date(tx, &day.date)?;
+    let exists: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM step_hours WHERE day = ?1)
+           OR EXISTS (SELECT 1 FROM step_days WHERE day = ?1)",
+        [&day.date],
+        |r| r.get(0),
+    )?;
+    if exists {
+        return Ok(false);
+    }
+    for (hour, steps) in (0_i64..).zip(&day.hours).filter(|(_, steps)| **steps != 0) {
+        tx.execute(
+            "INSERT INTO step_hours (day, hour, steps) VALUES (?1, ?2, ?3)",
+            params![day.date, hour, steps],
+        )?;
+    }
+    if day.correction != 0 || day.estimated {
+        tx.execute(
+            "INSERT INTO step_days (day, correction, estimated) VALUES (?1, ?2, ?3)",
+            params![day.date, day.correction, day.estimated],
+        )?;
+    }
+    Ok(true)
 }
 
 fn add_categories(
@@ -691,6 +732,7 @@ fn add_goals(
         fill(&mut targets.protein, new.protein, count);
         fill(&mut targets.carbohydrates, new.carbohydrates, count);
         fill(&mut targets.fat, new.fat, count);
+        fill(&mut targets.steps_per_day, new.steps_per_day, count);
         at(goals::set_targets(tx, &targets), || "Goals".into())?;
     }
     Ok(())

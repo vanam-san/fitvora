@@ -9,7 +9,8 @@
  * 2. Runs `tauri android build` (release: --apk --aab --target aarch64; debug: --debug --apk
  *    --target x86_64). CARGO_BUILD_JOBS defaults to 4 to keep the host responsive.
  * 3. `bun run bundles:collect --only <type>` copies the outputs to dist-artifacts/ under release
- *    names (Fitvora_<version>_<abi>[_unsigned|_debug].<apk|aab>); it never overwrites a file.
+ *    names (Fitvora_<version>_<abi>[_unsigned|_debug].<apk|aab>); it never overwrites a release, but a new
+ *    debug build replaces an older one of the same version.
  * 4. Release only: `bun run release:manifest --release --require apk:arm64-v8a,aab:arm64-v8a`
  *    writes SHA256SUMS.txt and release-manifest.json next to them.
  *
@@ -50,7 +51,7 @@ const args = debug ? ['--debug', '--apk', '--target', 'x86_64'] : ['--apk', '--a
 await $`bun run tauri android build --ci ${args}`.cwd(root)
 
 // 3. Collect under release names.
-await $`bun run bundles:collect --only ${type}`.cwd(root)
+await $`bun run bundles:collect --only ${type} ${debug ? ['--replace-debug'] : []}`.cwd(root)
 
 // 4. Checksums and manifest (release only).
 if (!debug) await $`bun run release:manifest --release --require apk:arm64-v8a,aab:arm64-v8a`.cwd(root)

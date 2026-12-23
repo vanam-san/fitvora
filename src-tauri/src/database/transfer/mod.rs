@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use super::goals;
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    ExerciseType, FoodDetails, FoodKind, GoalDirection, GoalMetric, Targets, WorkoutSet,
+    ExerciseType, FoodDetails, FoodKind, GoalDirection, GoalMetric, Profile, Targets, WorkoutSet,
 };
 
 pub use merge::{ImportSummary, merge};
@@ -51,6 +51,21 @@ pub struct Data {
     pub exercise_goals: Vec<ExerciseGoalDoc>,
     pub measurement_goals: Vec<MeasurementGoalDoc>,
     pub targets: Option<Targets>,
+    pub profile: Option<Profile>,
+    pub steps: Vec<StepDayDoc>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StepDayDoc {
+    pub date: String,
+    /// Counted steps for each hour from midnight.
+    #[serde(default)]
+    pub hours: Vec<i64>,
+    /// Added to the counted steps for the total of the day.
+    #[serde(default)]
+    pub correction: i64,
+    #[serde(default)]
+    pub estimated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -389,7 +404,30 @@ pub fn read(conn: &Connection) -> AppResult<Data> {
             },
         )?,
         targets: Some(goals::all(conn)?.targets),
+        profile: Some(super::profile::get(conn)?),
+        steps: read_steps(conn)?,
     })
+}
+
+fn read_steps(conn: &Connection) -> AppResult<Vec<StepDayDoc>> {
+    let mut days = rows(
+        conn,
+        "SELECT a.day, coalesce(d.correction, 0), coalesce(d.estimated, 0)
+         FROM (SELECT day FROM step_hours UNION SELECT day FROM step_days) a
+         LEFT JOIN step_days d ON d.day = a.day ORDER BY a.day",
+        |r| {
+            Ok(StepDayDoc {
+                date: r.get(0)?,
+                hours: Vec::new(),
+                correction: r.get(1)?,
+                estimated: r.get(2)?,
+            })
+        },
+    )?;
+    for day in &mut days {
+        day.hours = super::steps::hours(conn, &day.date)?;
+    }
+    Ok(days)
 }
 
 fn read_workouts(

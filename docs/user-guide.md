@@ -15,7 +15,9 @@ else has a copy of your data, so [make a backup](#backups) from time to time.
 Choose your units, a theme and how long you usually rest. You can skip this and change it later in
 **Settings**. If you have a backup from another phone, tap **Restore a backup** on the first screen.
 
-The bar at the bottom has Today, History, Progress and Body. **More** opens everything else.
+The bar at the bottom has Today, History, Progress and Body. **More** opens everything else; so does a
+swipe to the right that starts a little inside the left edge of the screen. (From the very edge, Android
+goes back instead.)
 
 ## Training
 
@@ -35,12 +37,44 @@ The bar at the bottom has Today, History, Progress and Body. **More** opens ever
 - **Body:** log your weight, body fat and other measurements, and set a goal for each.
 - **Weight check-in:** Fitvora can ask for your weight every few days. Turn it on in **Body**.
 
+- **BMI and daily calories:** enter your height, sex, date of birth and activity level in
+  **Settings › Profile**. **Body** then shows your BMI and about how many calories you need to keep, lose
+  or gain weight. Tap **Use as my calorie goal** to take it over; your goal never changes by itself.
+  These are estimates for adults and no medical advice. They are not shown for people under 18.
+
+## Steps
+
+Open **Steps** from the menu and turn on **Count my steps**. Android asks for the “Physical activity”
+permission. While it counts, a notification stays visible: Android requires that.
+
+- It goes on when the app is closed, and starts again after the phone restarts.
+- **Pause** it for a while, or until you resume it. Steps you take meanwhile are not counted.
+- Set a daily goal under **Goals**. You get a notification when you reach it, and see how many days in a
+  row you did.
+- Distance and calories are estimated from your height and weight. The calories are not added to your
+  daily calories.
+- **Statistics** adds up your steps for any week, month, year or range of dates.
+- **Correct a day** if a number is wrong, or to enter steps by hand on a phone without a step sensor.
+- **“Counting was interrupted”** means that the phone stopped Fitvora to save power. The steps are caught
+  up when they can be, and the day is marked as estimated. Tap **Battery settings** there and allow
+  Fitvora to run without restrictions.
+
+## Dashboards
+
+**Dashboard** in the menu shows the cards you choose. **Add a card** lists everything there is; you can
+add the same one twice, for example for two exercises. **Edit** lets you move, change and remove cards,
+and the menu next to it adds, renames and deletes whole dashboards. To see it first, choose it under
+**Settings › General › Start page**.
+
 ## Progress
 
 - **Progress** has a graph for each exercise, **Records** your bests for each number of reps, and
   **Statistics** your totals for a week, month, year or dates you choose.
 - **Goals:** for exercises, workouts per week and daily nutrition.
-- **Tools:** one-rep max, percentages of a weight, and which plates to put on the bar.
+- **Tools:** calculators for your one-rep max, percentages of a weight, the plates to put on the bar,
+  running pace and race times, BMI, daily calories, body fat, and protein, carbs and fat. They start
+  with your profile, last measurements and calorie goal. You can type other numbers to try something:
+  nothing you type there is saved. The body estimates are for adults and are not medical advice.
 
 ## Backups
 
@@ -70,7 +104,7 @@ has some. Use a backup to move everything to a new phone.
 
 | File | What it has |
 |---|---|
-| Everything (JSON) | Exercises, routines, weekly plan, workouts, food, measurements and goals. No settings, and not the workout in progress. |
+| Everything (JSON) | Exercises, routines, weekly plan, workouts, food, measurements, goals, profile and steps. No settings, no dashboards, and not the workout in progress. |
 | Workouts (CSV) | One line for each set you did in a finished workout |
 | Food (CSV) | One line for each food you logged, with values for one serving |
 | Measurements (CSV) | One line for each value |
@@ -113,6 +147,7 @@ spreadsheet does not run it as a formula. An import removes it again.
 
 - **No reminders or rest alerts:** allow notifications for Fitvora in Android's settings. Some
   phones also stop apps in the background to save power; make an exception for Fitvora.
+- **Steps are missing:** see “Counting was interrupted” under [Steps](#steps).
 - **An import from a spreadsheet fails:** the spreadsheet may have changed the dates or saved in
   another encoding. Save it as “CSV UTF-8” with dates like `2027-01-31`.
 - **An update does not install:** the new file must come from the same source as the old one. Make a

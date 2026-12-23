@@ -58,6 +58,20 @@ export function trendLine(points: { at: number; value: number }[]): [number, num
   return [y + slope * (points[0]!.at - x), y + slope * (points.at(-1)!.at - x)]
 }
 
+/** A dashed line at the goal. */
+const goalLine = (target: number | null, t: ChartText, colours: ChartColours) =>
+  target === null
+    ? {}
+    : {
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { type: 'dashed' as const, width: 1, color: colours.muted },
+          label: { position: 'insideStartTop' as const, color: colours.muted, formatter: () => `Goal ${t.text(target)}` },
+          data: [{ yAxis: t.shown(target) }],
+        },
+      }
+
 export interface LineOptions {
   target?: number | null
   trend?: boolean
@@ -106,17 +120,7 @@ export function lineChart(points: ChartPoint[], t: ChartText, colours: ChartColo
         symbolSize: 8,
         // One value alone has no line, so it always needs its dot.
         showSymbol: points.length <= 31,
-        ...(goal === null || target === null
-          ? {}
-          : {
-              markLine: {
-                silent: true,
-                symbol: 'none',
-                lineStyle: { type: 'dashed', width: 1, color: colours.muted },
-                label: { position: 'insideStartTop', color: colours.muted, formatter: () => `Goal ${t.text(target)}` },
-                data: [{ yAxis: goal }],
-              },
-            }),
+        ...goalLine(target, t, colours),
       },
       ...(line
         ? [
@@ -143,10 +147,10 @@ export interface Bar {
   value: number
 }
 
-/** Totals side by side. Bars always start at 0. */
-export function barChart(bars: Bar[], t: ChartText, colours: ChartColours): EChartsOption {
+/** Totals side by side, with a dashed line at the target. Bars always start at 0. */
+export function barChart(bars: Bar[], t: ChartText, colours: ChartColours, target: number | null = null): EChartsOption {
   const values = bars.map((b) => t.shown(b.value))
-  const high = Math.max(...values, 0)
+  const high = Math.max(...values, target === null ? 0 : t.shown(target))
   const whole = values.every(Number.isInteger)
   const step = whole ? Math.max(1, axisStep(high, t.steps)) : axisStep(high, t.steps)
   return {
@@ -161,6 +165,6 @@ export function barChart(bars: Bar[], t: ChartText, colours: ChartColours): ECha
       splitLine: { lineStyle: { color: colours.border } },
       ...(t.axis ? { axisLabel: { color: colours.muted, formatter: t.axis } } : {}),
     },
-    series: [{ type: 'bar', data: values, barMaxWidth: 24, barCategoryGap: '25%', itemStyle: { borderRadius: [4, 4, 0, 0] } }],
+    series: [{ type: 'bar', data: values, barMaxWidth: 24, barCategoryGap: '25%', itemStyle: { borderRadius: [4, 4, 0, 0] }, ...goalLine(target, t, colours) }],
   }
 }

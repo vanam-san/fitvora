@@ -80,7 +80,7 @@ const row = 'hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 items-c
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <PageHeader title="Personal records" description="Your best lifts, reps, distances and times." :icon="TrophyIcon" />
     <DataState :status="status" :error="error" @retry="load">
       <Empty v-if="!records.exercises.length" class="border border-dashed">

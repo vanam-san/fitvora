@@ -5,6 +5,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import ChoiceGroup from '@/components/forms/ChoiceGroup.vue'
 import RestDurationField from '@/components/forms/RestDurationField.vue'
 import UnitFields from '@/components/forms/UnitFields.vue'
+import ProfileFields from '@/components/profile/ProfileFields.vue'
 import AppLogo from '@/components/shared/AppLogo.vue'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/composables/useConfirm'
@@ -23,7 +24,9 @@ const STEPS = [
   { title: 'Welcome to Fitvora', text: 'Your training log stays on this phone. First, choose your units.' },
   { title: 'Choose a theme', text: 'System follows your phone.' },
   { title: 'Rest between sets', text: 'How long do you usually rest? Each routine can set its own.' },
-] as const
+  // The profile is in the database, which the browser preview does not have.
+  ...(isTauri() ? [{ title: 'About you', text: 'Optional: for your BMI, daily calories and walking distance.' }] : []),
+]
 
 const themes = [
   { value: 'light', label: 'Light', icon: SunIcon },
@@ -67,7 +70,8 @@ useEventListener(document, 'keydown', (e: KeyboardEvent) => {
 
       <UnitFields v-if="step === 0" />
       <ChoiceGroup v-else-if="step === 1" v-model="mode" label="Theme" :options="themes" />
-      <RestDurationField v-else />
+      <RestDurationField v-else-if="step === 2" />
+      <ProfileFields v-else />
 
       <div class="flex items-center gap-2">
         <Button v-if="step > 0" variant="outline" class="h-11" @click="go(step - 1)">Back</Button>

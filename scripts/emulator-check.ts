@@ -8,10 +8,15 @@
  * `--apk <file>`), clears the app's data and goes through first-run setup. Then, in parts that can
  * run alone, for example `--only files` or `--only pages,axe --size tablet`:
  *
+ * `--routes /tools,/steps` is the quick check while working: `pages` and `axe` for only those pages and
+ * the ones below them, with a screenshot of each. Run everything before a release.
+ *
  * - `pages`: every route at phone and tablet size renders, has no horizontal overflow and logs no
  *   errors.
  * - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, light and dark. Serious and
  *   critical findings fail, others are warnings. scripts/a11y-allowlist.json lists exceptions.
+ * - `touch`: the menu opens and closes with a swipe, drop-down lists open inside the app, tablets have
+ *   two columns, and the step counter turns on, pauses and goes on after the app is stopped.
  * - `files`: backup, restore on an empty app, export, import and undo through Android's own file
  *   picker.
  *
@@ -26,12 +31,12 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { App, screenshot, sh, sleep, waitForBoot } from './lib/android-devtools'
-import { allRoutes } from './lib/check-routes'
+import { allRoutes, pickRoutes } from './lib/check-routes'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const OUT = join(ROOT, 'test-results', 'emulator-check')
 const PKG = 'dev.vanam.fitvora.debug'
-const PARTS = ['pages', 'axe', 'files'] as const
+const PARTS = ['pages', 'axe', 'touch', 'files'] as const
 type Part = (typeof PARTS)[number]
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
@@ -91,9 +96,14 @@ async function press(app: App, text: string): Promise<void> {
   await app.js(`setTimeout(() => ${button}.click(), 0), true`)
 }
 
+/** Android's own “isn't responding” dialog, about System UI on a busy computer, takes the touches meant for the app. */
+async function closeSystemDialog(): Promise<void> {
+  if (/Application Not Responding/.test(await sh('dumpsys window windows'))) await tapNative(/^Wait$/)
+}
+
 async function startFresh(app: App): Promise<void> {
   await sh(`pm clear ${PKG}`)
-  await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`)
+  for (const permission of ['POST_NOTIFICATIONS', 'ACTIVITY_RECOGNITION']) await sh(`pm grant ${PKG} android.permission.${permission}`)
   await app.launch()
 }
 
@@ -149,16 +159,23 @@ async function addRecords(app: App): Promise<Record<string, number>> {
   await app.ok('measurement_add', { typeId: weight, input: { date: today, value: 80.5, notes: '' } })
   await app.ok('measurement_goal_set', { id: weight, goal: { direction: 'reach', target: 78 }, today })
   await app.ok('exercise_goal_set', { exerciseId: lift, metric: 'weight', target: 100, today })
-  await app.ok('targets_set', { targets: { workoutsPerWeek: 3, calories: 2500, protein: 140, carbohydrates: null, fat: null } })
+  await app.ok('targets_set', { targets: { workoutsPerWeek: 3, calories: 2500, protein: 140, carbohydrates: null, fat: null, stepsPerDay: 8000 } })
+  await app.ok('profile_set', { profile: { heightCm: 180, sex: 'male', bornOn: '1990-05-01', activity: 'moderate', aim: 'maintain' } })
+  await app.ok('steps_correct', { day: today, steps: 6543, today })
+  // Every kind in src/lib/dashboard.ts; the app fills in what is left out.
+  const kinds = ['steps', 'step-hours', 'training', 'categories', 'exercise', 'totals', 'measurement', 'bmi', 'energy', 'food', 'goals', 'records']
+  const cards = kinds.map((kind, i) => ({ id: i + 1, kind, ...(kind === 'exercise' ? { exerciseId: lift } : {}) }))
+  await app.ok('dashboard_save', { id: 1, name: 'Everything', cards })
   return { history: workout, exercises: lift, routines: routine, progress: lift, body: weight, nutrition: entry }
 }
 
 // ------------------------------------------------------------ pages and axe
 
-async function setSize(app: App, size: (typeof SIZES)[number]): Promise<void> {
+async function setSize(app: App, size: { size: string | null; density: string | null }): Promise<void> {
   await sh(size.size ? `wm size ${size.size}` : 'wm size reset')
   await sh(size.density ? `wm density ${size.density}` : 'wm density reset')
   await sleep(2500)
+  await closeSystemDialog()
   // A new size may load the page again.
   await app.connect()
   await app.ready()
@@ -188,17 +205,31 @@ async function runAxe(app: App, route: string, size: string, allow: { rule: stri
   return findings
 }
 
-async function checkPages(app: App, parts: Set<Part>, sizes: readonly (typeof SIZES)[number][], ids: Record<string, number>): Promise<Finding[]> {
+const screenshotRoutes = (ids: Record<string, number>): [string, string][] => [
+  ['today', '/'],
+  ['progress', `/progress/${ids.progress}`],
+  ['history', '/history'],
+  ['your-data', '/settings/your-data'],
+  ['dashboard', '/dashboard'],
+  ['steps', '/steps'],
+  ['body', '/body'],
+  ['statistics', '/statistics'],
+  ['profile', '/settings/profile'],
+]
+
+async function checkPages(app: App, parts: Set<Part>, sizes: readonly (typeof SIZES)[number][], ids: Record<string, number>, only?: string): Promise<Finding[]> {
   const findings: Finding[] = []
   const axe = parts.has('axe') ? readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8') : ''
   const { entries } = JSON.parse(readFileSync(join(ROOT, 'scripts', 'a11y-allowlist.json'), 'utf8')) as { entries: { rule: string; target: string; reason: string }[] }
   if (entries.some((e) => !e.rule || !e.target || !e.reason?.trim())) throw new Error('every allowlist entry needs a rule, a target and a reason')
+  const routes = only === undefined ? allRoutes(ids) : pickRoutes(allRoutes(ids), only)
+  const shots: (readonly [string, string])[] = only === undefined ? screenshotRoutes(ids) : routes.map((r) => [r.slice(1).replaceAll('/', '-') || 'today', r])
   for (const size of sizes) {
     await setSize(app, size)
     if (axe) await app.js(`${axe}; true`)
     app.takeErrors()
     let previous = ''
-    for (const route of allRoutes(ids)) {
+    for (const route of routes) {
       // People never go from one record straight to another; the router would keep the page.
       const section = (path: string) => /^(.*)\/(?:\d+|new)$/.exec(path)?.[1]
       if (section(route) && section(route) === section(previous)) await open(app, section(route)!)
@@ -215,14 +246,112 @@ async function checkPages(app: App, parts: Set<Part>, sizes: readonly (typeof SI
       check(`${size.name} ${route} is accessible`, !blocking.length, blocking.map((f) => `${f.theme}: ${f.id} ${f.nodes[0]?.target.join(' ')}`))
       findings.push(...found)
     }
-    for (const [name, route] of [['today', '/'], ['progress', `/progress/${ids.progress}`], ['history', '/history'], ['your-data', '/settings/your-data']] as const) {
+    for (const [name, route] of shots) {
       await open(app, route)
+      await closeSystemDialog()
       await sleep(600) // Charts draw after the page is there.
       await screenshot(OUT, `${size.name}-${name}`)
     }
   }
   await setSize(app, SIZES[0])
   return findings
+}
+
+// ------------------------------------------------------------ touch
+
+const COLUMN_ROUTES = ['/', '/body', '/steps', '/statistics', '/goals', '/dashboard', '/history']
+const columnsOf = (app: App) => app.js<number>(`getComputedStyle(document.querySelector('.page-columns')).gridTemplateColumns.split(' ').length`)
+
+async function checkTouch(app: App, sizes: readonly (typeof SIZES)[number][]): Promise<void> {
+  const menuOpen = (open: boolean) => app.waitFor(`${open ? '' : '!'}document.querySelector('[data-slot=sheet-content][data-state=open]')`, 5000)
+  for (const size of sizes) {
+    await setSize(app, size)
+    await open(app, '/')
+    const screen = await app.js<{ w: number; h: number }>(`({ w: innerWidth * devicePixelRatio, h: innerHeight * devicePixelRatio })`)
+    const [left, right, y] = [Math.round(screen.w * 0.2), Math.round(screen.w * 0.75), Math.round(screen.h * 0.6)]
+    await sh(`input swipe ${left} ${y} ${right} ${y} 250`)
+    check(`${size.name}: a swipe opens the menu`, await menuOpen(true))
+    await screenshot(OUT, `${size.name}-menu`)
+    await sh(`input swipe ${Math.round(left * 1.5)} ${y} 20 ${y} 250`)
+    check(`${size.name}: a swipe closes the menu`, await menuOpen(false))
+
+    if (size.name === 'phone') {
+      await open(app, '/exercises')
+      const row = `[...document.querySelectorAll('main *')].find((e) => e.scrollWidth > e.clientWidth + 20 && /auto|scroll/.test(getComputedStyle(e).overflowX))`
+      const at = await app.js<{ x: number; y: number }>(`(() => { const r = ${row}.getBoundingClientRect(); return { x: r.right * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio } })()`)
+      await sh(`input swipe ${Math.round(at.x * 0.8)} ${Math.round(at.y)} ${Math.round(at.x * 0.3)} ${Math.round(at.y)} 300`)
+      check('a row of buttons still scrolls sideways', await app.waitFor(`${row}.scrollLeft > 20`, 5000))
+    }
+
+    await open(app, '/history')
+    await app.js(`(() => { const b = document.querySelector('button[aria-label=Year]'); b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true })()`)
+    await app.waitFor(`!!document.querySelector('[role=listbox]')`)
+    await sleep(400)
+    const list = await app.js<{ height: number; scrolls: boolean; inside: boolean }>(`(() => {
+      const el = document.querySelector('[role=listbox]'), r = el.getBoundingClientRect()
+      const scroller = [el, ...el.querySelectorAll('*')].some((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY))
+      return { height: r.height, scrolls: scroller, inside: r.top >= 0 && r.bottom <= innerHeight } })()`)
+    check(`${size.name}: the list of years is short and scrolls inside`, list.height <= 322 && list.scrolls && list.inside, list)
+    await screenshot(OUT, `${size.name}-list`)
+    await sh('input keyevent KEYCODE_BACK')
+    check(`${size.name}: Back closes the list`, (await app.waitFor(`!document.querySelector('[role=listbox]')`, 5000)) && (await app.path()) === '/history')
+
+    for (const route of COLUMN_ROUTES) {
+      await open(app, route)
+      const columns = await columnsOf(app)
+      if (size.name === 'phone' && ['/steps', '/statistics', '/dashboard'].includes(route)) {
+        await app.waitFor(`!!document.querySelector('main [role=img]')`)
+        const box = await app.js<{ left: number; right: number; width: number }>(`(() => { const r = document.querySelector('main [role=img]').getBoundingClientRect(); return { left: r.left, right: r.right, width: innerWidth } })()`)
+        check(`${size.name} ${route} has a chart as wide as the screen`, box.left <= 1 && box.right >= box.width - 1, box)
+      }
+      check(`${size.name} ${route} has ${size.name === 'tablet' ? 'two columns' : 'one column'}`, columns === (size.name === 'tablet' ? 2 : 1), columns)
+    }
+  }
+  if (sizes.some((s) => s.name === 'tablet')) {
+    await setSize(app, { size: '2560x1600', density: '320' })
+    for (const route of COLUMN_ROUTES) {
+      await open(app, route)
+      check(`tablet on its side ${route} has two columns and fits`, (await columnsOf(app)) === 2 && (await app.noHorizontalOverflow()))
+      await screenshot(OUT, `landscape-${route.slice(1) || 'today'}`)
+    }
+  }
+  await setSize(app, SIZES[0])
+  await checkSteps(app)
+}
+
+interface StepStatus {
+  available: boolean
+  on: boolean
+  allowed: boolean
+  paused: boolean
+}
+
+async function checkSteps(app: App): Promise<void> {
+  const today = await app.js<string>(`new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)`)
+  const status = () => app.ok<StepStatus>('steps_sync', { today })
+  const service = async () => /StepService/.test(await sh(`dumpsys activity services ${PKG}`))
+  const before = await status()
+  check('the step counter is off until it is turned on', !before.on && !(await service()), before)
+  check('it can be turned on', await app.ok<boolean>('steps_turn', { on: true }))
+  if (!before.available) {
+    console.log('note  this device has no step sensor: counting itself is not checked')
+    await app.ok('steps_turn', { on: false })
+    return
+  }
+  await sleep(2000)
+  check('it runs in the background with a notification', (await service()) && /channel=steps\b/.test(await sh('dumpsys notification --noredact')))
+  await app.ok('steps_pause', { paused: true, untilMs: Date.now() + 3_600_000 })
+  check('it pauses', (await status()).paused)
+  await app.ok('steps_pause', { paused: false, untilMs: null })
+  check('it resumes', !(await status()).paused)
+  await sh('input keyevent KEYCODE_HOME')
+  await sleep(1000)
+  await sh(`am kill ${PKG}`)
+  check('it goes on while the app is in the background', await service())
+  await app.launch()
+  await app.ok('steps_turn', { on: false })
+  await sleep(1000)
+  check('it stops when it is turned off', !(await service()))
 }
 
 // ------------------------------------------------------------ files
@@ -313,8 +442,10 @@ async function checkFiles(app: App): Promise<void> {
 // ------------------------------------------------------------ main
 
 async function main(): Promise<number> {
-  const { values } = parseArgs({ options: { only: { type: 'string' }, size: { type: 'string' }, apk: { type: 'string' } } })
-  const chosen = values.only?.split(',') ?? [...PARTS]
+  const { values } = parseArgs({ options: { only: { type: 'string' }, size: { type: 'string' }, routes: { type: 'string' }, apk: { type: 'string' } } })
+  const chosen = values.only?.split(',') ?? (values.routes === undefined ? [...PARTS] : ['pages', 'axe'])
+  // Any record numbers do here: a misspelt page should not cost a start of the emulator.
+  if (values.routes !== undefined) pickRoutes(allRoutes({ history: 1, exercises: 1, routines: 1, progress: 1, body: 1, nutrition: 1 }), values.routes)
   const unknown = chosen.find((p) => !PARTS.includes(p as Part))
   if (unknown) throw new Error(`unknown part ${unknown}; use ${PARTS.join(', ')}`)
   const parts = new Set(chosen as Part[])
@@ -338,12 +469,12 @@ async function main(): Promise<number> {
     await startFresh(app)
     const info = await app.ok<{ name: string; os: string; version: string }>('app_info')
     check('the app runs on Android', info.name === 'Fitvora' && info.os === 'android', info)
-    await press(app, 'Next')
-    await press(app, 'Next')
+    for (let i = 0; i < 3; i++) await press(app, 'Next')
     await press(app, 'Start')
     check('first-run setup opens the app', await app.waitFor(`!!document.getElementById('main-content')`))
     const ids = await addRecords(app)
-    if (parts.has('pages') || parts.has('axe')) findings = await checkPages(app, parts, sizes, ids)
+    if (parts.has('pages') || parts.has('axe')) findings = await checkPages(app, parts, sizes, ids, values.routes)
+    if (parts.has('touch')) await checkTouch(app, sizes)
     if (parts.has('files')) await checkFiles(app)
   } finally {
     await sh('wm size reset')
@@ -353,7 +484,7 @@ async function main(): Promise<number> {
 
   for (const f of findings.filter((f) => !BLOCKING.includes(f.impact ?? ''))) console.log(`warn  ${f.size}/${f.theme} ${f.route}  ${f.id} (${f.impact}): ${f.help}`)
   mkdirSync(OUT, { recursive: true })
-  writeFileSync(join(OUT, 'report.json'), JSON.stringify({ parts: [...parts], checks, findings }, null, 2))
+  writeFileSync(join(OUT, 'report.json'), JSON.stringify({ parts: [...parts], routes: values.routes ?? 'all', checks, findings }, null, 2))
   const failed = checks.filter((c) => !c.ok)
   console.log(`\n${checks.length - failed.length}/${checks.length} checks pass. Report: test-results/emulator-check/report.json`)
   return failed.length ? 1 : 0

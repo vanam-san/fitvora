@@ -3,12 +3,12 @@ import { computed, ref } from 'vue'
 import ChoiceGroup from '@/components/forms/ChoiceGroup.vue'
 import CountField from '@/components/forms/CountField.vue'
 import DatePicker from '@/components/forms/DatePicker.vue'
+import TimeField from '@/components/forms/TimeField.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useNativeAction } from '@/composables/useNativeAction'
-import { CHECK_IN_DAYS, isCheckInDays, isTime } from '@/config/settings'
+import { CHECK_IN_DAYS, isCheckInDays } from '@/config/settings'
 import { dueCheckIn, nextCheckIns } from '@/lib/checkIn'
 import { dayToDate, localDay } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
@@ -36,9 +36,6 @@ async function setOn(on: boolean) {
     prefs.settings.checkInStart ||= localDay()
   }
   prefs.settings.checkIn = on
-}
-function setTime(value: string | number) {
-  if (isTime(value)) prefs.settings.checkInTime = value
 }
 
 const status = computed(() => {
@@ -85,7 +82,7 @@ const status = computed(() => {
         </div>
         <div class="flex items-center justify-between gap-4">
           <Label for="check-in-time">Time of the notification</Label>
-          <Input id="check-in-time" type="time" class="h-11 w-36 shrink-0" required :model-value="prefs.settings.checkInTime" @update:model-value="setTime" />
+          <TimeField id="check-in-time" v-model="prefs.settings.checkInTime" label="Time of the notification" />
         </div>
         <p class="text-sm" aria-live="polite">{{ status }}</p>
         <p v-if="checkInBlocked" role="alert" class="text-destructive text-sm">

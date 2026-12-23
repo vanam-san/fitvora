@@ -23,6 +23,7 @@ an overview and the quick start.
 | Type check | `bun run typecheck` | `./scripts/docker.ps1 bun run typecheck` |
 | Unit tests | `bun run test` | `./scripts/docker.ps1 bun run test` |
 | Rust format, lint, tests | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (in `src-tauri/`) | `./scripts/docker.ps1 sh -c "cd src-tauri && cargo test"` |
+| All of the checks above, side by side | `bun run check` (`--only frontend` or `--only rust`) | `./scripts/docker.ps1 bun run check` |
 | Show version | `bun run version:show` | `./scripts/docker.ps1 bun run version:show` |
 | Bump version (see [Versioning](#versioning)) | `bun run version:patch` / `version:minor` / `version:major` | `./scripts/docker.ps1 bun run version:patch` |
 | Check version sync | `bun run release:check` | `./scripts/docker.ps1 bun run release:check` |
@@ -32,7 +33,8 @@ an overview and the quick start.
 | Build Android toolchain image | — | `./scripts/docker.ps1 -Android -Build` |
 | Android release APK + AAB (arm64), collected with checksums | `bun run build:android` | `./scripts/docker.ps1 -Android bun run build:android` |
 | Android debug APK (emulator, x86_64), collected | `bun run build:android:debug` | `./scripts/docker.ps1 -Android bun run build:android:debug` |
-| Check the debug APK on the emulator (pages, accessibility, files) | `bun run emulator:check` | `./scripts/docker.ps1 -Emulator bun run emulator:check` |
+| Check the debug APK on the emulator (pages, accessibility, touch, files) | `bun run emulator:check` | `./scripts/docker.ps1 -Emulator bun run emulator:check` |
+| Quick emulator check of some pages | `bun run emulator:check --routes /tools,/steps` | `./scripts/docker.ps1 -Emulator bun run emulator:check --routes /tools,/steps` |
 | Android dev on a device | `bun run tauri android dev` | not available (no device access from the container) |
 
 How the Docker setup works:
@@ -60,7 +62,8 @@ release builds.
   type, runs `tauri android build` (release: `--apk --aab --target aarch64`; debug: `--debug --apk
   --target x86_64`) with `CARGO_BUILD_JOBS=4` unless set, collects the packages into
   `dist-artifacts/` and, for release, writes `SHA256SUMS.txt` and `release-manifest.json`. It
-  never overwrites a file in `dist-artifacts/`: move earlier packages away first.
+  never overwrites a release in `dist-artifacts/`: move earlier packages away first. A debug build
+  replaces an older debug build of the same version.
 - **Manifest:** `allowBackup=false`, `fullBackupContent=false` and data extraction rules that
   exclude everything, so nothing goes to Android backup or a device-to-device copy. Release builds
   merge `app/src/release/AndroidManifest.xml`, which removes `INTERNET` and `ACCESS_LOCAL_NETWORK`:
@@ -68,16 +71,35 @@ release builds.
   for `tauri android dev`.
 - **Emulator check:** `bun run emulator:check` (`scripts/emulator-check.ts`) starts the emulator if
   none is running, installs the x86_64 debug APK from `dist-artifacts/`, clears the app and goes
-  through first-run setup. It has three parts; `--only files` or `--only pages,axe` runs some of them:
+  through first-run setup. It has four parts; `--only files` or `--only pages,axe` runs some of them:
   - `pages`: every route at phone and tablet size renders, fits and logs no errors.
   - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, in light and dark. Serious and
     critical findings fail.
+  - `touch`: the swipe for the menu, lists inside the app, columns at both sizes, and turning the step
+    counter on, pausing it and leaving the app.
   - `files`: backup, restore on an empty app, JSON and CSV export, import and undo through
     Android's own file picker.
+
+  While working, `--routes /tools,/steps` runs only `pages` and `axe`, for those pages and the ones
+  below them, and takes a screenshot of each. Run the whole check before a release.
 
   The report and screenshots go to `test-results/emulator-check/`. It clears the debug app and its
   files in Download, so it refuses to run on a real phone. Release builds do not allow WebView
   debugging, so it needs a debug build. To run parts side by side, start one container for each.
+- **Step counter unit tests** (no emulator needed), after a debug build:
+  `./scripts/docker.ps1 -Android bash -c "cd src-tauri/gen/android && ./gradlew :app:testUniversalDebugUnitTest -x rustBuildUniversalDebug"`.
+- **Walking test:** an emulator does not walk, so test the step counter on a phone before a release
+  that changes it:
+  1. Install the APK, open **Steps** and turn on **Count my steps**. Allow physical activity and
+     notifications. A notification with today's steps appears.
+  2. Note the number. Walk and count 500 steps with the phone in a pocket and the app open. Wait two
+     minutes, or leave the app and open it again. Expect 475 to 525 more.
+  3. Do it again with the screen locked the whole time, then unlock and open the app.
+  4. Tap **Pause** and **Until I resume**, walk 100 steps, tap **Resume**. The number should not grow by them.
+  5. Restart the phone and unlock it, but do not open the app. The notification should come back
+     within a few minutes. Walk 500 steps, then open the app.
+  6. Leave the phone overnight and look for "Counting was interrupted" the next day. If it is there,
+     set the battery use to unrestricted and repeat this step.
 - **Exact alarms:** Google Play allows `USE_EXACT_ALARM` only for apps whose main use needs exact
   timing, such as timers. If Play refuses it, remove it and the `maxSdkVersion` of
   `SCHEDULE_EXACT_ALARM`; people then allow exact alarms for Fitvora in the phone's settings.
@@ -98,7 +120,8 @@ release builds.
 - **Regenerating the project:** if you re-run `tauri android init`, add back the project edits:
   the signing block in `app/build.gradle.kts` (marked "project addition"), the manifest
   (`adjustResize`, backup settings, alarm and vibration permissions, no Android TV entries),
-  `SharePlugin.kt`, `res/raw/`,
+  `SharePlugin.kt`, the `Step*.kt` files with their test and `res/drawable/ic_steps.xml`, the step
+  permissions, service and receiver in the manifest, `proguard-rules.pro`, `res/raw/`,
   `res/xml/data_extraction_rules.xml`, `src/release/AndroidManifest.xml` and the
   monochrome layer in `res/mipmap-anydpi-v26/ic_launcher.xml`.
 
@@ -115,7 +138,7 @@ The collector follows these rules:
 - The Android ABI is read from the native libraries inside the archive.
 - Every version must match `VERSION`.
 - Every name must pass the release name gate (below).
-- Existing files are never overwritten. Use `--dry-run` to preview.
+- Existing files are never overwritten, except debug builds with `--replace-debug`. Use `--dry-run` to preview.
 
 **Name gate.** A released file must be named
 `Fitvora_<VERSION>_<abi>[_unsigned][_debug].<apk|aab>`, with an Android ABI (`arm64-v8a`,
@@ -159,7 +182,7 @@ src-tauri/
   gen/android/          Android Gradle project (from `tauri android init`, committed; manifest,
                         release overlay and icons edited by hand)
 scripts/                version.ts, release-check.ts, release-manifest.ts, release-notes.ts,
-                        collect-bundles.ts, build-android.ts, emulator-check.ts, docker.ps1; lib/ holds
+                        collect-bundles.ts, build-android.ts, check.ts, emulator-check.ts, docker.ps1; lib/ holds
                         the tested naming and version rules
 .github/workflows/      ci.yml (checks + debug APK on every PR), release-tag.yml (release PR merged
                         → tag → release.yml), release.yml (tag → draft release),

@@ -28,7 +28,7 @@ const label = computed(() => {
 <template>
   <div class="space-y-3">
     <ChoiceGroup v-model="range" label="Period" :options="CHART_RANGES" class="[&_button]:px-1" />
-    <EChart v-if="points.length" :option="option" :theme="theme" :label="label" height="240px" />
+    <EChart v-if="points.length" class="chart-bleed" :option="option" :theme="theme" :label="label" height="240px" />
     <p v-else class="text-muted-foreground py-8 text-center text-sm">Nothing logged in this period.</p>
   </div>
 </template>

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import { cn } from "cn"
+import { SelectItem } from "@/components/ui/select"
 
-const props = defineProps<{ class?: HTMLAttributes["class"] }>()
+const props = defineProps<{ value: string | number, disabled?: boolean, class?: HTMLAttributes["class"] }>()
 </script>
 
 <template>
-  <option data-slot="native-select-option" :class="cn('bg-popover text-popover-foreground', props.class)">
+  <SelectItem :value="value" :disabled="disabled" :class="['min-h-11', props.class]">
     <slot />
-  </option>
+  </SelectItem>
 </template>

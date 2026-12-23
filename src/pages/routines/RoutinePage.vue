@@ -90,7 +90,7 @@ async function remove() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <BackLink to="/routines">Routines</BackLink>
     <DataState :status="status" :error="error" @retry="load">
       <form class="space-y-5" @submit.prevent="save">

@@ -24,7 +24,7 @@ const move = (index: number, by: -1 | 1) =>
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <PageHeader title="Routines" description="Saved workouts with planned sets, reps and rest." :icon="ClipboardListIcon">
       <template v-if="store.status === 'ready' && store.routines.length" #actions>
         <Button class="h-11" as-child><RouterLink to="/routines/new"><PlusIcon /> New routine</RouterLink></Button>

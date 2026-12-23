@@ -49,7 +49,10 @@ Zeile 2, \"gut\"', 1799056800123, 1799060400123, 3600000),
            VALUES (1, '2027-01-04', 80.5, 'nüchtern'), (1, '2027-01-04', 80.5, 'nüchtern'), (40, '2027-01-05', 15.25, '');
          INSERT INTO exercise_goals (exercise_id, metric, target, created_on) VALUES (500, 'estimated_1rm', 40, '2027-01-01');
          INSERT INTO measurement_goals VALUES (1, 'reach', 78, '2027-01-01'), (40, 'increase', NULL, '2027-01-02');
-         UPDATE targets SET workouts_per_week = 3, protein = 140;"
+         INSERT INTO step_hours VALUES ('2027-01-04', 8, 4200), ('2027-01-04', 23, 12), ('2027-01-05', 0, 7);
+         INSERT INTO step_days VALUES ('2027-01-03', 6000, 0), ('2027-01-04', -200, 1);
+         UPDATE profile SET height_cm = 172.5, sex = 'male', born_on = '1990-05-01', activity = 'very_active', aim = 'gain';
+         UPDATE targets SET workouts_per_week = 3, protein = 140, steps_per_day = 9000;"
     ))
     .unwrap();
     // The paused workout must not matter to the round trips.
@@ -79,6 +82,8 @@ fn added(s: &ImportSummary) -> usize {
         s.measurement_types,
         s.goals,
         s.weekly_plan,
+        s.step_days,
+        s.profile,
     ]
     .iter()
     .map(|c| c.added)

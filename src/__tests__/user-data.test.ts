@@ -24,9 +24,9 @@ vi.mock('vue-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: 
 const none = { added: 0, kept: 0 }
 const summary = (part: Partial<ImportSummary> = {}): ImportSummary => ({
   workouts: none, routines: none, exercises: none, categories: none, foodEntries: none, foods: none,
-  measurements: none, measurementTypes: none, goals: none, weeklyPlan: none, ...part,
+  measurements: none, measurementTypes: none, goals: none, stepDays: none, profile: none, weeklyPlan: none, ...part,
 })
-const contents = { workouts: 12, routines: 1, foodEntries: 40, measurements: 0, lastDate: '2027-01-04' }
+const contents = { workouts: 12, routines: 1, foodEntries: 40, measurements: 0, stepDays: 0, lastDate: '2027-01-04' }
 
 let calls: [string, unknown][] = []
 let replies: Record<string, unknown> = {}
@@ -104,7 +104,8 @@ describe('Your data', () => {
     const { press } = await open()
     appStorage.setItem('fitvora:settings', '{}')
     await press('Back up')
-    expect(called()).toEqual(['undo_status', 'kv_set', 'backup_save'])
+    // Steps the counter still holds go into the file too.
+    expect(called()).toEqual(['undo_status', 'kv_set', 'steps_sync', 'steps_days', 'backup_save'])
   })
 
   it('does nothing when the picker is closed', async () => {

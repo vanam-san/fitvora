@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# StepPlugin reads a list of hours; Jackson needs the type of its items in release builds.
+-keepattributes Signature

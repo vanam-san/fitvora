@@ -69,7 +69,7 @@ async function remove(entry: Measurement) {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <BackLink to="/body">Body</BackLink>
     <DataState :status="status" :error="error" @retry="start">
       <template v-if="type">
@@ -85,30 +85,32 @@ async function remove(entry: Measurement) {
         </div>
         <p v-if="!entries.length" class="text-muted-foreground py-6 text-center text-sm">Nothing logged yet.</p>
         <template v-else>
-          <MeasurementChart :type="type" :entries="entries" />
-          <section aria-labelledby="entries-heading" class="space-y-2">
-            <h3 id="entries-heading" class="text-sm font-medium">Entries</h3>
-            <ul class="bg-card divide-y rounded-lg border">
-              <li v-for="e in entries.slice(0, shown)" :key="e.id" class="flex min-h-14 items-center gap-3 pl-4 text-sm">
-                <span class="min-w-0 flex-1 py-2">
-                  <span class="block">{{ formatDate(dayToDate(e.date)) }}</span>
-                  <span v-if="e.notes" class="text-muted-foreground block break-words">{{ e.notes }}</span>
-                </span>
-                <span class="shrink-0 font-medium tabular-nums">{{ text.text(e.value) }}</span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" class="size-12 shrink-0" :aria-label="`Actions for ${text.text(e.value)} on ${formatDate(dayToDate(e.date))}`"><EllipsisVerticalIcon /></Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" class="[&_[role=menuitem]]:min-h-11">
-                    <DropdownMenuItem @select="edit(e)">Edit</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" :disabled="busy" @select="remove(e)">Delete</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </li>
-            </ul>
-            <Button v-if="entries.length > shown" variant="outline" class="h-11 w-full" @click="shown += PAGE">Show more</Button>
-          </section>
+          <div class="page-columns">
+            <MeasurementChart :type="type" :entries="entries" />
+            <section aria-labelledby="entries-heading" class="space-y-2">
+              <h3 id="entries-heading" class="text-sm font-medium">Entries</h3>
+              <ul class="bg-card divide-y rounded-lg border">
+                <li v-for="e in entries.slice(0, shown)" :key="e.id" class="flex min-h-14 items-center gap-3 pl-4 text-sm">
+                  <span class="min-w-0 flex-1 py-2">
+                    <span class="block">{{ formatDate(dayToDate(e.date)) }}</span>
+                    <span v-if="e.notes" class="text-muted-foreground block break-words">{{ e.notes }}</span>
+                  </span>
+                  <span class="shrink-0 font-medium tabular-nums">{{ text.text(e.value) }}</span>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                      <Button variant="ghost" size="icon" class="size-12 shrink-0" :aria-label="`Actions for ${text.text(e.value)} on ${formatDate(dayToDate(e.date))}`"><EllipsisVerticalIcon /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="[&_[role=menuitem]]:min-h-11">
+                      <DropdownMenuItem @select="edit(e)">Edit</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem variant="destructive" :disabled="busy" @select="remove(e)">Delete</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </li>
+              </ul>
+              <Button v-if="entries.length > shown" variant="outline" class="h-11 w-full" @click="shown += PAGE">Show more</Button>
+            </section>
+          </div>
         </template>
         <EntryDialog v-model:open="entryOpen" :type="type" :entry="edited" />
         <GoalDialog v-model:open="goalOpen" :type="type" />

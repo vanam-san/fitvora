@@ -9,6 +9,7 @@ import AboutSettings from './AboutSettings.vue'
 import AppearanceSettings from './AppearanceSettings.vue'
 import DataSettings from './DataSettings.vue'
 import GeneralSettings from './GeneralSettings.vue'
+import ProfileSettings from './ProfileSettings.vue'
 import RestTimerSettings from './RestTimerSettings.vue'
 import UnitSettings from './UnitSettings.vue'
 
@@ -18,6 +19,7 @@ const current = computed(() => settings.children?.find((c) => c.slug === slug.va
 
 const pages: Record<string, Component> = {
   general: GeneralSettings,
+  profile: ProfileSettings,
   units: UnitSettings,
   'rest-timer': RestTimerSettings,
   appearance: AppearanceSettings,
@@ -33,7 +35,7 @@ watch(slug, showTab, { flush: 'post' })
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+  <div class="page space-y-6">
     <PageHeader title="Settings" description="Your preferences are kept on this phone." :icon="SettingsIcon" />
 
     <div class="flex flex-col gap-6 md:flex-row">

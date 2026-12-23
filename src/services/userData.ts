@@ -6,6 +6,7 @@ import type { ConfirmOptions } from '@/composables/useConfirm'
 import { db } from '@/services/db'
 import { pickLocation, saveLocation } from '@/services/native'
 import { discardStorage, flushStorage } from '@/services/storage'
+import { useStepsStore } from '@/stores/steps'
 import type { CsvTable } from '@/types/data'
 
 /**
@@ -29,6 +30,7 @@ async function save(name: string, extension: string, write: (target: string) => 
   if (!target) return
   // Settings are written with a short delay; they belong in the file.
   await flushStorage()
+  await useStepsStore().sync()
   await write(target)
   toast.success(done)
 }
@@ -57,6 +59,7 @@ export function showDataNotice(): void {
 /** Run a change of the whole database. Settings held in memory must not be written over it. */
 async function replaceData(change: () => Promise<void>, message: string): Promise<void> {
   await flushStorage()
+  await useStepsStore().sync()
   await change()
   discardStorage()
   reloadWith(message)

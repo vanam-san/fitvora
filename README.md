@@ -29,8 +29,11 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 - **Progress:** graphs, personal records for every rep count, statistics by period and goals.
 - **Body:** weight, body fat and your own measurements, with a **weight check-in** reminder every
   few days.
+- **Steps:** a step counter that runs in the background, with a daily goal, streaks and charts.
+- **BMI and daily calories:** an estimate from your weight, height, age, sex and activity level.
+- **Dashboards:** put together your own from every chart, total and goal in the app.
 - **Nutrition:** a daily journal of meals, snacks and drinks, with food presets.
-- **Tools:** 1RM, set and plate calculators.
+- **Tools:** 1RM, set, plate, running pace, BMI, calorie, body fat and macro calculators.
 - **Your data:** a full backup and restore, and CSV and JSON export and import, through Android's file
   picker.
 
@@ -55,6 +58,7 @@ Checks:
 ./scripts/docker.ps1 cargo fmt --manifest-path src-tauri/Cargo.toml --check
 ./scripts/docker.ps1 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 ./scripts/docker.ps1 cargo test --manifest-path src-tauri/Cargo.toml
+./scripts/docker.ps1 bun run check    # all of the checks above, side by side
 ```
 
 Android packages:

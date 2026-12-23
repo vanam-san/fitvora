@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import DatePicker from '@/components/forms/DatePicker.vue'
+import TimeField from '@/components/forms/TimeField.vue'
 import ColourDot from '@/components/shared/ColourDot.vue'
 import DataState from '@/components/shared/DataState.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
@@ -11,13 +12,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useNativeAction } from '@/composables/useNativeAction'
 import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
-import { isTime } from '@/config/settings'
 import { WEEKDAYS, dayToDate, localDay } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
 import { allowNotifications, remindersBlocked, remindersSupported } from '@/services/reminders'
@@ -81,13 +80,10 @@ async function setReminder(on: boolean) {
   }
   prefs.settings.planReminder = on
 }
-function setTime(value: string | number) {
-  if (isTime(value)) prefs.settings.planReminderTime = value
-}
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <PageHeader title="Weekly plan" description="A routine or a rest day for each weekday, repeating every week." :icon="CalendarRangeIcon" />
 
     <DataState :status="status" :error="store.error ?? routines.error" @retry="load">
@@ -173,7 +169,7 @@ function setTime(value: string | number) {
           </div>
           <div v-if="prefs.settings.planReminder" class="flex items-center justify-between gap-4">
             <Label for="plan-time">Time</Label>
-            <Input id="plan-time" type="time" class="h-11 w-32" required :model-value="prefs.settings.planReminderTime" @update:model-value="setTime" />
+            <TimeField id="plan-time" v-model="prefs.settings.planReminderTime" label="Time" />
           </div>
           <p v-if="refused || remindersBlocked" role="alert" class="text-destructive text-sm">
             Notifications are turned off for Fitvora. Allow them in the phone's settings to get reminders.

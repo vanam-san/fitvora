@@ -61,7 +61,7 @@ const amount = (e: FoodEntry) => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <PageHeader title="Nutrition" description="Meals, snacks and drinks by day." :icon="SaladIcon">
       <template #actions>
         <Button variant="outline" class="h-11" as-child><RouterLink to="/nutrition/food-presets"><BookmarkIcon /> Food presets</RouterLink></Button>

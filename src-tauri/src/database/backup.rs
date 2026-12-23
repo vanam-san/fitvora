@@ -29,7 +29,8 @@ pub struct Contents {
     pub routines: i64,
     pub food_entries: i64,
     pub measurements: i64,
-    /// Newest day with a finished workout, food or a measurement.
+    pub step_days: i64,
+    /// Newest day with a finished workout, food, a measurement or steps.
     pub last_date: Option<String>,
 }
 
@@ -37,10 +38,12 @@ pub fn contents(conn: &Connection) -> AppResult<Contents> {
     Ok(conn.query_row(
         "SELECT (SELECT count(*) FROM workouts), (SELECT count(*) FROM routines),
            (SELECT count(*) FROM food_entries), (SELECT count(*) FROM measurements),
+           (SELECT count(DISTINCT day) FROM (SELECT day FROM step_hours UNION SELECT day FROM step_days)),
            (SELECT max(day) FROM (
               SELECT max(workout_date) AS day FROM workouts WHERE status = 'completed'
               UNION ALL SELECT max(entry_date) FROM food_entries
-              UNION ALL SELECT max(measured_on) FROM measurements))",
+              UNION ALL SELECT max(measured_on) FROM measurements
+              UNION ALL SELECT max(day) FROM step_hours))",
         [],
         |r| {
             Ok(Contents {
@@ -48,7 +51,8 @@ pub fn contents(conn: &Connection) -> AppResult<Contents> {
                 routines: r.get(1)?,
                 food_entries: r.get(2)?,
                 measurements: r.get(3)?,
-                last_date: r.get(4)?,
+                step_days: r.get(4)?,
+                last_date: r.get(5)?,
             })
         },
     )?)

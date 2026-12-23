@@ -170,6 +170,22 @@
   scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
 }
 
+/* A page: the whole width, up to what stays readable on a large tablet. */
+@utility page {
+  @apply mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6 lg:p-8;
+}
+
+/* Two columns on a tablet, one on a phone. */
+@utility page-columns {
+  @apply grid grid-cols-1 items-start gap-4 *:min-w-0 md:grid-cols-2 md:gap-6;
+}
+
+/* On a phone a chart goes from edge to edge, past the padding of its page. The width is important
+   because the chart has `w-full`, which would leave a gap on the right. */
+@utility chart-bleed {
+  @apply max-sm:-mx-4 max-sm:w-auto! sm:max-md:-mx-6 sm:max-md:w-auto!;
+}
+
 @utility pb-safe {
   padding-bottom: var(--safe-bottom);
 }

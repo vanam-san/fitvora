@@ -78,6 +78,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
+`bun run check` runs all of these at the same time.
+
 ## Delivery phases
 
 Phases 1–10 and their gates are in [PROJECT_SHEET.md](PROJECT_SHEET.md#delivery-phases). Stop at every

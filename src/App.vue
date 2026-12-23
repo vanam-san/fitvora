@@ -10,6 +10,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useBackDismiss } from '@/composables/useBackDismiss'
 import { useAdaptiveLayout } from '@/composables/usePlatform'
 import { useReminderSync } from '@/composables/useReminderSync'
+import { useStepSession } from '@/composables/useStepSession'
 import { useWorkoutSession } from '@/composables/useWorkoutSession'
 import { errorMessage } from '@/services/db'
 import { isChunkLoadError, reloadOnceForChunkError, reportError } from '@/services/errors'
@@ -26,6 +27,7 @@ const { layout } = useAdaptiveLayout()
 useBackDismiss()
 useReminderSync()
 useWorkoutSession()
+useStepSession()
 onMounted(showDataNotice)
 
 // If a layout chunk cannot be loaded: retry once, then reload once per version

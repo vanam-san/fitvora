@@ -619,7 +619,7 @@ pub struct ExerciseGoal {
     pub target: f64,
 }
 
-/// Weekly workouts, and kilocalories and grams for each day; `None` is not set.
+/// Weekly workouts, and kilocalories, grams and steps for each day; `None` is not set.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Targets {
@@ -628,6 +628,7 @@ pub struct Targets {
     pub protein: Option<f64>,
     pub carbohydrates: Option<f64>,
     pub fat: Option<f64>,
+    pub steps_per_day: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -635,4 +636,103 @@ pub struct Targets {
 pub struct Goals {
     pub exercises: Vec<ExerciseGoal>,
     pub targets: Targets,
+}
+
+/// An enum kept as text, with the same words in SQLite and JSON.
+macro_rules! text_enum {
+    ($(#[$meta:meta])* $name:ident { $($(#[$variant_meta:meta])* $variant:ident = $text:literal),+ $(,)? }) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+        pub enum $name {
+            $($(#[$variant_meta])* #[serde(rename = $text)] $variant),+
+        }
+
+        impl $name {
+            pub fn as_str(self) -> &'static str {
+                match self { $(Self::$variant => $text),+ }
+            }
+        }
+
+        impl rusqlite::types::FromSql for $name {
+            fn column_result(
+                value: rusqlite::types::ValueRef<'_>,
+            ) -> rusqlite::types::FromSqlResult<Self> {
+                match value.as_str()? {
+                    $($text => Ok(Self::$variant),)+
+                    _ => Err(rusqlite::types::FromSqlError::InvalidType),
+                }
+            }
+        }
+    };
+}
+
+text_enum!(
+    /// Which constant the calorie formula uses.
+    Sex { Female = "female", Male = "male" }
+);
+text_enum!(Activity {
+    Sedentary = "sedentary",
+    Light = "light",
+    Moderate = "moderate",
+    Active = "active",
+    VeryActive = "very_active",
+});
+text_enum!(
+    #[derive(Default)]
+    Aim { Lose = "lose", #[default] Maintain = "maintain", Gain = "gain" }
+);
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Profile {
+    pub height_cm: Option<f64>,
+    pub sex: Option<Sex>,
+    pub born_on: Option<String>,
+    pub activity: Option<Activity>,
+    #[serde(default)]
+    pub aim: Aim,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Dashboard {
+    pub id: i64,
+    pub name: String,
+    pub cards: Vec<serde_json::Value>,
+}
+
+/// The whole count of one hour, as the step counter reports it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CountedHour {
+    pub day: String,
+    pub hour: i64,
+    pub steps: i64,
+    #[serde(default)]
+    pub estimated: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct StepDay {
+    pub date: String,
+    pub steps: i64,
+    /// Some steps may belong to an earlier day: the counter did not run for a while.
+    pub estimated: bool,
+    pub corrected: bool,
+}
+
+/// How the step counter is doing. The default is a device without one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StepStatus {
+    /// The phone has a step sensor.
+    pub available: bool,
+    /// Turned on by the person.
+    pub on: bool,
+    /// Counting is allowed by Android.
+    pub allowed: bool,
+    pub paused: bool,
+    pub paused_until_ms: Option<i64>,
+    /// When counting went on after an interruption nobody has read about yet.
+    pub interrupted_ms: Option<i64>,
+    /// Android does not limit the app in the background.
+    pub battery_unrestricted: bool,
 }

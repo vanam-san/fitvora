@@ -9,6 +9,7 @@ import { buildRoutes } from '@/router/routes'
 import { __resetStorageForTests } from '@/services/storage'
 import { useSettingsStore } from '@/stores/settings'
 import type { HistoryPage, PlanDate, WorkoutSummary } from '@/types/training'
+import { chooseOption } from './selectHelpers'
 
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
 
@@ -174,11 +175,9 @@ describe('month view', () => {
     expect(router.currentRoute.value.query).toEqual({ day: '2026-12-01' })
     expect(ran('workout_history').at(-1)).toMatchObject({ from: '2026-11-30', to: '2027-01-10' })
     expect(ran('plan_dates')).toHaveLength(1)
-    await w.find('select[aria-label=Year]').setValue('2028')
-    await flushPromises()
+    await chooseOption('[aria-label=Year]', '2028')
     expect(router.currentRoute.value.query).toEqual({ day: '2028-12-01' })
-    await w.find('select[aria-label=Month]').setValue('2')
-    await flushPromises()
+    await chooseOption('[aria-label=Month]', 'Feb')
     expect(router.currentRoute.value.query).toEqual({ day: '2028-02-01' })
     await button('Today').trigger('click')
     await flushPromises()

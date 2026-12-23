@@ -85,7 +85,7 @@ async function remove(e: Exercise) {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <BackLink to="/exercises">Exercises</BackLink>
     <DataState :status="store.status" :error="store.error" @retry="load">
       <p v-if="missing" class="text-muted-foreground text-sm">This exercise no longer exists.</p>

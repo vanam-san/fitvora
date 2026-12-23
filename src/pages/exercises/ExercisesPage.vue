@@ -25,7 +25,7 @@ const groups = computed(() => groupByCategory(shown.value, store.categories))
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <PageHeader title="Exercises" :icon="ListIcon">
       <template v-if="store.status === 'ready'" #actions>
         <Button class="h-11" as-child><RouterLink to="/exercises/new"><PlusIcon /> New exercise</RouterLink></Button>

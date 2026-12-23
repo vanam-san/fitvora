@@ -109,7 +109,7 @@ async function remove(id: number) {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <BackLink :to="parent">{{ parent.startsWith('/nutrition/food-presets') ? 'Food presets' : 'Nutrition' }}</BackLink>
     <DataState :status="status" :error="error" @retry="load">
       <form class="space-y-5" @submit.prevent="save">

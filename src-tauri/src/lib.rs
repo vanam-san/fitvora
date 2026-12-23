@@ -3,6 +3,7 @@ mod database;
 mod error;
 mod models;
 mod share;
+mod steps;
 
 use tauri::Manager;
 
@@ -27,6 +28,7 @@ pub fn run() {
         .plugin(tauri_plugin_persisted_scope::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(share::init())
+        .plugin(steps::init())
         .invoke_handler(tauri::generate_handler![
             commands::app::app_info,
             commands::db::kv_load,
@@ -96,6 +98,20 @@ pub fn run() {
             commands::insights::goal_list,
             commands::insights::exercise_goal_set,
             commands::insights::targets_set,
+            commands::profile::profile_get,
+            commands::profile::profile_set,
+            commands::profile::dashboard_list,
+            commands::profile::dashboard_save,
+            commands::profile::dashboard_reorder,
+            commands::profile::dashboard_delete,
+            commands::steps::steps_sync,
+            commands::steps::steps_turn,
+            commands::steps::steps_pause,
+            commands::steps::steps_open_settings,
+            commands::steps::steps_dismiss,
+            commands::steps::steps_days,
+            commands::steps::steps_hours,
+            commands::steps::steps_correct,
             commands::data::backup_save,
             commands::data::backup_inspect,
             commands::data::backup_restore,

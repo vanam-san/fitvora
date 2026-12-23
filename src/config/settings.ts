@@ -16,6 +16,7 @@ export type LocaleId = (typeof LOCALES)[number]['id']
 
 export const START_PAGES = [
   { path: '/', label: 'Today' },
+  { path: '/dashboard', label: 'Dashboard' },
   { path: '/history', label: 'History' },
   { path: '/progress', label: 'Progress' },
   { path: '/body', label: 'Body' },

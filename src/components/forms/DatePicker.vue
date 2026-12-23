@@ -9,7 +9,7 @@ import { fromDateValue, toCalendarDate } from '@/lib/dates'
 import { formatDate } from '@/lib/format'
 import { useSettingsStore } from '@/stores/settings'
 
-const props = withDefaults(defineProps<{ placeholder?: string; disabled?: boolean; id?: string; invalid?: boolean }>(), {
+const props = withDefaults(defineProps<{ placeholder?: string; disabled?: boolean; id?: string; invalid?: boolean; max?: Date }>(), {
   placeholder: 'Pick a date',
 })
 const model = defineModel<Date | undefined>()
@@ -39,7 +39,7 @@ function select(v: DateValue | undefined) {
       </Button>
     </PopoverTrigger>
     <PopoverContent class="w-auto p-0" align="start">
-      <Calendar :model-value="value" :week-starts-on="prefs.settings.weekStartsOn" initial-focus layout="month-and-year" @update:model-value="select" />
+      <Calendar :model-value="value" :week-starts-on="prefs.settings.weekStartsOn" :max-value="max && toCalendarDate(max)" initial-focus layout="month-and-year" @update:model-value="select" />
     </PopoverContent>
   </Popover>
 </template>

@@ -65,6 +65,24 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0008_goals.sql"),
         after: None,
     },
+    Migration {
+        version: 9,
+        name: "profile",
+        sql: include_str!("../../migrations/0009_profile.sql"),
+        after: None,
+    },
+    Migration {
+        version: 10,
+        name: "steps",
+        sql: include_str!("../../migrations/0010_steps.sql"),
+        after: None,
+    },
+    Migration {
+        version: 11,
+        name: "dashboards",
+        sql: include_str!("../../migrations/0011_dashboards.sql"),
+        after: None,
+    },
 ];
 
 pub fn current_version(conn: &Connection) -> rusqlite::Result<i64> {
@@ -163,6 +181,7 @@ mod tests {
         assert_eq!(
             tables,
             [
+                "dashboards",
                 "exercise_categories",
                 "exercise_goals",
                 "exercises",
@@ -171,9 +190,12 @@ mod tests {
                 "measurement_goals",
                 "measurement_types",
                 "measurements",
+                "profile",
                 "routine_exercises",
                 "routines",
                 "settings",
+                "step_days",
+                "step_hours",
                 "targets",
                 "weekly_plan",
                 "weekly_plan_changes",
@@ -278,6 +300,12 @@ mod tests {
             "INSERT INTO measurement_goals (type_id, direction, created_on) VALUES (1, 'reach', '2027-01-04')",
             "INSERT INTO exercise_goals (exercise_id, metric, target, created_on) VALUES (1, 'weight', 0, '2027-01-04')",
             "INSERT INTO targets (id) VALUES (2)",
+            "UPDATE targets SET steps_per_day = 99",
+            "INSERT INTO profile (id) VALUES (2)",
+            "UPDATE profile SET height_cm = 10",
+            "UPDATE profile SET activity = 'lazy'",
+            "INSERT INTO step_hours (day, hour, steps) VALUES ('2027-01-04', 24, 1)",
+            "INSERT INTO dashboards (name, position, cards) VALUES ('X', 1, '{}')",
         ] {
             let error = conn.execute(sql, []).expect_err(sql);
             assert!(

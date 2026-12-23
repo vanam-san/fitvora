@@ -100,8 +100,8 @@ export interface ExerciseGoal {
   target: number
 }
 
-/** Workouts for each week, and kilocalories and grams for each day; null is not set. */
-export type Targets = { workoutsPerWeek: number | null } & { [K in keyof Nutrients]: number | null }
+/** Workouts for each week, and kilocalories, grams and steps for each day; null is not set. */
+export type Targets = { workoutsPerWeek: number | null; stepsPerDay: number | null } & { [K in keyof Nutrients]: number | null }
 
 export interface Goals {
   exercises: ExerciseGoal[]

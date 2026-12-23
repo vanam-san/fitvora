@@ -2,15 +2,18 @@
 
 pub mod backup;
 pub mod body;
+pub mod dashboards;
 pub mod exercises;
 pub mod goals;
 pub mod migrations;
 pub mod nutrition;
 pub mod plan;
+pub mod profile;
 pub mod progress;
 pub mod repo;
 pub mod routines;
 pub mod statistics;
+pub mod steps;
 pub mod transfer;
 pub mod workouts;
 

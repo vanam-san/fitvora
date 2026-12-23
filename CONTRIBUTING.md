@@ -63,6 +63,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
+`bun run check` runs all of them at the same time and shows the output of those that fail.
+
 Do not skip, weaken or delete tests to make a check pass.
 
 ### Commit messages and pull request titles

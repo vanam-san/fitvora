@@ -127,7 +127,7 @@ async function remove() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <BackLink :to="parent.to">{{ parent.title }}</BackLink>
     <DataState :status="status" :error="error" @retry="load">
       <template v-if="meta">

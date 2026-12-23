@@ -15,6 +15,7 @@ export function describeBackup(c: BackupContents): string {
     count(c.routines, 'routine'),
     count(c.foodEntries, 'food entry', 'food entries'),
     count(c.measurements, 'measurement'),
+    ...(c.stepDays ? [count(c.stepDays, 'day of steps', 'days of steps')] : []),
   ]
   return `${list(parts)}${c.lastDate ? `, up to ${formatDate(dayToDate(c.lastDate))}` : ''}`
 }
@@ -29,6 +30,8 @@ const NAMES: [keyof ImportSummary, string, string?][] = [
   ['measurements', 'measurement'],
   ['measurementTypes', 'kind of measurement', 'kinds of measurement'],
   ['goals', 'goal'],
+  ['stepDays', 'day of steps', 'days of steps'],
+  ['profile', 'profile'],
   ['weeklyPlan', 'weekly plan'],
 ]
 

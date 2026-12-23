@@ -120,7 +120,7 @@ const monthName = (month: string) => formatDate(dayToDate(`${month}-01`), { mont
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page">
     <PageHeader title="History" description="Past and planned workouts." :icon="CalendarDaysIcon" />
     <DataState :status="status" :error="error" @retry="load">
       <ChoiceGroup v-model="view" label="View" :options="VIEWS" />
@@ -132,7 +132,7 @@ const monthName = (month: string) => formatDate(dayToDate(`${month}-01`), { mont
         <Button v-if="view === 'month' && day !== today" variant="ghost" class="ml-auto h-11" @click="day = today">Today</Button>
       </div>
 
-      <template v-if="view === 'month'">
+      <div v-if="view === 'month'" class="page-columns">
         <WorkoutCalendar v-model:day="day" :today="today" :workouts="workouts" :plan-days="plan" />
         <section aria-labelledby="day-heading" class="space-y-2">
           <h2 id="day-heading" class="text-sm font-medium" aria-live="polite">{{ formatDate(dayToDate(day), { dateStyle: 'full' }) }}</h2>
@@ -153,7 +153,7 @@ const monthName = (month: string) => formatDate(dayToDate(`${month}-01`), { mont
             {{ filtered ? 'No matching workouts on this day.' : 'No workouts on this day.' }}
           </p>
         </section>
-      </template>
+      </div>
 
       <template v-else>
         <Empty v-if="!list.open.length && !list.finished.length" class="border border-dashed">

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steps-hours"
+description = "Enables the steps_hours command without any pre-configured scope."
+commands.allow = ["steps_hours"]
+
+[[permission]]
+identifier = "deny-steps-hours"
+description = "Denies the steps_hours command without any pre-configured scope."
+commands.deny = ["steps_hours"]

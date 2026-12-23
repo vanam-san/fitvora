@@ -1,7 +1,7 @@
 import type { Component } from 'vue'
 
 /** Development phase in which a section's full implementation lands. */
-export type DeliveryPhase = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+export type DeliveryPhase = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
 
 export interface NavLeaf {
   /** URL segment below the parent section, e.g. `line` in `/charts/line`. */

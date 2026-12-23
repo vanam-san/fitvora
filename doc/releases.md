@@ -2,8 +2,9 @@
 
 Sources: Git tags (`vX.Y.Z`), GitHub releases and `CHANGELOG.md`.
 
-1.0.0 is the first release. Its date is the one in `CHANGELOG.md`; the tag `v1.0.0` is created
-when the release PR merges, and the GitHub release starts as a draft.
+1.0.0 is the first release, published on GitHub on 2026-12-23 with the tag `v1.0.0`.
+
+Unreleased changes are under `[Unreleased]` in `CHANGELOG.md`.
 
 | Version | Date | Summary |
 |---|---|---|

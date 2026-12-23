@@ -10,6 +10,27 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Added
+
+- Step counter that runs in the background, with a daily goal, streaks, distance, walking calories,
+  milestones, and charts by hour, day, week, month and year. It is off until you turn it on.
+- Steps in Statistics: total, daily average, best day and distance for any period.
+- Pause the step counter for a while or until you resume it, and correct the steps of any day.
+- BMI and an estimate of the calories you need each day, from your weight, height, age, sex and
+  activity level, with a button to use it as your calorie goal.
+- Dashboards you put together yourself from charts, totals, goals and records; you can have several.
+- Dashboard as a choice for the start page.
+- Swipe right to open the menu, and left to close it.
+- Calculators for running pace and race times, BMI, daily calories, body fat from tape measurements,
+  and protein, carbs and fat. They fill in what you logged and never change it.
+
+### Changed
+
+- Two columns on tablets, so more fits on the screen.
+- Charts use the full width of the screen on phones.
+- Lists and times are chosen inside the app and scroll there, instead of in a full-screen Android
+  dialog.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

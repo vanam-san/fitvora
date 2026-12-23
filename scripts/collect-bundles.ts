@@ -7,12 +7,13 @@
  *
  * Rules: only files that exist are collected (nothing is invented); every version must
  * match VERSION; Android ABIs are read from the archive itself; debug builds get a
- * `_debug` suffix; an existing file in the output folder is never overwritten.
+ * `_debug` suffix; an existing file in the output folder is never overwritten, except an older debug
+ * build with `--replace-debug`.
  * Every target name must also pass the release name gate (scripts/lib/release-manifest.ts).
  * Checksums and the JSON manifest come from `bun run release:manifest`.
  *
  * Android only (D1): the APK and AAB from Gradle. Options: --out <dir> (default
- * dist-artifacts), --dry-run, --only release|debug.
+ * dist-artifacts), --dry-run, --only release|debug, --replace-debug.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
@@ -31,6 +32,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const args = process.argv.slice(2)
 const outDir = resolve(root, args.includes('--out') ? args[args.indexOf('--out') + 1]! : 'dist-artifacts')
 const dryRun = args.includes('--dry-run')
+const replaceDebug = args.includes('--replace-debug')
 /** `--only release` or `--only debug`: collect one build type (bun run build:android). */
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined
 if (only !== undefined && only !== 'release' && only !== 'debug') {
@@ -97,7 +99,8 @@ for (const { source, bundle } of found) {
   }
   if (targets.has(name)) problems.push(`${name}: produced by both ${relative(root, targets.get(name)!)} and ${relative(root, source)}`)
   targets.set(name, source)
-  if (existsSync(join(outDir, name))) problems.push(`${relative(root, join(outDir, name))} already exists; refusing to overwrite`)
+  const replaceable = replaceDebug && bundle.variant === 'debug'
+  if (!replaceable && existsSync(join(outDir, name))) problems.push(`${relative(root, join(outDir, name))} already exists; refusing to overwrite`)
 }
 
 if (problems.length) {

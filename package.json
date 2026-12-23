@@ -20,6 +20,7 @@
     "lint": "eslint .",
     "typecheck": "vue-tsc -b",
     "test": "vitest run",
+    "check": "bun scripts/check.ts",
     "tauri": "tauri",
     "version:show": "bun scripts/version.ts show",
     "version:patch": "bun scripts/version.ts patch",

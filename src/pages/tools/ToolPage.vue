@@ -5,7 +5,12 @@ import BackLink from '@/components/shared/BackLink.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import { findSection } from '@/config/navigation'
 import { TOOL_DESCRIPTIONS } from './descriptions'
+import BmiCalculator from './BmiCalculator.vue'
+import BodyFatCalculator from './BodyFatCalculator.vue'
+import CalorieCalculator from './CalorieCalculator.vue'
+import MacroCalculator from './MacroCalculator.vue'
 import OneRepMaxCalculator from './OneRepMaxCalculator.vue'
+import PaceCalculator from './PaceCalculator.vue'
 import PlateCalculator from './PlateCalculator.vue'
 import SetCalculator from './SetCalculator.vue'
 
@@ -15,11 +20,16 @@ const calculators: Record<string, Component> = {
   '1rm-calculator': OneRepMaxCalculator,
   'set-calculator': SetCalculator,
   'plate-calculator': PlateCalculator,
+  'pace-calculator': PaceCalculator,
+  'bmi-calculator': BmiCalculator,
+  'calorie-calculator': CalorieCalculator,
+  'body-fat-calculator': BodyFatCalculator,
+  'macro-calculator': MacroCalculator,
 }
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-4 p-4 sm:p-6 lg:p-8">
+  <div class="page max-w-3xl">
     <BackLink to="/tools">Tools</BackLink>
     <PageHeader :title="title" :description="TOOL_DESCRIPTIONS[slug]" :icon="CalculatorIcon" />
     <component :is="calculators[slug]" />
