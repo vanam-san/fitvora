@@ -10,6 +10,8 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 
 - Step counter that runs in the background, with a daily goal, streaks, distance, walking calories,

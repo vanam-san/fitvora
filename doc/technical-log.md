@@ -14,9 +14,17 @@ source repositories:
 - [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the feature source; its exercise
   list is the source of `0003_exercise_catalog.sql`.
 
-## Uncommitted — step counter, daily calories, dashboards and tablet layout
+## Uncommitted — chore(release): v1.1.0
 
-Phase 11. Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- **Release:** `M` `VERSION`, `package.json`, `src-tauri/{tauri.conf.json,Cargo.toml,Cargo.lock}` and
+  `CHANGELOG.md`, with `bun run version:auto` (1.0.0 → 1.1.0, Android version code 1001000).
+- **Docs:** `M` `README.md` (status), `doc/releases.md`, `doc/technical-log.md`.
+
+## 8309e16 — feat: add step counter, dashboards, calorie estimates and calculators
+
+Phase 11.
 
 - **Database:** `A` `src-tauri/migrations/{0009_profile,0010_steps,0011_dashboards}.sql`,
   `src-tauri/src/database/{profile,steps,dashboards}.rs`; `M` `src-tauri/src/database/{mod,migrations,goals,backup}.rs`,
