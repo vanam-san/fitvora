@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Component, defineAsyncComponent, defineComponent, h } from 'vue'
+import { type Component, defineAsyncComponent, defineComponent, h, onMounted } from 'vue'
 import 'vue-sonner/style.css'
 import CheckInDialog from '@/components/body/CheckInDialog.vue'
 import CommandPalette from '@/components/layout/CommandPalette.vue'
@@ -13,6 +13,7 @@ import { useReminderSync } from '@/composables/useReminderSync'
 import { useWorkoutSession } from '@/composables/useWorkoutSession'
 import { errorMessage } from '@/services/db'
 import { isChunkLoadError, reloadOnceForChunkError, reportError } from '@/services/errors'
+import { showDataNotice } from '@/services/userData'
 import FirstRunSetup from '@/pages/setup/FirstRunSetup.vue'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useSetupStore } from '@/stores/setup'
@@ -25,6 +26,7 @@ const { layout } = useAdaptiveLayout()
 useBackDismiss()
 useReminderSync()
 useWorkoutSession()
+onMounted(showDataNotice)
 
 // If a layout chunk cannot be loaded: retry once, then reload once per version
 // (stale files after an update), then show a fallback with a Reload button.

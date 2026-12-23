@@ -48,3 +48,7 @@ projects' histories are in their own changelogs.
 - Statistics for a workout, week, month, year or your own dates: training, sets by category, food and body
   weight.
 - An overview on Today with this week's workouts, today's food and your last weight.
+- Backup of everything to one file, and restore, also when you set up a new phone.
+- Export of all your data as JSON, and of workouts, food and measurements as CSV for spreadsheets.
+- Import of JSON and CSV files, which shows what it adds first and leaves what you have as it is.
+- Undo for the last restore or import.

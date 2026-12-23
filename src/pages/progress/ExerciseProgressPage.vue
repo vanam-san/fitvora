@@ -152,7 +152,7 @@ const row = 'hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 w-full 
           <h3 id="goals-heading" class="text-sm font-medium">Goals</h3>
           <ul class="bg-card divide-y rounded-lg border">
             <li v-for="g in goalRows" :key="g.metric">
-              <button type="button" :class="row" :aria-label="`Edit goal: ${g.label}, ${g.text}`" @click="editGoal(g.metric)"><GoalProgress class="flex-1" :label="g.label" :text="g.text" :percent="g.percent" /></button>
+              <button type="button" :class="row" @click="editGoal(g.metric)"><span class="sr-only">Edit goal:</span><GoalProgress class="flex-1" :label="g.label" :text="g.text" :percent="g.percent" /></button>
             </li>
           </ul>
         </section>

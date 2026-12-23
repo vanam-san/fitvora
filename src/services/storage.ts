@@ -25,6 +25,8 @@ const pending = new Map<string, string | null>()
 let backend: StorageBackend = 'localStorage'
 let timer: ReturnType<typeof setTimeout> | undefined
 let flushing: Promise<void> | null = null
+/** The database was replaced: nothing from before it may be written any more. */
+let discarded = false
 
 /** Reactive storage status (backend, last error, items imported). */
 export const storageStatus = ref<{ backend: StorageBackend; error: string | null; imported: number }>({
@@ -36,6 +38,7 @@ export const storageStatus = ref<{ backend: StorageBackend; error: string | null
 const NAMESPACE: Namespace = 'settings'
 
 function schedule() {
+  if (discarded) return
   clearTimeout(timer)
   timer = setTimeout(() => void flushStorage(), WRITE_DELAY_MS)
 }
@@ -45,7 +48,7 @@ export async function flushStorage(): Promise<void> {
   clearTimeout(timer)
   // Writes run one batch at a time so a newer value can never be overtaken.
   while (flushing) await flushing
-  if (!pending.size) return
+  if (discarded || !pending.size) return
   const batch = [...pending]
   pending.clear()
   flushing = (async () => {
@@ -65,6 +68,13 @@ export async function flushStorage(): Promise<void> {
     flushing = null
   }
   if (pending.size) await flushStorage()
+}
+
+/** Drop what is not written yet, and later changes too, until the app has loaded again. */
+export function discardStorage(): void {
+  discarded = true
+  clearTimeout(timer)
+  pending.clear()
 }
 
 /** Storage-like object accepted by VueUse `useStorage`. */
@@ -147,6 +157,7 @@ export function storageBackend(): StorageBackend {
 
 /** Test hook: return to a clean, localStorage-backed state. */
 export function __resetStorageForTests(next: StorageBackend = 'localStorage', seed: Record<string, string> = {}): void {
+  discarded = false
   clearTimeout(timer)
   pending.clear()
   cache.clear()

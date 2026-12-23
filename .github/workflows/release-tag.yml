@@ -5,7 +5,9 @@
 # Conventional Commits since the last tag), tags the merge commit vX.Y.Z and calls
 # release.yml with that tag, which builds the Android APK and AAB and creates a DRAFT release.
 #
-# A push that leaves VERSION at an already tagged version does nothing. A tag pushed with
+# The first release keeps VERSION at 1.0.0 (bun run version:changelog), so a change of
+# CHANGELOG.md starts this too. A push does nothing while the changelog has no section for
+# VERSION, or once that version is tagged. A tag pushed with
 # the workflow token does not start other workflows, so release.yml is called directly
 # instead of waiting for the tag push. Run it by hand (on master) to retry a release whose
 # tag was never created.
@@ -14,7 +16,7 @@ name: Release tag
 on:
   push:
     branches: [master]
-    paths: [VERSION]
+    paths: [VERSION, CHANGELOG.md]
   workflow_dispatch:
 
 permissions:
@@ -48,6 +50,11 @@ jobs:
           tag="v$(tr -d '[:space:]' < VERSION)"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             echo "$tag already exists; nothing to release."
+            exit 0
+          fi
+          # Ordinary changelog edits, and the first push of the repository, are not a release.
+          if ! grep -qF "## [${tag#v}]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for $tag yet; nothing to release."
             exit 0
           fi
           bun run release:check --release --tag "$tag"

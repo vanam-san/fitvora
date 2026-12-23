@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod body;
+pub mod data;
 pub mod db;
 pub mod exercises;
 pub mod insights;

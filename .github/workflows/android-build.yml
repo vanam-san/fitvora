@@ -1,7 +1,8 @@
-# Android arm64 build, shared by ci.yml and release.yml so both build Android the same way.
+# Android build, shared by ci.yml and release.yml so both build Android the same way.
 #
 # - CI calls it with `debug: true`: an installable debug APK (app ID suffix `.debug`),
 #   uploaded as a short-lived workflow artifact.
+#   `target: x86_64` builds it for the emulator check instead of a phone.
 # - Release calls it with `debug: false`: the release APK and AAB, signed when the
 #   ANDROID_KEYSTORE_* secrets exist and otherwise named `…_unsigned`. With
 #   `require-signing: true` (real releases) a missing keystore fails the build instead:
@@ -20,6 +21,10 @@ on:
         description: Build the debug APK instead of the release APK and AAB.
         type: boolean
         required: true
+      target:
+        description: Rust target of a debug build, aarch64 or x86_64 (emulator). Releases are always aarch64.
+        type: string
+        default: aarch64
       artifact-name:
         description: Name of the workflow artifact that receives dist-artifacts/*.
         type: string
@@ -99,11 +104,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-10
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
-          targets: aarch64-linux-android
+          targets: ${{ inputs.target }}-linux-android
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
-          key: ${{ inputs.debug && 'debug' || 'release' }}-aarch64-linux-android
+          key: ${{ inputs.debug && 'debug' || 'release' }}-${{ inputs.target }}-linux-android
       - name: Install Android SDK platform, build-tools and NDK
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -147,14 +152,15 @@ jobs:
             echo "::notice::No ANDROID_DEBUG_KEYSTORE_BASE64 secret; this debug APK has a new signing key and may need the previous CI build uninstalled first."
           fi
 
-      - name: Build debug APK (arm64)
+      - name: Build debug APK
         if: ${{ inputs.debug }}
         env:
           # Leave out Rust debug info: it is most of a debug APK's size and is not needed to
           # run it. Only this step sees these; Cargo.toml and local builds are unchanged.
           CARGO_PROFILE_DEV_DEBUG: '0'
           CARGO_PROFILE_DEV_STRIP: debuginfo
-        run: bun run tauri android build --ci --debug --apk --target aarch64
+          TARGET: ${{ inputs.target }}
+        run: bun run tauri android build --ci --debug --apk --target "$TARGET"
       - name: Build release APK and AAB (arm64)
         if: ${{ !inputs.debug }}
         run: bun run tauri android build --ci --apk --aab --target aarch64
@@ -163,7 +169,7 @@ jobs:
         run: |
           bun run bundles:collect
           if [ "$DEBUG_BUILD" = "true" ]; then
-            bun run release:manifest --check --require "apk:arm64-v8a"
+            bun run release:manifest --check --require "apk:$DEBUG_ABI"
           else
             if [ "$HAS_ANDROID_KEYSTORE" != "true" ]; then
               echo "::warning::No Android keystore; the APK and AAB are unsigned and marked _unsigned."
@@ -173,6 +179,7 @@ jobs:
           ls -l dist-artifacts
         env:
           DEBUG_BUILD: ${{ inputs.debug }}
+          DEBUG_ABI: ${{ inputs.target == 'x86_64' && 'x86_64' || 'arm64-v8a' }}
 
       - name: Check the APK's own version
         run: |
@@ -186,6 +193,20 @@ jobs:
             echo "$apk: $badging"
             grep -q "versionCode='$expected_code'" <<< "$badging" || { echo "::error::$apk versionCode is not $expected_code"; exit 1; }
             grep -q "versionName='$expected_name'" <<< "$badging" || { echo "::error::$apk versionName is not $expected_name"; exit 1; }
+          done
+
+      - name: Check that the release cannot use the network
+        # PROJECT_SHEET D2. A library can add a permission to the merged manifest, so the built
+        # APK is checked, not the source.
+        if: ${{ !inputs.debug }}
+        run: |
+          aapt2="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/aapt2"
+          for apk in dist-artifacts/*.apk; do
+            permissions="$("$aapt2" dump permissions "$apk")"
+            echo "$permissions"
+            if grep -qE "android.permission.(INTERNET|ACCESS_LOCAL_NETWORK)'" <<< "$permissions"; then
+              echo "::error::$apk has a network permission; Fitvora is local only (PROJECT_SHEET D2)"; exit 1
+            fi
           done
 
       - name: Verify signatures

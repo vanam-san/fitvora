@@ -32,6 +32,7 @@ an overview and the quick start.
 | Build Android toolchain image | — | `./scripts/docker.ps1 -Android -Build` |
 | Android release APK + AAB (arm64), collected with checksums | `bun run build:android` | `./scripts/docker.ps1 -Android bun run build:android` |
 | Android debug APK (emulator, x86_64), collected | `bun run build:android:debug` | `./scripts/docker.ps1 -Android bun run build:android:debug` |
+| Check the debug APK on the emulator (pages, accessibility, files) | `bun run emulator:check` | `./scripts/docker.ps1 -Emulator bun run emulator:check` |
 | Android dev on a device | `bun run tauri android dev` | not available (no device access from the container) |
 
 How the Docker setup works:
@@ -65,8 +66,18 @@ release builds.
   merge `app/src/release/AndroidManifest.xml`, which removes `INTERNET` and `ACCESS_LOCAL_NETWORK`:
   the app is served from inside the APK and makes no network calls. Debug builds keep `INTERNET`
   for `tauri android dev`.
-- **Emulator check:** Fitvora's own smoke and accessibility script for the emulator arrives in
-  Phase 10. Until then, install the debug APK on the emulator and check by hand.
+- **Emulator check:** `bun run emulator:check` (`scripts/emulator-check.ts`) starts the emulator if
+  none is running, installs the x86_64 debug APK from `dist-artifacts/`, clears the app and goes
+  through first-run setup. It has three parts; `--only files` or `--only pages,axe` runs some of them:
+  - `pages`: every route at phone and tablet size renders, fits and logs no errors.
+  - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, in light and dark. Serious and
+    critical findings fail.
+  - `files`: backup, restore on an empty app, JSON and CSV export, import and undo through
+    Android's own file picker.
+
+  The report and screenshots go to `test-results/emulator-check/`. It clears the debug app and its
+  files in Download, so it refuses to run on a real phone. Release builds do not allow WebView
+  debugging, so it needs a debug build. To run parts side by side, start one container for each.
 - **Exact alarms:** Google Play allows `USE_EXACT_ALARM` only for apps whose main use needs exact
   timing, such as timers. If Play refuses it, remove it and the `maxSdkVersion` of
   `SCHEDULE_EXACT_ALARM`; people then allow exact alarms for Fitvora in the phone's settings.
@@ -148,13 +159,14 @@ src-tauri/
   gen/android/          Android Gradle project (from `tauri android init`, committed; manifest,
                         release overlay and icons edited by hand)
 scripts/                version.ts, release-check.ts, release-manifest.ts, release-notes.ts,
-                        collect-bundles.ts, build-android.ts, docker.ps1; lib/ holds
+                        collect-bundles.ts, build-android.ts, emulator-check.ts, docker.ps1; lib/ holds
                         the tested naming and version rules
 .github/workflows/      ci.yml (checks + debug APK on every PR), release-tag.yml (release PR merged
                         → tag → release.yml), release.yml (tag → draft release),
                         android-build.yml (Android build shared by CI and the release)
 docker/                 toolchain image, Android toolchain + emulator image
 doc/                    architecture diagram, technical log, stack inventory, releases
+docs/                   user guide and its screenshots
 ```
 
 ## Versioning
@@ -204,7 +216,8 @@ commit SHA.
 - **CI (`ci.yml`):** on every pull request and push to `master`. It runs lint, typecheck, tests,
   build and `release:check`. A Linux job then runs `cargo fmt --check`, clippy and `cargo test`
   (Fitvora is Android only, so nothing is packaged for Linux). It also builds an
-  installable arm64 debug APK (see below).
+  installable arm64 debug APK (see below) and an x86_64 one, and runs the emulator
+  check on it, with the file tests on an emulator of their own. Their reports and screenshots are kept for 7 days.
 - **Android build (`android-build.yml`):** shared by CI and the release, so both build Android
   the same way. It caches Gradle's downloads with `gradle/actions/setup-gradle` (GitHub's cache
   only): runs on `master` save the cache, and pull requests and tags only read it. Gradle retries
@@ -215,12 +228,19 @@ commit SHA.
   release build. It is for testing only: it has no Rust debug info and is signed with a debug
   key. Without the optional `ANDROID_DEBUG_KEYSTORE_BASE64` secret every run has a new key, so
   uninstall the previous CI build first (`adb uninstall dev.vanam.fitvora.debug`).
+- **First push and first release (1.0.0):** nothing is released by pushing `master` while the
+  changelog has only `[Unreleased]`.
+  1. Create the GitHub repository, push `master`, and add the signing secrets (below).
+  2. Start the Release workflow by hand once as a dry run.
+  3. On a branch run `bun run version:changelog`, which moves the notes under 1.0.0 without a bump,
+     refresh `doc/releases.md`, and open the PR `chore(release): v1.0.0`. Merging it tags and builds
+     the release.
 - **Releasing: the tag goes out with the release PR.**
   1. On a branch, run `bun run version:auto` (check it first with `--dry-run`), commit and open a
      PR titled `chore(release): vX.Y.Z`. CI's `release:check` confirms the bump matches the
      commits.
-  2. Merge it. **`release-tag.yml`** runs because `VERSION` changed on `master`. It skips a
-     version that is already tagged, runs `release:check --release --tag vX.Y.Z`, tags the merge
+  2. Merge it. **`release-tag.yml`** runs because `VERSION` or `CHANGELOG.md` changed on `master`. It
+     skips a version that is already tagged or has no changelog section, runs `release:check --release --tag vX.Y.Z`, tags the merge
      commit and pushes the tag, then calls `release.yml` with it. A tag pushed with the workflow
      token starts no other workflow, so the call is direct and the release runs once.
   3. Publish the draft release on GitHub once you have checked it.
@@ -232,7 +252,7 @@ commit SHA.
   `vX.Y.Z` tag. The workflow then:
   1. Validates the tag against `VERSION`, the changelog, the bump and earlier tags, and refuses if
      a release for the tag already exists.
-  2. Builds Android arm64 (APK, AAB, through `android-build.yml`). The APK's own versionName and versionCode are checked with `aapt2`, and its signature with
+  2. Builds Android arm64 (APK, AAB, through `android-build.yml`). The APK's own versionName and versionCode are checked with `aapt2`, a network permission in it fails the build, and its signature with
      `apksigner verify`; the AAB's signature with `jarsigner -verify`. A release fails if either
      is unsigned or signed with an Android debug key (`CN=Android Debug`), and the run summary
      lists each file's signing certificate SHA-256, so a changed key is easy to spot (Android

@@ -1,0 +1,64 @@
+{
+  "format": "fitvora-export",
+  "formatVersion": 1,
+  "appVersion": "1.0.0",
+  "exportedAt": "2027-01-05T08:00:00Z",
+  "categories": [{ "name": "Legs", "colour": "#22c55e" }],
+  "exercises": [
+    {
+      "name": "Barbell Squat",
+      "category": "Legs",
+      "type": "weight_reps",
+      "primaryMuscle": "Quadriceps",
+      "secondaryMuscles": "Glutes, core",
+      "equipment": "Barbell",
+      "instructions": "",
+      "favourite": true
+    }
+  ],
+  "routines": [
+    {
+      "name": "Leg day",
+      "notes": "",
+      "exercises": [
+        { "exercise": "Barbell Squat", "supersetGroup": null, "plannedSets": 3, "plannedReps": 5, "restSeconds": 120, "notes": "" }
+      ]
+    }
+  ],
+  "weeklyPlan": {
+    "startsOn": "2027-01-04",
+    "days": [{ "weekday": 1, "routine": 0 }],
+    "changes": [{ "date": "2027-01-11", "routine": null }]
+  },
+  "workouts": [
+    {
+      "name": "Leg day",
+      "routine": 0,
+      "date": "2027-01-04",
+      "notes": "",
+      "startedAtMs": 1799056800123,
+      "completedAtMs": 1799060400123,
+      "elapsedMs": 3600000,
+      "exercises": [
+        {
+          "exercise": "Barbell Squat",
+          "name": "Barbell Squat",
+          "type": "weight_reps",
+          "supersetGroup": null,
+          "restSeconds": 120,
+          "notes": "",
+          "sets": [{ "weightKg": 100.0, "reps": 5, "distanceM": null, "durationSeconds": null, "done": true, "notes": "" }]
+        }
+      ]
+    }
+  ],
+  "foods": [{ "name": "Rice", "serving": "100 g", "calories": 130.0, "protein": 2.7, "carbohydrates": 28.0, "fat": 0.3 }],
+  "foodEntries": [
+    { "food": 0, "date": "2027-01-04", "kind": "meal", "servings": 2.0, "name": "Rice", "serving": "100 g", "calories": 130.0, "protein": 2.7, "carbohydrates": 28.0, "fat": 0.3 }
+  ],
+  "measurementTypes": [{ "key": "weight", "name": "Weight", "unit": "kg", "visible": true }],
+  "measurements": [{ "measurement": "Weight", "date": "2027-01-04", "value": 80.5, "notes": "" }],
+  "exerciseGoals": [{ "exercise": "Barbell Squat", "metric": "weight", "target": 120.0, "createdOn": "2027-01-01" }],
+  "measurementGoals": [{ "measurement": "Weight", "direction": "reach", "target": 78.0, "createdOn": "2027-01-01" }],
+  "targets": { "workoutsPerWeek": 3, "calories": null, "protein": 140.0, "carbohydrates": null, "fat": null }
+}

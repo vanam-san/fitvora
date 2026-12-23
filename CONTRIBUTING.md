@@ -125,9 +125,11 @@ breaking changes with `!` or a `BREAKING CHANGE:` footer. Pull request titles us
 
 ### Accessibility checks
 
-An automated scan of every route in the real Android WebView (axe-core, WCAG 2.1 A and AA, at
-phone and tablet size, in light and dark mode) arrives with Fitvora's emulator check script in
-Phase 10. Until then, check by hand as below.
+`bun run emulator:check` opens every route in the real Android WebView at phone and tablet size and
+scans it with axe-core (WCAG 2.1 A and AA) in light and dark mode. Serious and critical findings
+fail. CI runs it on every pull request; locally, build the debug APK and run it in Docker (see the
+[development guide](doc/development.md#android)). `scripts/a11y-allowlist.json` is only for problems
+inside a third-party widget, each with a reason.
 
 For a change to UI, check by hand:
 

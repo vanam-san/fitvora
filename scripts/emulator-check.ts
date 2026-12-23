@@ -1,0 +1,366 @@
+/**
+ * Check of the real Android app on the emulator (`bun run emulator:check`):
+ *
+ *   ./scripts/docker.ps1 -Android bun run build:android:debug
+ *   ./scripts/docker.ps1 -Emulator bun run emulator:check
+ *
+ * It starts the emulator if none is running, installs the debug APK from dist-artifacts/ (or
+ * `--apk <file>`), clears the app's data and goes through first-run setup. Then, in parts that can
+ * run alone, for example `--only files` or `--only pages,axe --size tablet`:
+ *
+ * - `pages`: every route at phone and tablet size renders, has no horizontal overflow and logs no
+ *   errors.
+ * - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, light and dark. Serious and
+ *   critical findings fail, others are warnings. scripts/a11y-allowlist.json lists exceptions.
+ * - `files`: backup, restore on an empty app, export, import and undo through Android's own file
+ *   picker.
+ *
+ * It clears the debug app and its files in Download, so it refuses to run on anything but an
+ * emulator. Report and screenshots: test-results/emulator-check/.
+ */
+import { $ } from 'bun'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import { App, screenshot, sh, sleep, waitForBoot } from './lib/android-devtools'
+import { allRoutes } from './lib/check-routes'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const OUT = join(ROOT, 'test-results', 'emulator-check')
+const PKG = 'dev.vanam.fitvora.debug'
+const PARTS = ['pages', 'axe', 'files'] as const
+type Part = (typeof PARTS)[number]
+
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+const BLOCKING = ['serious', 'critical']
+/** The emulator's own phone screen, and a 10-inch tablet. */
+const SIZES = [
+  { name: 'phone', size: null, density: null },
+  { name: 'tablet', size: '1600x2560', density: '320' },
+] as const
+
+interface Violation {
+  id: string
+  impact: string | null
+  help: string
+  nodes: { target: string[]; summary: string }[]
+}
+interface Finding extends Violation {
+  route: string
+  size: string
+  theme: 'light' | 'dark'
+}
+
+const checks: { step: string; ok: boolean; detail?: unknown }[] = []
+function check(step: string, ok: boolean, detail?: unknown): boolean {
+  checks.push({ step, ok, detail })
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${step}${ok || detail === undefined ? '' : `  ${JSON.stringify(detail)}`}`)
+  return ok
+}
+
+// ------------------------------------------------------------ device and app
+
+async function startEmulator(): Promise<void> {
+  const devices = await $`adb devices`.text()
+  if (/\tdevice\b/.test(devices)) return
+  const avd = (await $`emulator -list-avds`.text()).trim().split('\n').at(-1)
+  if (!avd) throw new Error('no emulator image; run this in the android-emulator container')
+  console.log(`starting the emulator (${avd})`)
+  Bun.spawn(['emulator', '-avd', avd, '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot', '-gpu', 'swiftshader_indirect'], {
+    stdout: 'ignore',
+    stderr: 'ignore',
+  }).unref()
+}
+
+function findApk(): string {
+  const dir = join(ROOT, 'dist-artifacts')
+  const apk = readdirSync(dir).find((f) => /_(x86_64|universal)_debug\.apk$/.test(f))
+  if (!apk) throw new Error('no x86_64 debug APK in dist-artifacts/: run `bun run build:android:debug` first')
+  return join(dir, apk)
+}
+
+/** Click the button with exactly this text, once it is there and enabled. */
+async function press(app: App, text: string): Promise<void> {
+  const button = `[...document.querySelectorAll('button')].findLast((b) => b.innerText.trim() === ${JSON.stringify(text)} && !b.disabled)`
+  if (!(await app.waitFor(`!!${button}`))) throw new Error(`no button “${text}” on ${await app.path()}`)
+  await app.js(`setTimeout(() => ${button}.click(), 0), true`)
+}
+
+async function startFresh(app: App): Promise<void> {
+  await sh(`pm clear ${PKG}`)
+  await sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`)
+  await app.launch()
+}
+
+/** Wait until the page has content and nothing in it changed for a moment. */
+async function open(app: App, route: string): Promise<boolean> {
+  await app.go(route)
+  return app.js<boolean>(
+    `new Promise((resolve) => {
+      const end = performance.now() + 15000
+      let last = '', since = performance.now()
+      const look = () => {
+        const main = document.getElementById('main-content')
+        const now = main ? main.innerHTML : ''
+        if (now !== last) { last = now; since = performance.now() }
+        const ready = main && main.innerText.trim() && !main.querySelector('[data-slot=skeleton]') && location.pathname === ${JSON.stringify(route)}
+        if (ready && performance.now() - since > 400) return resolve(true)
+        if (performance.now() > end) return resolve(false)
+        setTimeout(look, 50)
+      }
+      look()
+    })`,
+  )
+}
+
+/** One record of each kind, made with the app's own commands. */
+async function addRecords(app: App): Promise<Record<string, number>> {
+  const today = await app.js<string>(`(() => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) })()`)
+  const library = await app.ok<{ exercises: { id: number; name: string; exerciseType: string }[] }>('exercise_library')
+  const lift = library.exercises.find((e) => e.exerciseType === 'weight_reps')!.id
+  const run = library.exercises.find((e) => e.exerciseType === 'distance_time')!.id
+  const part = { supersetGroup: null, restSeconds: null, notes: '' }
+  const routine = await app.ok<number>('routine_save', {
+    id: null,
+    input: { name: 'Check routine', notes: '', exercises: [{ exerciseId: lift, plannedSets: 3, plannedReps: 5, ...part }, { exerciseId: run, plannedSets: 1, plannedReps: null, ...part }] },
+  })
+  await app.ok('plan_save', { plan: { startsOn: today, days: [1, 3, 5].map((weekday) => ({ weekday, routineId: routine })) } })
+  let workout = 0
+  for (const kg of [60, 62.5]) {
+    workout = await app.ok<number>('workout_start', { routineId: null, today })
+    const set = { weightKg: null, reps: null, distanceM: null, durationSeconds: null, done: true, notes: '' }
+    const exercises = [
+      { id: null, exerciseId: lift, ...part, sets: [{ ...set, weightKg: kg, reps: 5 }, { ...set, weightKg: kg, reps: 4 }] },
+      { id: null, exerciseId: run, ...part, sets: [{ ...set, distanceM: 5000, durationSeconds: 1500 }] },
+    ]
+    await app.ok('workout_save', { id: workout, input: { name: `Check ${kg}`, notes: 'Größe 💪', exercises } })
+    await app.ok('workout_finish', { id: workout })
+  }
+  const food = { name: 'Rice', serving: '100 g', calories: 130, protein: 2.7, carbohydrates: 28, fat: 0.3 }
+  await app.ok('food_save', { id: null, input: food })
+  const entry = await app.ok<number>('food_entry_save', { id: null, input: { foodId: null, date: today, kind: 'meal', servings: 2, ...food } })
+  const types = await app.ok<{ id: number; key: string | null }[]>('measurement_types')
+  const weight = types.find((t) => t.key === 'weight')!.id
+  await app.ok('measurement_add', { typeId: weight, input: { date: today, value: 80.5, notes: '' } })
+  await app.ok('measurement_goal_set', { id: weight, goal: { direction: 'reach', target: 78 }, today })
+  await app.ok('exercise_goal_set', { exerciseId: lift, metric: 'weight', target: 100, today })
+  await app.ok('targets_set', { targets: { workoutsPerWeek: 3, calories: 2500, protein: 140, carbohydrates: null, fat: null } })
+  return { history: workout, exercises: lift, routines: routine, progress: lift, body: weight, nutrition: entry }
+}
+
+// ------------------------------------------------------------ pages and axe
+
+async function setSize(app: App, size: (typeof SIZES)[number]): Promise<void> {
+  await sh(size.size ? `wm size ${size.size}` : 'wm size reset')
+  await sh(size.density ? `wm density ${size.density}` : 'wm density reset')
+  await sleep(2500)
+  // A new size may load the page again.
+  await app.connect()
+  await app.ready()
+  await app.js(`(() => {
+    const style = document.createElement('style')
+    style.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'
+    document.head.append(style)
+    return true })()`)
+}
+
+async function runAxe(app: App, route: string, size: string, allow: { rule: string; target: string }[]): Promise<Finding[]> {
+  const findings: Finding[] = []
+  for (const theme of ['light', 'dark'] as const) {
+    const found = await app.js<Violation[]>(
+      `(document.documentElement.classList.toggle('dark', ${theme === 'dark'}),
+        window.axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} }, resultTypes: ['violations'] })
+          .then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help,
+            nodes: v.nodes.map((n) => ({ target: n.target.map(String), summary: n.failureSummary || '' })) }))))`,
+      120_000,
+    )
+    for (const v of found) {
+      const nodes = v.nodes.filter((n) => !allow.some((a) => a.rule === v.id && n.target.join(' ').includes(a.target)))
+      if (nodes.length) findings.push({ ...v, nodes, route, size, theme })
+    }
+  }
+  await app.js(`document.documentElement.classList.remove('dark'), true`)
+  return findings
+}
+
+async function checkPages(app: App, parts: Set<Part>, sizes: readonly (typeof SIZES)[number][], ids: Record<string, number>): Promise<Finding[]> {
+  const findings: Finding[] = []
+  const axe = parts.has('axe') ? readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8') : ''
+  const { entries } = JSON.parse(readFileSync(join(ROOT, 'scripts', 'a11y-allowlist.json'), 'utf8')) as { entries: { rule: string; target: string; reason: string }[] }
+  if (entries.some((e) => !e.rule || !e.target || !e.reason?.trim())) throw new Error('every allowlist entry needs a rule, a target and a reason')
+  for (const size of sizes) {
+    await setSize(app, size)
+    if (axe) await app.js(`${axe}; true`)
+    app.takeErrors()
+    let previous = ''
+    for (const route of allRoutes(ids)) {
+      // People never go from one record straight to another; the router would keep the page.
+      const section = (path: string) => /^(.*)\/(?:\d+|new)$/.exec(path)?.[1]
+      if (section(route) && section(route) === section(previous)) await open(app, section(route)!)
+      previous = route
+      const rendered = await open(app, route)
+      if (parts.has('pages')) {
+        const fits = await app.noHorizontalOverflow()
+        const errors = app.takeErrors()
+        check(`${size.name} ${route} renders, fits and logs no errors`, rendered && fits && !errors.length, { rendered, fits, errors })
+      }
+      if (!axe) continue
+      const found = await runAxe(app, route, size.name, entries)
+      const blocking = found.filter((f) => BLOCKING.includes(f.impact ?? ''))
+      check(`${size.name} ${route} is accessible`, !blocking.length, blocking.map((f) => `${f.theme}: ${f.id} ${f.nodes[0]?.target.join(' ')}`))
+      findings.push(...found)
+    }
+    for (const [name, route] of [['today', '/'], ['progress', `/progress/${ids.progress}`], ['history', '/history'], ['your-data', '/settings/your-data']] as const) {
+      await open(app, route)
+      await sleep(600) // Charts draw after the page is there.
+      await screenshot(OUT, `${size.name}-${name}`)
+    }
+  }
+  await setSize(app, SIZES[0])
+  return findings
+}
+
+// ------------------------------------------------------------ files
+
+/** Tap something of Android's own screens, found by its text. */
+async function tapNative(pattern: RegExp, timeoutMs = 30_000): Promise<void> {
+  const end = Date.now() + timeoutMs
+  let seen: string[] = []
+  while (Date.now() < end) {
+    await sh('uiautomator dump /data/local/tmp/ui.xml')
+    const xml = await sh('cat /data/local/tmp/ui.xml')
+    seen = []
+    for (const node of xml.match(/<node [^>]*>/g) ?? []) {
+      const text = /\btext="([^"]*)"/.exec(node)?.[1] ?? ''
+      if (text) seen.push(text)
+      const b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node)?.slice(1).map(Number)
+      if (!pattern.test(text) || !b || /enabled="false"/.test(node)) continue
+      await sh(`input tap ${(b[0]! + b[2]!) >> 1} ${(b[1]! + b[3]!) >> 1}`)
+      return
+    }
+    await sleep(500)
+  }
+  await screenshot(OUT, 'file-picker-failed')
+  throw new Error(`nothing matches ${pattern} on the screen; it shows: ${seen.join(' | ')}`)
+}
+
+const toastShown = (app: App, text: string) => app.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`, 20_000)
+
+async function checkFiles(app: App): Promise<void> {
+  const workouts = async () => (await app.ok<{ finished: unknown[] }>('workout_history_page', { before: null, filter: { exerciseId: null, categoryId: null } })).finished.length
+  const downloads = async () => (await sh('ls /sdcard/Download')).split('\n').map((l) => l.trim())
+  const saveAs = async (button: string, done: string) => {
+    // The message of the save before may still be there.
+    await app.waitFor(`!document.body.innerText.includes(${JSON.stringify(done)})`)
+    await press(app, button)
+    await tapNative(/^save$/i)
+    return toastShown(app, done)
+  }
+  /** The page loads again after a change of all data, and then shows its message. */
+  const reloaded = async (message: string) => {
+    await sleep(1000)
+    await app.connect()
+    await app.ready()
+    return toastShown(app, message)
+  }
+
+  await sh('rm -f /sdcard/Download/Fitvora-*')
+  const before = await workouts()
+  await open(app, '/settings/your-data')
+  check('a backup is saved with the file picker', await saveAs('Back up', 'Backup saved'))
+  check('JSON is saved with the file picker', await saveAs('Everything (JSON)', 'Export saved'))
+  await saveAs('Workouts (CSV)', 'Export saved')
+  const files = await downloads()
+  const named = (pattern: RegExp) => files.find((f) => pattern.test(f)) ?? ''
+  const backup = named(/^Fitvora-backup-[\d-]+\.db$/)
+  const csv = named(/^Fitvora-workouts-[\d-]+\.csv$/)
+  check('the files have their names', !!backup && !!csv && !!named(/^Fitvora-[\d-]+\.json$/), files)
+  const lines = (await sh(`cat /sdcard/Download/${csv}`)).split('\n')
+  check('the CSV file has a line for each set', lines.length === 1 + before * 3 && lines[1]?.includes('Größe 💪') === true, lines.slice(0, 2))
+
+  // Import what was deleted, then undo that.
+  const { finished } = await app.ok<{ finished: { id: number }[] }>('workout_history_page', { before: null, filter: { exerciseId: null, categoryId: null } })
+  await app.ok('workout_delete', { id: finished[0]!.id })
+  await press(app, 'Import a file')
+  await tapNative(/^Fitvora-[\d-]+\.json$/)
+  await press(app, 'Import')
+  check('an import adds the missing workout', (await reloaded('Imported 1 workout')) && (await workouts()) === before)
+  await press(app, 'Undo')
+  await press(app, 'Go back')
+  check('undo takes the import back', (await reloaded('Earlier data restored')) && (await workouts()) === before - 1)
+
+  // A file that is not a backup is refused.
+  await press(app, 'Restore a backup')
+  await tapNative(/^Fitvora-[\d-]+\.json$/)
+  check('a wrong file is refused', (await toastShown(app, 'not a Fitvora backup')) && (await workouts()) === before - 1)
+
+  // A new phone: restore during first-run setup.
+  await startFresh(app)
+  await press(app, 'Restore a backup')
+  await tapNative(new RegExp(`^${backup.replaceAll('.', '\\.')}$`))
+  await press(app, 'Restore')
+  const restored = await reloaded('Backup restored')
+  check('a backup restores an empty app', restored && (await workouts()) === before)
+  check('setup is done after a restore', !(await app.bodyHas('Welcome to Fitvora')))
+  await sh('rm -f /sdcard/Download/Fitvora-*')
+}
+
+// ------------------------------------------------------------ main
+
+async function main(): Promise<number> {
+  const { values } = parseArgs({ options: { only: { type: 'string' }, size: { type: 'string' }, apk: { type: 'string' } } })
+  const chosen = values.only?.split(',') ?? [...PARTS]
+  const unknown = chosen.find((p) => !PARTS.includes(p as Part))
+  if (unknown) throw new Error(`unknown part ${unknown}; use ${PARTS.join(', ')}`)
+  const parts = new Set(chosen as Part[])
+  const sizes = SIZES.filter((s) => !values.size || s.name === values.size)
+  if (!sizes.length) throw new Error(`unknown size ${values.size}; use phone or tablet`)
+
+  await startEmulator()
+  await waitForBoot()
+  if ((await sh('getprop ro.boot.qemu')) !== '1') throw new Error('this check clears the app’s data and runs only on an emulator')
+  await $`adb install -r -g ${values.apk ?? findApk()}`.quiet()
+  await sh('settings put system screen_off_timeout 1800000')
+  await sh('input keyevent KEYCODE_WAKEUP')
+  await sh('wm dismiss-keyguard')
+  // A busy computer makes Android's own System UI slow; its dialog would cover the app.
+  await sh('settings put global hide_error_dialogs 1')
+
+  const app = new App(PKG)
+  let findings: Finding[] = []
+  try {
+    await startFresh(app)
+    const info = await app.ok<{ name: string; os: string; version: string }>('app_info')
+    check('the app runs on Android', info.name === 'Fitvora' && info.os === 'android', info)
+    await press(app, 'Next')
+    await press(app, 'Next')
+    await press(app, 'Start')
+    check('first-run setup opens the app', await app.waitFor(`!!document.getElementById('main-content')`))
+    const ids = await addRecords(app)
+    if (parts.has('pages') || parts.has('axe')) findings = await checkPages(app, parts, sizes, ids)
+    if (parts.has('files')) await checkFiles(app)
+  } finally {
+    await sh('wm size reset')
+    await sh('wm density reset')
+    app.close()
+  }
+
+  for (const f of findings.filter((f) => !BLOCKING.includes(f.impact ?? ''))) console.log(`warn  ${f.size}/${f.theme} ${f.route}  ${f.id} (${f.impact}): ${f.help}`)
+  mkdirSync(OUT, { recursive: true })
+  writeFileSync(join(OUT, 'report.json'), JSON.stringify({ parts: [...parts], checks, findings }, null, 2))
+  const failed = checks.filter((c) => !c.ok)
+  console.log(`\n${checks.length - failed.length}/${checks.length} checks pass. Report: test-results/emulator-check/report.json`)
+  return failed.length ? 1 : 0
+}
+
+if (import.meta.main) {
+  main().then(
+    (code) => process.exit(code),
+    (e) => {
+      console.error(e)
+      process.exit(2)
+    },
+  )
+}

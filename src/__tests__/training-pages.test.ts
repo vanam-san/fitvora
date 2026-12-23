@@ -121,7 +121,7 @@ describe('routines', () => {
   it('links a superset and saves it', async () => {
     const { w, router, button } = await open('/routines/4')
     expect(w.findAll('input[role=spinbutton]')).toHaveLength(5)
-    await button('Link Bench and Plank').trigger('click')
+    await button('Link as superset: Bench and Plank').trigger('click')
     expect(w.text()).toContain('Rest after superset')
     await w.find('form').trigger('submit')
     await flushPromises()

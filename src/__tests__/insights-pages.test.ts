@@ -149,7 +149,7 @@ describe('Progress', () => {
     await button('Save').trigger('submit')
     await flushPromises()
     expect(ran('exercise_goal_set')).toEqual([{ exerciseId: 7, metric: 'weight', target: 125.5, today: TODAY }])
-    await button('Edit goal: Heaviest weight').trigger('click')
+    await button('Edit goal:Heaviest weight').trigger('click')
     await flushPromises()
     await button('Remove goal').trigger('click')
     await flushPromises()

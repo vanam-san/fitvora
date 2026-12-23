@@ -13,13 +13,13 @@ flowchart TB
       Pages["pages/ — today, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, body, progress, goals, statistics, records, settings, setup"]
       Components["components/ — ui (shadcn-vue), layout, shared, training, workout, nutrition, body, goals, today, tools, charts, forms"]
       Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, body, goals, appearance, settings, setup, ui"]
-      Services["services/ — storage, db, reminders, restAlert, native, errors"]
+      Services["services/ — storage, db, userData, reminders, restAlert, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
     end
     subgraph Core["Rust core (src-tauri/src)"]
-      Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body, insights"]
-      Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body, progress, statistics, goals"]
+      Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body, insights, data (backup, export, import)"]
+      Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body, progress, statistics, goals, backup, transfer (JSON, CSV)"]
       Share["share.rs + SharePlugin.kt — Android share sheet"]
       Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification"]
       Commands --> Database
@@ -35,7 +35,7 @@ flowchart TB
   end
   subgraph Build["Build and release"]
     Docker["docker/ + compose.yaml — dev, android, android-emulator"]
-    Scripts["scripts/ — build-android, collect-bundles, version, release-*"]
+    Scripts["scripts/ — build-android, emulator-check, collect-bundles, version, release-*"]
     CI[".github/workflows — ci, android-build, release-tag, release"]
     Gradle["src-tauri/gen/android — Gradle project, manifests, icons"]
     Docker --> Scripts --> Gradle
@@ -113,6 +113,10 @@ flowchart TB
   fewest plates by looking at every weight that can be made. Typed values are kept in the route's
   query, weights in kilograms (`composables/useQueryNumber.ts`), which is also how one calculator
   opens another. The formula, bar and plates are settings.
+- **Your data** (`services/userData.ts`, `pages/settings/DataSettings.vue`): the frontend asks where a file
+  is with the system picker and passes only that location to Rust. Waiting settings are written before
+  a backup. After a restore, import or undo, `discardStorage()` stops any later write of old settings and
+  the app loads again, so every store and reminder starts from the new data.
 - **Units** are converted only for display and input, in `lib/units.ts` and
   `composables/useUnitText.ts`. Bar and plate sizes are never converted; each unit has its own.
 - **Errors** not handled where they happen reach `services/errors.ts`, which logs them and shows
@@ -150,6 +154,18 @@ flowchart TB
 - `database/statistics.rs` adds up training, food and body weight by day, or one workout with its neighbours.
 - `database/goals.rs` holds exercise goals and the weekly and daily targets, and checks that a goal fits
   the exercise type.
+- `database/backup.rs`: a backup is a copy made with `VACUUM INTO`. A picked file is copied to the cache
+  folder and checked there: SQLite header, version, exactly the tables of that version (so no triggers
+  or views), `integrity_check` and `foreign_key_check`. It is then migrated and copied over the open
+  database with SQLite's backup API, in one transaction. A workout that was running comes back paused.
+  `UndoCopy` keeps the data from before the last restore or import in `before-last-change.db`.
+- `database/transfer/`: `Document` (`mod.rs`) is the JSON export, format `fitvora-export` version 1, whose
+  records refer to each other by name or place. `csv.rs` turns CSV files into the same document.
+  `merge.rs` adds a document in one transaction: a finished workout is known by its start time, other
+  records by their content, and what the phone has is never changed. The preview is the same import,
+  rolled back. `tests/fixtures/export-v1.json` keeps version 1 files readable.
+- `commands/data.rs` opens picked files through the fs plugin and accepts only `content://` locations on
+  Android. Restore, import and undo are refused during a workout.
 - `share.rs` passes a text to `SharePlugin.kt`, which opens Android's share sheet.
 - Requests the user can correct return `AppError::Rejected` with a message to show as it is.
 - Every command is listed in `build.rs` and granted in `capabilities/default.json`.

@@ -9,12 +9,17 @@ the only JavaScript runtime. It started from
 [tauri-vue-starter](https://github.com/vanam-san/tauri-vue-starter) and brings the features of the
 desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 
-> **Status:** in development, toward version 1.0.0. Phases 1 to 9 (the app shell, Android
-> build, database, settings, exercises, routines, the weekly plan, workout logging, the rest
-> timer, the workout history, the calculators, the food journal, body tracking, progress, records,
-> statistics and goals) are done; export, import, backup and the release checks follow in Phase 10. See [PROJECT_SHEET.md](PROJECT_SHEET.md) for the full scope and plan.
+> **Status:** version 1.0.0 is complete and not released yet. See [PROJECT_SHEET.md](PROJECT_SHEET.md)
+> for the scope and decisions.
 
-## Features (planned for 1.0.0)
+<p>
+  <img src="docs/screenshots/phone-today.png" width="200" alt="The Today page with an overview of the week">
+  <img src="docs/screenshots/phone-progress.png" width="200" alt="The progress graph of an exercise">
+  <img src="docs/screenshots/phone-history.png" width="200" alt="The history calendar">
+  <img src="docs/screenshots/phone-your-data.png" width="200" alt="Backup, export and import in Settings">
+</p>
+
+## Features
 
 - **Workout logging:** weight and reps, reps only, distance and time, or time; mark sets done,
   notes, supersets, and a rest timer that keeps time in the background.
@@ -26,7 +31,8 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
   few days.
 - **Nutrition:** a daily journal of meals, snacks and drinks, with food presets.
 - **Tools:** 1RM, set and plate calculators.
-- **Your data:** CSV and JSON export and import, and a full backup and restore.
+- **Your data:** a full backup and restore, and CSV and JSON export and import, through Android's file
+  picker.
 
 ## Development
 
@@ -56,6 +62,7 @@ Android packages:
 ```powershell
 ./scripts/docker.ps1 -Android -Build                       # build the Android toolchain image
 ./scripts/docker.ps1 -Android bun run build:android:debug  # debug APK (x86_64, emulator)
+./scripts/docker.ps1 -Emulator bun run emulator:check      # check that APK on the emulator (needs /dev/kvm)
 ./scripts/docker.ps1 -Android bun run build:android        # release APK + AAB in dist-artifacts/
 ```
 
@@ -64,6 +71,7 @@ versioning and releases.
 
 ## Documentation
 
+- [User guide](docs/user-guide.md): how to use the app, backups, and the export and import files
 - [PROJECT_SHEET.md](PROJECT_SHEET.md): scope, decisions and delivery phases
 - [Architecture](doc/architecture.md), [technology stack](doc/tech-stack.md),
   [technical log](doc/technical-log.md) and [releases](doc/releases.md)

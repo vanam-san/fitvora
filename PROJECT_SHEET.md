@@ -31,6 +31,7 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 | D7 | **Alarms.** The rest timer needs exact alarms to end on time in the background, so the app has the exact-alarm permission; training and check-in reminders use the same alarms. Reminders are set again after the phone restarts, a rest alert is not. |
 | D8 | **Navigation.** The bottom bar has Today, History, Progress and Body, plus More, which opens the drawer with every other section (Nutrition, Exercises, Routines, Weekly plan, Goals, Tools, Statistics, Records, Settings). |
 | D9 | **fittrack is a feature source only.** Fitvora has its own database schema; fittrack data and exports are not supported. |
+| D10 | **Backup and exchange files.** A backup is one SQLite file with everything, settings included, and is not encrypted; restoring it replaces all data. JSON and CSV exports are for other programs and for adding records: an import adds what is missing and never changes what is there. One undo step is kept for both. |
 
 ## Sections
 
@@ -52,7 +53,7 @@ delivered shows an "In development — Phase N" page.
 | Tools | 1RM, set (percentage) and plate calculators | 6 |
 | Statistics | Totals by workout, week, month, year or custom dates | 9 |
 | Personal records | Best result for each exercise and the newest records | 9 |
-| Settings | General, Units, Rest timer, Appearance and About; export, import and backup from Phase 10 | 1–2, 10 |
+| Settings | General, Units, Rest timer, Appearance, About, and Your data (backup, restore, export and import) | 1–2, 10 |
 
 ### Exercise types
 

@@ -73,7 +73,7 @@ pub fn get(conn: &Connection, id: i64) -> AppResult<Routine> {
     })
 }
 
-fn write_exercises(
+pub(super) fn write_exercises(
     tx: &Transaction<'_>,
     id: i64,
     mut items: Vec<RoutineExercise>,
@@ -136,7 +136,7 @@ fn write_exercises(
     Ok(())
 }
 
-fn insert(tx: &Transaction<'_>, name: &str, notes: &str) -> AppResult<i64> {
+pub(super) fn insert(tx: &Transaction<'_>, name: &str, notes: &str) -> AppResult<i64> {
     tx.execute(
         "INSERT INTO routines (name, notes, position)
          VALUES (?1, ?2, (SELECT coalesce(max(position), 0) + 1 FROM routines))",

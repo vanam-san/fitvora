@@ -1,5 +1,6 @@
 //! Local SQLite database: one connection shared behind a mutex.
 
+pub mod backup;
 pub mod body;
 pub mod exercises;
 pub mod goals;
@@ -10,6 +11,7 @@ pub mod progress;
 pub mod repo;
 pub mod routines;
 pub mod statistics;
+pub mod transfer;
 pub mod workouts;
 
 use std::path::Path;

@@ -134,7 +134,7 @@ async function remove() {
                 </div>
               </div>
               <div v-if="i < rows.length - 1" class="flex justify-center">
-                <Button type="button" variant="ghost" class="text-muted-foreground h-11" :aria-label="`${r.withNext ? 'Unlink' : 'Link'} ${r.name} and ${rows[i + 1]!.name}`" @click="toggleLink(i)">
+                <Button type="button" variant="ghost" class="text-muted-foreground h-11" :aria-label="`${r.withNext ? 'Unlink superset' : 'Link as superset'}: ${r.name} and ${rows[i + 1]!.name}`" @click="toggleLink(i)">
                   <component :is="r.withNext ? UnlinkIcon : LinkIcon" /> {{ r.withNext ? 'Unlink superset' : 'Link as superset' }}
                 </Button>
               </div>

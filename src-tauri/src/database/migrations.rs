@@ -76,7 +76,7 @@ pub fn migrate(conn: &mut Connection) -> AppResult<Vec<i64>> {
     apply(conn, MIGRATIONS)
 }
 
-fn apply(conn: &mut Connection, migrations: &[Migration]) -> AppResult<Vec<i64>> {
+pub(super) fn apply(conn: &mut Connection, migrations: &[Migration]) -> AppResult<Vec<i64>> {
     let mut applied = Vec::new();
     let current = current_version(conn)?;
     let latest = migrations.last().map_or(0, |m| m.version);

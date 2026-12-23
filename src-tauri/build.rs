@@ -70,6 +70,15 @@ const COMMANDS: &[&str] = &[
     "goal_list",
     "exercise_goal_set",
     "targets_set",
+    "backup_save",
+    "backup_inspect",
+    "backup_restore",
+    "undo_status",
+    "undo_restore",
+    "export_json",
+    "export_csv",
+    "import_inspect",
+    "import_apply",
     "share_text",
 ];
 

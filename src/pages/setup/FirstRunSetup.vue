@@ -7,11 +7,17 @@ import RestDurationField from '@/components/forms/RestDurationField.vue'
 import UnitFields from '@/components/forms/UnitFields.vue'
 import AppLogo from '@/components/shared/AppLogo.vue'
 import { Button } from '@/components/ui/button'
+import { useConfirm } from '@/composables/useConfirm'
+import { useNativeAction } from '@/composables/useNativeAction'
+import { isTauri } from '@/composables/usePlatform'
+import { restoreBackup } from '@/services/userData'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useSetupStore } from '@/stores/setup'
 
 const setup = useSetupStore()
 const appearance = useAppearanceStore()
+const confirm = useConfirm()
+const { busy, run } = useNativeAction()
 
 const STEPS = [
   { title: 'Welcome to Fitvora', text: 'Your training log stays on this phone. First, choose your units.' },
@@ -70,6 +76,9 @@ useEventListener(document, 'keydown', (e: KeyboardEvent) => {
           {{ step === STEPS.length - 1 ? 'Start' : 'Next' }}
         </Button>
       </div>
+      <Button v-if="step === 0 && isTauri()" variant="outline" class="h-11 w-full" :disabled="busy" @click="run('Restore', () => restoreBackup(confirm, true))">
+        Restore a backup
+      </Button>
       <p class="text-muted-foreground text-xs">You can change all of this later in Settings.</p>
     </div>
   </div>

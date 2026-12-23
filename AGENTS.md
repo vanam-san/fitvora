@@ -9,7 +9,7 @@ working in this repository.
    <https://github.com/vanam-san/agents.md/blob/main/AGENTS.md>. If it cannot be accessed, report
    that instead of assuming its contents. This file overrides it where they differ.
 2. **Product scope:** [PROJECT_SHEET.md](PROJECT_SHEET.md) defines what Fitvora is, its sections, the
-   decisions (D1–D9) and the delivery phases with their gates.
+   decisions (D1–D10) and the delivery phases with their gates.
 3. **Contributor workflow:** [CONTRIBUTING.md](CONTRIBUTING.md) and [README.md](README.md).
 4. **Optional local documents:** maintainers may keep `MASTER_PROMPT.md`, `IMPLEMENTATION_PLAN.md`,
    `ACCEPTANCE_CHECKLIST.md`, `RELEASE_SPEC.md` and `PROJECT_STATUS.md` in their working copy.

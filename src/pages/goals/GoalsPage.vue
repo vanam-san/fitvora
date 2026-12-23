@@ -96,7 +96,7 @@ const row = 'hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 w-full 
         </div>
         <ul v-if="exerciseRows.length" class="bg-card divide-y rounded-lg border">
           <li v-for="g in exerciseRows" :key="`${g.exercise.id}-${g.metric}`">
-            <button type="button" :class="row" :aria-label="`Edit goal: ${g.label}, ${g.text}`" @click="edit(g.exercise, g.metric)"><GoalProgress class="flex-1" :label="g.label" :text="g.text" :percent="g.percent" /></button>
+            <button type="button" :class="row" @click="edit(g.exercise, g.metric)"><span class="sr-only">Edit goal:</span><GoalProgress class="flex-1" :label="g.label" :text="g.text" :percent="g.percent" /></button>
           </li>
         </ul>
         <p v-else class="text-muted-foreground text-sm">A weight, reps, distance or time to reach.</p>

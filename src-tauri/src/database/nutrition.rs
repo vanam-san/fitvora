@@ -10,7 +10,7 @@ use crate::models::{Food, FoodDetails, FoodEntry, FoodEntryInput};
 const MAX_TEXT: usize = 120;
 const MAX_SERVINGS: f64 = 1000.0;
 
-fn details(r: &Row<'_>, first: usize) -> rusqlite::Result<FoodDetails> {
+pub(super) fn details(r: &Row<'_>, first: usize) -> rusqlite::Result<FoodDetails> {
     Ok(FoodDetails {
         name: r.get(first)?,
         serving: r.get(first + 1)?,

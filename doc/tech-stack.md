@@ -58,6 +58,7 @@ shown as such.
 | typescript-eslint | ^8.75.0 | 8.75.0 |
 | eslint-plugin-vue | ^10.13.0 | 10.13.0 |
 | vitest | ^5.1.2 | 5.1.2 |
+| axe-core (emulator check) | 4.14.1 | 4.14.1 |
 | happy-dom | ^21.0.4 | 21.0.4 |
 | @vue/test-utils | ^2.6.0 | 2.6.0 |
 
@@ -76,7 +77,8 @@ Also declared, without a version-specific role: `@eslint/js`, `@types/bun`, `@vu
 | tauri-plugin-notification | 2.8.1 | 2.8.1 |
 | tauri-plugin-os | 2.4.0 | 2.4.0 |
 | tauri-plugin-persisted-scope | 2.4.3 | 2.4.3 |
-| rusqlite (feature `bundled`) | 0.44.0 | 0.44.0 |
+| rusqlite (features `backup`, `bundled`) | 0.44.0 | 0.44.0 |
+| csv | 1.3 | 1.4.0 |
 | serde | 1.0 | 1.0.230 |
 | serde_json | 1.0 | 1.0.157 |
 | log | 0.4 | 0.4.35 |

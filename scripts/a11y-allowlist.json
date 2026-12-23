@@ -1,0 +1,4 @@
+{
+  "$comment": "Accessibility findings that cannot be fixed in this project (internals of a third-party widget). Every entry needs a rule, a target and a reason. Used by scripts/emulator-check.ts; keep this list short.",
+  "entries": []
+}

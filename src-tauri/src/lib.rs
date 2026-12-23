@@ -96,6 +96,15 @@ pub fn run() {
             commands::insights::goal_list,
             commands::insights::exercise_goal_set,
             commands::insights::targets_set,
+            commands::data::backup_save,
+            commands::data::backup_inspect,
+            commands::data::backup_restore,
+            commands::data::undo_status,
+            commands::data::undo_restore,
+            commands::data::export_json,
+            commands::data::export_csv,
+            commands::data::import_inspect,
+            commands::data::import_apply,
             commands::app::share_text,
         ])
         .setup(|app| {
@@ -106,6 +115,7 @@ pub fn run() {
             );
 
             let db_path = app.path().app_data_dir()?.join(DB_FILE_NAME);
+            commands::data::clean_up(app.handle());
             let db = Database::open(&db_path)?;
             app.manage(db);
             Ok(())

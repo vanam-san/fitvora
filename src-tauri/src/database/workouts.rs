@@ -11,8 +11,8 @@ use crate::models::{
     WorkoutInput, WorkoutRecord, WorkoutSet, WorkoutSummary,
 };
 
-const MAX_EXERCISES: usize = 100;
-const MAX_SETS: usize = 100;
+pub(super) const MAX_EXERCISES: usize = 100;
+pub(super) const MAX_SETS: usize = 100;
 const RECENT: i64 = 5;
 
 /// Category colour of the first exercise that has one, for the workout `w`.
@@ -373,7 +373,11 @@ fn insert_exercise(
     Ok((tx.last_insert_rowid(), kind))
 }
 
-fn insert_sets(tx: &Transaction<'_>, exercise: i64, sets: &[WorkoutSet]) -> AppResult<()> {
+pub(super) fn insert_sets(
+    tx: &Transaction<'_>,
+    exercise: i64,
+    sets: &[WorkoutSet],
+) -> AppResult<()> {
     let mut insert = tx.prepare(
         "INSERT INTO workout_sets (workout_exercise_id, position, weight_kg, reps, distance_m,
            duration_seconds, done, notes) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
@@ -395,7 +399,7 @@ fn insert_sets(tx: &Transaction<'_>, exercise: i64, sets: &[WorkoutSet]) -> AppR
 
 /// Keep only the fields the type has and check their ranges. A set without a result cannot
 /// be done.
-fn check_set(kind: ExerciseType, set: &WorkoutSet) -> AppResult<WorkoutSet> {
+pub(super) fn check_set(kind: ExerciseType, set: &WorkoutSet) -> AppResult<WorkoutSet> {
     let weighted = kind == ExerciseType::WeightReps;
     let distance = kind == ExerciseType::DistanceTime;
     let set = WorkoutSet {

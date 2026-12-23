@@ -9,12 +9,16 @@
   ./scripts/docker.ps1 -Android -Build        # (re)build the Android toolchain image
   ./scripts/docker.ps1 -Android bun run build:android         # release APK and AAB (arm64-v8a)
   ./scripts/docker.ps1 -Android bun run build:android:debug   # debug APK for the emulator (x86_64)
+  ./scripts/docker.ps1 -Emulator -Build                       # (re)build the emulator image
+  ./scripts/docker.ps1 -Emulator bun run emulator:check       # check the debug APK on the emulator
 #>
 param(
   [switch]$Ports,
   [switch]$Build,
   # Use the Android toolchain service (JDK, Android SDK/NDK, Rust Android targets).
   [switch]$Android,
+  # Use the Android emulator service (needs /dev/kvm on the Docker host).
+  [switch]$Emulator,
   [Parameter(ValueFromRemainingArguments = $true)]
   [string[]]$Command
 )
@@ -24,20 +28,20 @@ param(
 $ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..')
 
-$service = if ($Android) { 'android' } else { 'dev' }
+$service = if ($Emulator) { 'android-emulator' } elseif ($Android) { 'android' } else { 'dev' }
 
 if ($Build) {
   # The Android images build on top of the dev image, so build that first.
   docker compose build dev
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  if ($Android) { docker compose --profile android build android }
+  if ($Android -or $Emulator) { docker compose --profile android build $service }
   exit $LASTEXITCODE
 }
 
 if (-not $Command -or $Command.Count -eq 0) { $Command = @('bash') }
 
 $runArgs = @('compose')
-if ($Android) { $runArgs += @('--profile', 'android') }
+if ($Android -or $Emulator) { $runArgs += @('--profile', 'android') }
 $runArgs += @('run', '--rm')
 if ($Ports) { $runArgs += '--service-ports' }
 $runArgs += $service

@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { Measurement, MeasurementGoal, MeasurementInput, MeasurementType, WeighIn } from '@/types/body'
+import type { BackupContents, CsvTable, ImportSummary } from '@/types/data'
 import type { ExerciseGoalMetric, Goals, ProgressSet, Records, Statistics, Targets, WorkoutStatistics } from '@/types/insights'
 import type { Food, FoodDetails, FoodEntry, FoodEntryInput } from '@/types/nutrition'
 import type {
@@ -123,6 +124,19 @@ export const db = {
 
   /** Open Android's share sheet. */
   shareText: (text: string) => invoke<void>('share_text', { text }),
+
+  /** Locations come from the system file picker. */
+  backupSave: (target: string) => invoke<void>('backup_save', { target }),
+  backupInspect: (source: string) => invoke<BackupContents>('backup_inspect', { source }),
+  backupRestore: (source: string) => invoke<void>('backup_restore', { source }),
+  /** When the copy for "Undo" was made, in Unix milliseconds. */
+  undoStatus: () => invoke<number | null>('undo_status'),
+  undoRestore: () => invoke<void>('undo_restore'),
+  exportJson: (target: string) => invoke<void>('export_json', { target }),
+  exportCsv: (table: CsvTable, target: string) => invoke<void>('export_csv', { table, target }),
+  /** What an import would add; changes nothing. */
+  importInspect: (source: string) => invoke<ImportSummary>('import_inspect', { source }),
+  importApply: (source: string) => invoke<ImportSummary>('import_apply', { source }),
 }
 
 /** Normalise an IPC rejection (a string from `AppError`) into a message. */
