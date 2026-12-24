@@ -2,9 +2,7 @@
 
 Sources: Git tags (`vX.Y.Z`), GitHub releases and `CHANGELOG.md`.
 
-1.0.0 is the first release, published on GitHub on 2026-12-23 with the tag `v1.0.0`. The date of
-1.1.0 is the one in `CHANGELOG.md`; its tag and a draft GitHub release are made by the workflow once the
-version change is on `master`.
+Both releases were published on GitHub on 2026-12-23, with the tags `v1.0.0` and `v1.1.0`.
 
 Unreleased changes are under `[Unreleased]` in `CHANGELOG.md`.
 

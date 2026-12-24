@@ -41,7 +41,9 @@ See the [development guide](doc/development.md#commands) for the full command ta
 2. Make a focused change. Avoid unrelated refactoring or formatting churn.
 3. Add or update tests for behaviour you change.
 4. Run every check below and make sure it passes.
-5. Update documentation: the README for user-facing changes, the `[Unreleased]` section of
+5. Update documentation: the matching page of the website in
+   [`website/src/content/docs/`](website/src/content/docs/) for anything people see or do in the app (add a
+   page for a new feature), the README, the `[Unreleased]` section of
    [CHANGELOG.md](CHANGELOG.md), and the affected files in [`doc/`](doc/). The changelog becomes
    the GitHub release notes, so write it for people who use the app: one line per change, under
    `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`. Leave out tests, CI,
@@ -64,6 +66,9 @@ cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
 `bun run check` runs all of them at the same time and shows the output of those that fail.
+
+If you changed the website, build it too: `./scripts/docker.ps1 -Website bun run build`. It fails on broken
+internal links. See [the website](doc/development.md#website) in the development guide.
 
 Do not skip, weaken or delete tests to make a check pass.
 
@@ -105,7 +110,8 @@ breaking changes with `!` or a `BREAKING CHANGE:` footer. Pull request titles us
   (`release-tag.yml`), and the release workflow builds the Android app and creates a draft GitHub
   release for a maintainer to publish; see the [development guide](doc/development.md#releases).
   Do not push release tags by hand. Never reuse or overwrite a released version.
-- **CI:** `.github/workflows/ci.yml` runs on every pull request. Workflows use Bun only (no
+- **CI:** `.github/workflows/ci.yml` runs on every pull request, and `website.yml` on those that change
+  the website. Workflows use Bun only (no
   Node, npm or other package-manager setup), and actions are pinned to commit SHAs.
 - **Platforms:** Fitvora targets Android only (phones and tablets). Keep layouts free of
   horizontal overflow at 375 px, and make sure native features degrade gracefully in the browser

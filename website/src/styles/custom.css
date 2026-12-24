@@ -1,0 +1,37 @@
+/* Neutral colours, like the app. */
+:root {
+  --sl-color-accent-low: #27272a;
+  --sl-color-accent: #71717a;
+  --sl-color-accent-high: #e4e4e7;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e4e4e7;
+  --sl-color-accent: #3f3f46;
+  --sl-color-accent-high: #18181b;
+}
+
+/* The images in the pages are phone screenshots. */
+.sl-markdown-content img {
+  width: min(100%, 18rem);
+  height: auto;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 1rem;
+}
+
+/* On the home page they are side by side, and wrap on a narrow screen. */
+.screenshots p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.screenshots p > img {
+  margin: 0;
+  width: min(100%, 15rem);
+}
+
+.screenshots.tablet p > img {
+  width: min(100%, 22rem);
+}

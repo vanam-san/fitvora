@@ -57,7 +57,26 @@ services:
       # The Linux packages (axe-core for `bun run emulator:check`).
       - node_modules:/app/node_modules
 
+  # Documentation website (website/). It needs only Bun; keep the tag in step with .bun-version.
+  website:
+    profiles: ["website"]
+    image: oven/bun:1.4.5
+    working_dir: /app/website
+    environment:
+      # As for `dev`: poll for changes, and listen on every interface of the container.
+      VITE_USE_POLLING: "1"
+      ASTRO_TELEMETRY_DISABLED: "1"
+    volumes:
+      - .:/app
+      - website_node_modules:/app/website/node_modules
+    # Astro notes a running server here. The note of a container that was killed would block the next one.
+    tmpfs:
+      - /app/website/.astro
+    ports:
+      - "4330:4330"
+
 volumes:
+  website_node_modules:
   gradle-cache:
   android-home:
   node_modules:

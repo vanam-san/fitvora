@@ -1,0 +1,60 @@
+---
+title: Fitvora
+description: An offline workout, nutrition and body tracker for Android phones and tablets.
+template: splash
+head:
+  - tag: title
+    content: Fitvora, an offline fitness tracker for Android
+hero:
+  tagline: Track workouts, food, weight and steps on your Android phone or tablet. No account, no sync, no internet.
+  image:
+    file: ../../../public/favicon.svg
+    alt: ''
+  actions:
+    - text: Install Fitvora
+      link: /fitvora/start/install/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/vanam-san/fitvora
+      icon: external
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<div class="screenshots">
+
+![The Today page with an overview of the week](../../assets/screenshots/phone-today.png)
+![The progress graph of an exercise](../../assets/screenshots/phone-progress.png)
+![The history calendar](../../assets/screenshots/phone-history.png)
+
+</div>
+
+## What it does
+
+<CardGrid>
+  <LinkCard title="Workouts" description="Log sets, see last time’s numbers, and rest with a timer that runs in the background." href="/fitvora/training/workouts/" />
+  <LinkCard title="Weekly plan" description="Give each weekday a routine or a rest day. It repeats every week." href="/fitvora/training/weekly-plan/" />
+  <LinkCard title="Progress" description="Graphs and records for every exercise, and totals for any period." href="/fitvora/insights/progress/" />
+  <LinkCard title="Food" description="A journal of meals, snacks and drinks, with presets." href="/fitvora/health/nutrition/" />
+  <LinkCard title="Body" description="Weight, body fat, your own measurements, BMI and daily calories." href="/fitvora/health/body/" />
+  <LinkCard title="Steps" description="A step counter with a daily goal and streaks. Off until you turn it on." href="/fitvora/health/steps/" />
+  <LinkCard title="Calculators" description="One-rep max, plates, running pace, calories, macros and more." href="/fitvora/insights/tools/" />
+  <LinkCard title="Your data" description="Back up everything to one file, or export it as JSON or CSV." href="/fitvora/data/backup/" />
+</CardGrid>
+
+## Also for tablets
+
+On a tablet most pages have two columns.
+
+<div class="screenshots tablet">
+
+![The Today page on a tablet](../../assets/screenshots/tablet-today.png)
+![A dashboard on a tablet](../../assets/screenshots/tablet-dashboard.png)
+
+</div>
+
+## Your data stays on your phone
+
+The released app has no permission to use the internet, so it cannot send your data anywhere. That also
+means nobody else has a copy: [make a backup](/fitvora/data/backup/) from time to time.

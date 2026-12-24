@@ -28,7 +28,7 @@ export default defineConfig({
     host: tauriDevHost || (inContainer ? '0.0.0.0' : false),
     hmr: tauriDevHost ? { protocol: 'ws', host: tauriDevHost, port: 1421 } : undefined,
     watch: {
-      ignored: ['**/src-tauri/**'],
+      ignored: ['**/src-tauri/**', '**/website/**'],
       usePolling: inContainer,
     },
   },

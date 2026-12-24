@@ -29,13 +29,18 @@ When documents conflict, the mandatory Bun rules below win; report any unresolve
   tag (see "Versioning and releases"). Never push a release tag by hand in a separate step.
 - Keep secrets and signing material out of source control.
 - Refresh the generated `doc/` folder (architecture, technical log, tech stack, releases) as part
-  of any change that affects it.
+  of any change that affects it. `doc/` is the only documentation folder; do not add `docs/`.
+- **Keep the website current.** A change that adds, changes or removes something people see or do in
+  the app updates the matching page in `website/src/content/docs/` in the same pull request. A new
+  feature without a fitting page gets a new one, listed in `sidebar` in `website/astro.config.ts`.
+  The website holds the only copy of the user guide.
 
 ## Bun toolchain (mandatory)
 
 - Bun is the **only** JavaScript runtime, package manager and script runner. Never use Node.js,
   npm, npx, pnpm or yarn, and never add their setup steps to CI.
-- Commit only `bun.lock` for JavaScript, plus `src-tauri/Cargo.lock` for Rust.
+- Commit only `bun.lock` for JavaScript (the app's and `website/bun.lock`), plus
+  `src-tauri/Cargo.lock` for Rust.
 - Bun is pinned in `.bun-version`, `package.json` `packageManager`, the Docker image and CI. Use
   `bun install --frozen-lockfile` in CI.
 - `bunfig.toml` sets `run.bun = true` so package binaries run under Bun. If a tool does not work
@@ -49,7 +54,8 @@ When documents conflict, the mandatory Bun rules below win; report any unresolve
 
 - **Fitvora targets Android only** (phones and tablets; PROJECT_SHEET D1). One Vue 3 +
   TypeScript (strict) frontend; `MobileLayout` for phones and the wider layout for tablets. Do not
-  create separate frontend projects. The desktop parts inherited from the starter (tray, desktop
+  create separate frontend projects; the documentation website in `website/` (Astro Starlight, its own
+  `package.json` and `bun.lock`) is the one exception and shares no code with the app. The desktop parts inherited from the starter (tray, desktop
   capability, Windows, macOS and Linux build setup) were removed in Phase 1; do not add them back.
 - Reusable UI lives in `src/components` (shadcn-vue primitives in `src/components/ui`, added with
   the shadcn-vue CLI). Pages in `src/pages`, state in Pinia stores, routes in `src/router`.
@@ -78,7 +84,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-`bun run check` runs all of these at the same time.
+`bun run check` runs all of these at the same time. If `website/` changed, also run
+`./scripts/docker.ps1 -Website bun run build`, which fails on broken internal links.
 
 ## Delivery phases
 
@@ -88,7 +95,8 @@ owner before starting the next phase.
 
 **Fitvora-specific rules:**
 
-- Local only: no runtime network calls, no remote content, no telemetry.
+- Local only: no runtime network calls, no remote content, no telemetry. This is about the app; the
+  website may load Umami (PROJECT_SHEET D13).
 - Docker only: run every check and build through `scripts/docker.ps1`; install nothing on the host.
 - Weights are stored in kilograms and distances in metres; convert to the chosen units only for display and input.
 - No cloud sync or account. Data leaves the phone only as a file the user exports (PROJECT_SHEET D3).
