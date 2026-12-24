@@ -1,0 +1,6 @@
+# Run Astro with Bun even though its shebang requests Node (see ../bunfig.toml).
+[run]
+bun = true
+
+[install]
+exact = false

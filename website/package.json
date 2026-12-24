@@ -1,0 +1,22 @@
+{
+  "name": "fitvora-website",
+  "private": true,
+  "description": "The Fitvora documentation website, built with Astro Starlight",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6",
+    "starlight-links-validator": "^0.27.2"
+  }
+}

@@ -34,6 +34,7 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 | D10 | **Backup and exchange files.** A backup is one SQLite file with everything, settings included, and is not encrypted; restoring it replaces all data. JSON and CSV exports are for other programs and for adding records: an import adds what is missing and never changes what is there. One undo step is kept for both. |
 | D11 | **Step counter.** Off until the user turns it on. It uses the phone's own step sensor, needs the "Physical activity" permission and shows a permanent notification while it runs, because Android requires one. It starts again after the phone restarts. Steps, distance and walking calories stay on the phone; the calories are an estimate and are not added to the food journal or the daily calories. It works like [Stepsy](https://github.com/nvllz/stepsy), but none of its code is used: Stepsy is GPL-3.0 and Fitvora is MIT. |
 | D12 | **BMI and daily calories.** Calories at rest follow Mifflin-St Jeor, times an activity factor. They are estimates for adults and are hidden for people under 18. The suggestion never goes below the calories at rest, and a goal changes only when the user taps the button for it. |
+| D13 | **Website.** The user guide is a static website in `website/` (Astro Starlight), published on GitHub Pages. It is separate from the app and may count visits with Umami; D2 still holds for the app, which has no analytics. |
 
 ## Sections
 

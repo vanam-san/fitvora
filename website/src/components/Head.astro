@@ -1,0 +1,25 @@
+---
+// Starlight's own <head>, plus the Umami tracker in production builds that have it configured
+// (see .env.example).
+import Default from '@astrojs/starlight/components/Head.astro'
+
+const src = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL
+const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID
+const domains = import.meta.env.PUBLIC_UMAMI_DOMAINS || undefined
+const enabled = import.meta.env.PROD && src && websiteId
+---
+
+<Default><slot /></Default>
+{
+  enabled && (
+    <script
+      is:inline
+      defer
+      src={src}
+      data-website-id={websiteId}
+      data-domains={domains}
+      data-do-not-track="true"
+      data-exclude-search="true"
+    />
+  )
+}

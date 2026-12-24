@@ -35,6 +35,7 @@ an overview and the quick start.
 | Android debug APK (emulator, x86_64), collected | `bun run build:android:debug` | `./scripts/docker.ps1 -Android bun run build:android:debug` |
 | Check the debug APK on the emulator (pages, accessibility, touch, files) | `bun run emulator:check` | `./scripts/docker.ps1 -Emulator bun run emulator:check` |
 | Quick emulator check of some pages | `bun run emulator:check --routes /tools,/steps` | `./scripts/docker.ps1 -Emulator bun run emulator:check --routes /tools,/steps` |
+| Website: install, dev server (http://localhost:4330/fitvora/), build | in `website/`: `bun install`, `bun run dev`, `bun run build` | `./scripts/docker.ps1 -Website bun install`, `-Website -Ports bun run dev`, `-Website bun run build` |
 | Android dev on a device | `bun run tauri android dev` | not available (no device access from the container) |
 
 How the Docker setup works:
@@ -127,189 +128,91 @@ release builds.
 
 ## Release file names
 
-Gradle names its outputs generically (`app-universal-release.apk`). `bun run bundles:collect`
-copies the real outputs of the last builds to `dist-artifacts/` under versioned names with the
-ABI read from the archive, for example `Fitvora_1.0.0_arm64-v8a.apk` and
-`Fitvora_1.0.0_arm64-v8a.aab`. `--only release` or `--only debug` collects one build type.
+`bun run bundles:collect` copies the real build outputs to `dist-artifacts/` as
+`Fitvora_<VERSION>_<abi>[_unsigned][_debug].<apk|aab>`, for example `Fitvora_1.0.0_arm64-v8a.apk`. The ABI is read from the
+native libraries inside the archive, and every version must match `VERSION`. `--only release` or `--only debug` collects one
+build type; `--dry-run` previews. Existing files are never overwritten, except debug builds with `--replace-debug`.
+`bun run release:manifest` and the release workflow refuse any other name.
 
-The collector follows these rules:
+## Website
 
-- Debug builds get `_debug` and unsigned builds `_unsigned`.
-- The Android ABI is read from the native libraries inside the archive.
-- Every version must match `VERSION`.
-- Every name must pass the release name gate (below).
-- Existing files are never overwritten, except debug builds with `--replace-debug`. Use `--dry-run` to preview.
+`website/` is the documentation website, <https://vanam-san.github.io/fitvora/>, built with Astro
+Starlight and Bun. It holds the only copy of the user guide.
 
-**Name gate.** A released file must be named
-`Fitvora_<VERSION>_<abi>[_unsigned][_debug].<apk|aab>`, with an Android ABI (`arm64-v8a`,
-`armeabi-v7a`, `x86_64`, `x86` or `universal`). `bun run release:manifest` and the release
-workflow refuse any other file, such as `app-release.apk`, a desktop package or a file carrying
-another version.
-
-## Folder structure
-
-```text
-src/
-  components/ui/        shadcn-vue primitives (vendored via the shadcn-vue CLI)
-  components/layout/    sidebar, top bar, breadcrumbs, command palette, mobile chrome
-  components/shared/    app-level reusable pieces
-  components/training/  exercise filter, exercise picker, categories
-  components/workout/   workout editor, set fields, rest timer, workout list, history calendar and filter
-  components/tools/     plate load card
-  components/nutrition/ food fields, preset picker, nutrient totals
-  components/body/      entry, goal and weight check-in dialogs, chart
-  components/charts/    ECharts wrapper, chart values as a table
-  components/goals/     goal progress bar, exercise goal and weekly and daily goal dialogs
-  components/today/     overview cards
-  config/               navigation (single source of truth), appearance, settings
-  composables/          platform detection, app info, native actions, breadcrumbs
-  layouts/              MobileLayout (the Android app, phones and tablets), DesktopLayout (wide
-                        browser preview)
-  pages/                today, history, exercises, routines, weekly plan, nutrition, body, progress,
-                        goals, statistics, records, tools, settings, first-run setup, SectionPage (placeholder
-                        for a section without a page)
-  router/               routes generated from the navigation config
-  services/             storage adapter (SQLite/localStorage), typed Rust commands, training reminders, rest alert, plugin wrappers,
-                        global error handling
-  stores/               Pinia stores (workout, exercises, routines, plan, foods, body, goals, appearance, settings, setup, ui)
-  styles/               Tailwind 4 entry, design tokens, accent palettes
-src-tauri/
-  src/commands/         Tauri commands (app, db, exercises, routines, plan, workouts, nutrition, body,
-                        insights: progress, records, statistics, goals)
-  src/database/         connection, migrations runner, queries by area
-  migrations/           numbered .sql schema migrations
-  capabilities/         default.json (app commands, dialogs, files), mobile.json (back button, notifications)
-  gen/android/          Android Gradle project (from `tauri android init`, committed; manifest,
-                        release overlay and icons edited by hand)
-scripts/                version.ts, release-check.ts, release-manifest.ts, release-notes.ts,
-                        collect-bundles.ts, build-android.ts, check.ts, emulator-check.ts, docker.ps1; lib/ holds
-                        the tested naming and version rules
-.github/workflows/      ci.yml (checks + debug APK on every PR), release-tag.yml (release PR merged
-                        → tag → release.yml), release.yml (tag → draft release),
-                        android-build.yml (Android build shared by CI and the release)
-docker/                 toolchain image, Android toolchain + emulator image
-doc/                    architecture diagram, technical log, stack inventory, releases
-docs/                   user guide and its screenshots
-```
+- **Pages** are Markdown files in `website/src/content/docs/`. A new page also goes into `sidebar` in
+  `website/astro.config.ts`. Screenshots come from `website/src/assets/screenshots/`.
+- **Links:** the site lives under `/fitvora/`, so internal links start with it, for example
+  `/fitvora/data/backup/`. The build fails on a link or heading that does not exist.
+- **Packages** live in the Docker volume `website_node_modules`. Updating Bun means changing the tag
+  of the `website` service in `compose.yaml` too.
+- **Analytics:** a production build loads Umami when `PUBLIC_UMAMI_SCRIPT_URL` and
+  `PUBLIC_UMAMI_WEBSITE_ID` are set (`website/src/components/Head.astro`). `PUBLIC_UMAMI_DOMAINS` limits it
+  to the live host. Locally they come from `website/.env` (copy `.env.example`), on GitHub from Actions
+  repository variables. They are visible in the page source, so they are not secrets.
+- **Deployment:** `website.yml` builds pull requests that change the site and deploys `master` to GitHub
+  Pages. **Settings › Pages › Source** has to be **GitHub Actions**. After changing a variable, run the
+  workflow by hand on `master`.
 
 ## Versioning
 
-`VERSION` is the single source of truth. It is mirrored in `package.json`,
-`src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the crate's entry in
-`src-tauri/Cargo.lock`. Vite injects it into the frontend as `__APP_VERSION__`.
-`tauri.conf.json` also sets the Android `versionName`/`versionCode` (through the Tauri CLI).
+`VERSION` is the single source of truth, and the bump follows the commit types
+([AGENTS.md](../AGENTS.md#versioning-and-releases) has the table). It is mirrored in `package.json`,
+`src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `Cargo.lock`; Vite passes it to the app as `__APP_VERSION__`.
 
-The project follows [Semantic Versioning](https://semver.org/). The bump comes from the
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) since the last `vX.Y.Z`
-tag, and the largest one wins:
-
-| Commits since the last release | Bump | From 1.2.3 |
-|---|---|---|
-| breaking change: `type!:` or a `BREAKING CHANGE:` footer | major | 2.0.0 |
-| `feat` | minor | 1.3.0 |
-| `fix` or `perf` | patch | 1.2.4 |
-| only `docs`, `chore`, `ci`, `test`, `refactor`, `build`, `style` | none needed | — |
-
-- `bun run version:auto` reads the commits since the last release tag, prints the ones that need
-  a release, and applies the bump they need. It refuses when none of them needs a release, or
-  when `VERSION` is already ahead of the last tag. A shallow clone needs
-  `git fetch --tags --unshallow` first.
-- `bun run version:patch|minor|major` bumps `VERSION`, updates every mirrored file and moves the
-  `CHANGELOG.md` `[Unreleased]` notes under the new version with today's date. Use it for a
-  deliberately larger bump than `version:auto` picks. Add `--dry-run` to preview either.
-- `bun run version:changelog` moves the `[Unreleased]` notes under the current version without
-  bumping. Use it for a version that was never released, such as the first `1.0.0`.
-- All of them refuse to run when the files disagree, when a `v<version>` tag already exists, when the
-  changelog already has that version, or when `[Unreleased]` is empty.
-- **Android versionCode** is derived by the Tauri CLI as `major·1000000 + minor·1000 + patch`
-  (`1.0.0` → `1000000`), so every bump increases it. Minor and patch must stay below 1000;
-  `bun scripts/version.ts android-code` prints it.
-- `bun run release:check` verifies the files agree. With `--tag vX.Y.Z` it also checks the tag,
-  and with `--release` it requires a changelog section for the version and a version newer than
-  every earlier `v*` tag. When `VERSION` is newer than the last tag (a release PR), it also fails
-  a bump smaller than the commits since that tag need, for example a patch with a `feat` in it.
-  Without the tags or history this is a warning, and with `--release` a failure; CI checks out
-  the full history for it.
+- `bun run version:auto` picks the bump from the commits since the last tag, updates every file and moves the
+  `[Unreleased]` changelog notes under the new version. A shallow clone needs `git fetch --tags --unshallow` first.
+- `bun run version:patch|minor|major` makes a deliberately larger bump. `--dry-run` previews either.
+- `bun run version:changelog` moves the notes under the current version without a bump, for a version that was never
+  released.
+- All of them refuse when the version files disagree, when the tag or changelog section already exists, or when
+  `[Unreleased]` is empty. `version:auto` also refuses when no commit needs a release or `VERSION` is ahead of the last tag.
+- `bun run release:check` verifies that the files agree and that the bump is large enough. `--tag vX.Y.Z` also checks the
+  tag; `--release` needs a changelog section and a version newer than every tag. Without tags or history the bump check is
+  a warning, and with `--release` a failure.
+- **Android versionCode** is `major·1000000 + minor·1000 + patch`, so minor and patch must stay below 1000
+  (`bun scripts/version.ts android-code` prints it).
 
 ## Releases
 
-Workflows live in `.github/workflows/`. They use Bun only, and every action is pinned to a
-commit SHA.
+Workflows are in `.github/workflows/`. They use Bun only, with every action pinned to a commit SHA.
 
-- **CI (`ci.yml`):** on every pull request and push to `master`. It runs lint, typecheck, tests,
-  build and `release:check`. A Linux job then runs `cargo fmt --check`, clippy and `cargo test`
-  (Fitvora is Android only, so nothing is packaged for Linux). It also builds an
-  installable arm64 debug APK (see below). The emulator check is not part of CI: run it locally
-  before a release or a change of UI or native code.
-- **Android build (`android-build.yml`):** shared by CI and the release, so both build Android
-  the same way. It caches Gradle's downloads with `gradle/actions/setup-gradle` (GitHub's cache
-  only): runs on `master` save the cache, and pull requests and tags only read it. Gradle retries
-  rate-limited (HTTP 429) downloads up to 8 times, starting 2 seconds apart.
-- **Debug APK from CI:** open a CI run (Actions → CI), download the `android-arm64-debug-apk`
-  artifact and install `Fitvora_<version>_arm64-v8a_debug.apk`, for example with
-  `adb install`. It is kept for 7 days. Its app ID ends in `.debug`, so it installs next to a
-  release build. It is for testing only: it has no Rust debug info and is signed with a debug
-  key. Without the optional `ANDROID_DEBUG_KEYSTORE_BASE64` secret every run has a new key, so
-  uninstall the previous CI build first (`adb uninstall dev.vanam.fitvora.debug`).
-- **First push and first release (1.0.0):** nothing is released by pushing `master` while the
-  changelog has only `[Unreleased]`.
-  1. Create the GitHub repository, push `master`, and add the signing secrets (below).
-  2. Start the Release workflow by hand once as a dry run.
-  3. On a branch run `bun run version:changelog`, which moves the notes under 1.0.0 without a bump,
-     refresh `doc/releases.md`, and open the PR `chore(release): v1.0.0`. Merging it tags and builds
-     the release.
-- **Releasing: the tag goes out with the release PR.**
-  1. On a branch, run `bun run version:auto` (check it first with `--dry-run`), commit and open a
-     PR titled `chore(release): vX.Y.Z`. CI's `release:check` confirms the bump matches the
-     commits.
-  2. Merge it. **`release-tag.yml`** runs because `VERSION` or `CHANGELOG.md` changed on `master`. It
-     skips a version that is already tagged or has no changelog section, runs `release:check --release --tag vX.Y.Z`, tags the merge
-     commit and pushes the tag, then calls `release.yml` with it. A tag pushed with the workflow
-     token starts no other workflow, so the call is direct and the release runs once.
-  3. Publish the draft release on GitHub once you have checked it.
+1. On a branch, run `bun run version:auto`, refresh `doc/releases.md`, commit, and open a PR titled
+   `chore(release): vX.Y.Z`. CI's `release:check` confirms the bump.
+2. Merge it. `release-tag.yml` checks the release, tags the merge commit and calls `release.yml` directly, because a tag
+   pushed with the workflow token starts no other workflow.
+3. Check the **draft** release on GitHub and publish it.
 
-  Do not push release tags by hand. If the tag job failed before tagging, fix the cause and run
-  Release tag again by hand on `master` (Actions → Release tag → Run workflow). A tag pushed by
-  hand still starts `release.yml` directly, as before.
-- **Release (`release.yml`):** called by `release-tag.yml` with the tag, or started by a pushed
-  `vX.Y.Z` tag. The workflow then:
-  1. Validates the tag against `VERSION`, the changelog, the bump and earlier tags, and refuses if
-     a release for the tag already exists.
-  2. Builds Android arm64 (APK, AAB, through `android-build.yml`). The APK's own versionName and versionCode are checked with `aapt2`, a network permission in it fails the build, and its signature with
-     `apksigner verify`; the AAB's signature with `jarsigner -verify`. A release fails if either
-     is unsigned or signed with an Android debug key (`CN=Android Debug`), and the run summary
-     lists each file's signing certificate SHA-256, so a changed key is easy to spot (Android
-     will not update an installed copy signed with another key). A release without the Android
-     signing secrets fails at the start of the Android job, because an unsigned APK cannot be
-     installed. Release builds skip Android's release-only lint check (`lint {
-     checkReleaseBuilds = false }` in `app/build.gradle.kts`): it downloaded its tool from Maven
-     Central on every release, and a rate limit there (HTTP 429) failed the 1.2.1 build.
-  3. Collects the files under versioned names, applies the name gate and requires the APK and
-     the AAB. A failed build fails the whole release.
-  4. Writes `SHA256SUMS.txt` and `release-manifest.json` from the real files.
-  5. Builds the release notes with `bun run release:notes`: the version's changelog groups
-     (Added, Changed, Deprecated, Removed, Fixed, Security), a Downloads table of the real files
-     with their signing status, and a link to the diff since the previous release tag.
-  6. Creates a **draft** GitHub release with those notes. A maintainer reviews it and publishes
-     it on GitHub.
-- **Dry run:** start the Release workflow by hand (Actions → Release → Run workflow). It runs the
-  same builds and checks and keeps the packages as workflow artifacts, but creates no release.
-  Without the Android signing secrets it still builds, with the APK and AAB marked `_unsigned`.
-  You can start it on a branch to test workflow changes before merging
-  (`gh workflow run release.yml --ref <branch>`). Run one before merging a release PR that
-  changes the build; a release run reads the Gradle cache that `master` saved.
+Do not push release tags by hand. If the tag job failed before tagging, fix the cause and run Release tag again on `master`.
 
-**Signing secrets** (repository → Settings → Secrets and variables → Actions). The Android
-release secrets are required for a release; the debug keystore secret is optional. Without the
-release secrets a dry run builds the APK and AAB unsigned and names them `…_unsigned`.
+**What `release.yml` checks:** the tag against `VERSION`, changelog, bump and earlier tags; that no release exists for it;
+the APK's version (`aapt2`) and that it has no network permission; both signatures, which must exist and not be a debug key.
+The run summary lists the signing certificate, so a changed key is easy to spot: Android does not update an app signed with
+another key. It then applies the name gate, writes `SHA256SUMS.txt` and `release-manifest.json` from the real files, and
+builds the notes from the changelog. Any failed step fails the whole release.
 
-| Platform | Secrets |
+**Dry run:** start the Release workflow by hand, also on a branch (`gh workflow run release.yml --ref <branch>`). It builds
+and checks the same, keeps the packages as workflow artifacts and creates no release. Without signing secrets the files are
+marked `_unsigned`. Do one before a release PR that changes the build.
+
+**CI** (`ci.yml`) runs the checks and builds an arm64 debug APK for every pull request and push to `master`. To try it,
+download `android-arm64-debug-apk` from the run (kept for 7 days) and install it with `adb install`. It installs next to a
+release build. The emulator check is not in CI: run it before a release or a change of UI or native code.
+
+**Android build** (`android-build.yml`) is shared by CI and releases. Only runs on `master` save the Gradle cache; pull requests
+and tags read it. Android's release-only lint is off (`checkReleaseBuilds = false`), because it downloaded its tool from
+Maven Central on every release and a rate limit there failed a build.
+
+### Signing secrets
+
+Set these under Settings → Secrets and variables → Actions. A release fails without the first four, because Android does not
+install an unsigned APK.
+
+| Secret | For |
 |---|---|
-| Android | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
-| Android CI debug APK | `ANDROID_DEBUG_KEYSTORE_BASE64` (keeps one debug key, so CI APKs update in place) |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Releases |
+| `ANDROID_DEBUG_KEYSTORE_BASE64` | Optional: one debug key for all CI builds, so they update in place |
 
-An unsigned Android APK cannot be installed, so a release fails without the Android secrets. To create a release keystore and store it (keep the `.jks` file and passwords somewhere
-safe and out of the repository; losing them means you can no longer update the app):
+Keep the `.jks` file and its passwords somewhere safe outside the repository. Without them you can never update the app again.
 
 ```bash
 keytool -genkeypair -v -keystore release.jks -alias release -keyalg RSA -keysize 4096 -validity 10000
@@ -319,52 +222,26 @@ gh secret set ANDROID_KEY_ALIAS --body release
 gh secret set ANDROID_KEY_PASSWORD
 ```
 
-The debug keystore must use Android's standard debug values (alias `androiddebugkey`,
-passwords `android`):
+The debug keystore must use Android's standard debug values:
 
 ```bash
 keytool -genkeypair -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 base64 -w0 debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_BASE64
 ```
 
-## Platform builds
-
-| Platform | Status |
-|---|---|
-| Android (APK, AAB) | arm64 release APK/AAB (unsigned) and x86_64 debug APK built in Docker; checked on the Android 17 emulator |
-
 ## Troubleshooting
 
-- **The dev server doesn't reload in Docker:** polling is enabled automatically through
-  `VITE_USE_POLLING`. Make sure you started it with `-Ports`.
-- **`version:patch` refuses to run:** read the `FAIL` line. Usually `[Unreleased]` in
-  `CHANGELOG.md` is empty, or the version files disagree (`bun run release:check` shows which).
-- **Which JDK:** the Android image and the release workflow use Temurin JDK 25, the current
-  LTS. Gradle 9.9 also runs on JDK 27, but the Tauri CLI (2.13.1) warns that Java 27 is too new,
-  and 27 is not an LTS release. To change it, update the `JDK_*` build args in
+- **The dev server does not reload in Docker:** start it with `-Ports`; polling is on by itself (`VITE_USE_POLLING`).
+- **`version:*` refuses to run:** read the `FAIL` line. Usually `[Unreleased]` is empty or the version files disagree.
+- **An APK does not install over an older one ("signatures do not match"):** it has another debug key. Run
+  `adb uninstall dev.vanam.fitvora.debug` first. CI makes a new key on every run unless `ANDROID_DEBUG_KEYSTORE_BASE64` is set;
+  local builds keep theirs in the `android-home` volume.
+- **The Android job fails with HTTP 429:** Maven Central limited the runner, and Gradle already retried. Re-run the failed job.
+- **Gradle wrapper "Connect timed out":** Java tries only the first address it resolves. Download `gradle-<version>-bin.zip` with
+  curl, check its `.sha256`, and put it in `/root/.gradle/wrapper/dists/…/<hash>/` in the `gradle-cache` volume.
+- **JDK:** stay on 25 (LTS); the Tauri CLI (2.13.1) warns about 27. Change the `JDK_*` build args in
   `docker/android.Dockerfile` and `JAVA_VERSION` in `android-build.yml` together.
-- **The Android job fails with "Received status code 429 from server: Too Many Requests":**
-  Maven Central rate-limited the runner. Gradle already retried; re-run the failed job
-  (Actions → the run → Re-run failed jobs). Once a run on `master` has saved the Gradle cache,
-  later runs download far less.
-- **A CI debug APK won't install ("signatures do not match"):** each CI run signs with a new
-  debug key unless the `ANDROID_DEBUG_KEYSTORE_BASE64` secret is set. Uninstall the previous
-  build with `adb uninstall dev.vanam.fitvora.debug`, or add the secret (see Releases).
-- **Gradle wrapper fails with "Connect timed out":** Java uses only the first address it
-  resolves, and on some networks one GitHub CDN address is unreachable. Download
-  `gradle-<version>-bin.zip` with curl, check it against the published `.sha256`, and place it
-  in the wrapper's folder under `/root/.gradle/wrapper/dists/…/<hash>/` in the `gradle-cache`
-  volume. The wrapper then skips the download.
-- **A debug APK won't install over an older one (signatures differ):** the debug keystore lives
-  in the `android-home` volume. If you deleted the volume, uninstall the old app with
-  `adb uninstall dev.vanam.fitvora.debug` first.
-- **TypeScript 7 appears after `bun update`:** keep `typescript` on `~6.0`. vue-tsc and
-  typescript-eslint do not support the TS 7 native compiler.
-- **"Something went wrong" toasts:** the full error and stack are in the log. In the app, open
-  `adb logcat` on Android; in a browser, open the developer console.
-- **"This section failed to load":** the page threw while rendering. The rest of the app keeps
-  working; "Try again" remounts the page. Check the log for the cause.
-- **The app reloaded by itself once:** a lazily loaded file was missing, usually stale files after
-  an update. It reloads at most once per version; if the problem persists, the page shows an
-  error instead.
-
+- **TypeScript 7 appears after `bun update`:** keep `~6.0`; vue-tsc and typescript-eslint do not support 7.
+- **"Something went wrong" or "This section failed to load":** the full error is in `adb logcat`, or in the browser console.
+- **The app reloaded by itself once:** a file was missing, usually a stale one after an update. It does so at most once per
+  version.

@@ -2,6 +2,9 @@
 @import 'tw-animate-css';
 @import './accents.css';
 
+/* The documentation website is not part of the app. */
+@source not '../../website';
+
 @custom-variant dark (&:is(.dark *));
 
 /*

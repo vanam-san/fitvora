@@ -35,6 +35,8 @@
       matches the commits since the last tag. Merging tags `vX.Y.Z` and starts the release; do
       not push the tag by hand.
 - [ ] Tests were added or updated for changed behaviour.
+- [ ] The website pages (`website/src/content/docs/`) match what people now see and do in the app, and
+      `./scripts/docker.ps1 -Website bun run build` passes; or nothing changed for them.
 - [ ] README, `CHANGELOG.md` (`[Unreleased]`) and affected `doc/` files are updated.
 - [ ] Only Bun was used for JavaScript tooling; no other lockfiles were added.
 - [ ] No secrets, keystores or credentials are included.

@@ -13,10 +13,10 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 > for the scope and decisions.
 
 <p>
-  <img src="docs/screenshots/phone-today.png" width="200" alt="The Today page with an overview of the week">
-  <img src="docs/screenshots/phone-progress.png" width="200" alt="The progress graph of an exercise">
-  <img src="docs/screenshots/phone-history.png" width="200" alt="The history calendar">
-  <img src="docs/screenshots/phone-your-data.png" width="200" alt="Backup, export and import in Settings">
+  <img src="website/src/assets/screenshots/phone-today.png" width="200" alt="The Today page with an overview of the week">
+  <img src="website/src/assets/screenshots/phone-progress.png" width="200" alt="The progress graph of an exercise">
+  <img src="website/src/assets/screenshots/phone-history.png" width="200" alt="The history calendar">
+  <img src="website/src/assets/screenshots/phone-your-data.png" width="200" alt="Backup, export and import in Settings">
 </p>
 
 ## Features
@@ -36,6 +36,8 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 - **Tools:** 1RM, set, plate, running pace, BMI, calorie, body fat and macro calculators.
 - **Your data:** a full backup and restore, and CSV and JSON export and import, through Android's file
   picker.
+
+The [website](https://vanam-san.github.io/fitvora/) has the user guide.
 
 ## Development
 
@@ -75,7 +77,8 @@ versioning and releases.
 
 ## Documentation
 
-- [User guide](docs/user-guide.md): how to use the app, backups, and the export and import files
+- [Website](https://vanam-san.github.io/fitvora/): how to use the app, backups, and the export and import
+  files. Its source is in [`website/`](website/).
 - [PROJECT_SHEET.md](PROJECT_SHEET.md): scope, decisions and delivery phases
 - [Architecture](doc/architecture.md), [technology stack](doc/tech-stack.md),
   [technical log](doc/technical-log.md) and [releases](doc/releases.md)

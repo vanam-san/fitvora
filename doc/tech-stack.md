@@ -18,7 +18,7 @@ shown as such.
 | Android Gradle Plugin | 9.5.2 | `src-tauri/gen/android/build.gradle.kts` |
 | Kotlin Gradle plugin | 2.2.10 | `src-tauri/gen/android/build.gradle.kts` |
 | Android SDK levels | compileSdk 37, targetSdk 37, minSdk 24 | `src-tauri/gen/android/app/build.gradle.kts` |
-| Docker Compose services | `dev`, `android`, `android-emulator` | `compose.yaml` |
+| Docker Compose services | `dev`, `android`, `android-emulator`, `website` (`oven/bun:1.4.5`) | `compose.yaml` |
 
 ## Frontend runtime dependencies (`package.json` → `bun.lock`)
 
@@ -65,6 +65,15 @@ shown as such.
 Also declared, without a version-specific role: `@eslint/js`, `@types/bun`, `@vue/tsconfig`,
 `globals`, `vue-eslint-parser` (see `package.json`).
 
+## Website dependencies (`website/package.json` → `website/bun.lock`)
+
+| Package | Constraint | Resolved |
+|---|---|---|
+| astro | ^7.5.3 | 7.5.3 |
+| @astrojs/starlight | ^0.43.4 | 0.43.4 |
+| sharp (image sizes at build time) | ^0.35.6 | 0.35.6 |
+| starlight-links-validator | ^0.27.2 | 0.27.2 |
+
 ## Rust crate `fitvora` (`src-tauri/Cargo.toml` → `Cargo.lock`)
 
 | Crate | Constraint | Resolved |
@@ -87,5 +96,4 @@ Also declared, without a version-specific role: `@eslint/js`, `@types/bun`, `@vu
 ## CI
 
 GitHub Actions workflows in `.github/workflows/` (`ci.yml`, `android-build.yml`,
-`release-tag.yml`, `release.yml`) use Bun only, with actions pinned to commit SHAs. They have
-not run for this repository yet: it has no remote.
+`release-tag.yml`, `release.yml`, `website.yml`) use Bun only, with actions pinned to commit SHAs.
