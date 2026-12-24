@@ -10,9 +10,13 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — fix(settings): name the right settings in the backup note
+## Uncommitted — chore(release): v1.1.1
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `VERSION` and its mirrors, `CHANGELOG.md`, with `bun run version:auto`; `README.md`, `doc/{releases,technical-log}.md`.
+
+## d3e3e0d — fix(settings): name the right settings in the backup note
 
 - `M` `src/pages/settings/DataSettings.vue`, `CHANGELOG.md`: the note named a text size setting, which never existed; it is the
   corner radius that is not in a backup.

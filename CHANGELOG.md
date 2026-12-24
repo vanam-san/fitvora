@@ -10,6 +10,8 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-24
+
 ### Fixed
 
 - The backup note in Settings names the right settings that are not in a backup.
