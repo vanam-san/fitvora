@@ -39,7 +39,7 @@ onMounted(async () => {
           <Button :disabled="!native || busy" @click="run('Backup', saveBackup)">Back up</Button>
           <Button variant="outline" :disabled="!native || busy" @click="run('Restore', () => restoreBackup(confirm))">Restore a backup</Button>
         </div>
-        <p class="text-muted-foreground text-sm">The file is not encrypted: anyone who has it can read it. Theme, accent colour and text size are not in it.</p>
+        <p class="text-muted-foreground text-sm">The file is not encrypted: anyone who has it can read it. Theme, accent colour and corner radius are not in it.</p>
       </CardContent>
     </Card>
 

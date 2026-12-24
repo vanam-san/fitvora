@@ -10,9 +10,15 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — docs: add a documentation website and merge docs into doc
+## Uncommitted — fix(settings): name the right settings in the backup note
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `src/pages/settings/DataSettings.vue`, `CHANGELOG.md`: the note named a text size setting, which never existed; it is the
+  corner radius that is not in a backup.
+- `M` `website/src/assets/screenshots/phone-your-data.png` (taken again), `doc/technical-log.md`.
+
+## 881d45f — docs: add a documentation website and merge docs into doc
 
 - `A` `website/**`: an Astro Starlight site with its own `bun.lock`, the user guide split into pages, new app screenshots and
   optional Umami analytics.
