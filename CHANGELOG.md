@@ -10,6 +10,10 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Fixed
+
+- The backup note in Settings names the right settings that are not in a backup.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
@@ -39,7 +43,7 @@ projects' histories are in their own changelogs.
 
 - Fitvora for Android phones and tablets, with the dumbbell app icon (also as a themed icon on
   Android 13 and later).
-- Settings for start page, motion, deletion prompts, theme, accent colour and text size, kept on
+- Settings for start page, motion, deletion prompts, theme, accent colour and corner radius, kept on
   the phone.
 - First-run setup for units, theme and rest between sets; it can be skipped.
 - Kilograms or pounds and kilometres or miles, changeable at any time in Settings.
