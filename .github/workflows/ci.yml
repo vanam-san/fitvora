@@ -53,12 +53,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The host build of the crate links the WebView libraries, so they are needed for clippy
       # and the tests even though only Android is shipped.
+      # A download can hang without an error, so it has a time limit and is tried three times. It
+      # normally takes half a minute. Only the download is stopped, never an installation.
       - name: Install Linux prerequisites
+        timeout-minutes: 12
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential file pkg-config libssl-dev libwebkit2gtk-4.1-dev libgtk-3-dev \
-            librsvg2-dev libxdo-dev
+          packages=(build-essential file pkg-config libssl-dev libwebkit2gtk-4.1-dev libgtk-3-dev
+            librsvg2-dev libxdo-dev)
+          for try in 1 2 3; do
+            if sudo timeout -k 10 60 apt-get update &&
+              sudo timeout -k 10 120 apt-get install -y --no-install-recommends --download-only "${packages[@]}"; then
+              break
+            fi
+            if [ "$try" = 3 ]; then
+              echo "::error::The Linux packages could not be downloaded."
+              exit 1
+            fi
+            echo "::warning::Download $try of the Linux packages failed or hung; trying again."
+            sleep 5
+          done
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
