@@ -103,7 +103,8 @@ async function remove() {
         <div v-else class="page-columns">
           <DashboardCardView v-for="(card, i) in current.cards" :key="`${current.id}-${card.id}`" :card="card" :class="card.size === 'wide' && 'md:col-span-2'">
             <template v-if="editing" #actions>
-              <div class="-my-2 -mr-2 flex shrink-0">
+              <!-- A row of its own, so that a long title keeps its width. -->
+              <div class="-mr-2 flex basis-full justify-end">
                 <Button variant="ghost" size="icon" class="size-11" :disabled="busy || i === 0" aria-label="Move card up" @click="saveCards(moved(current.cards, i, -1))"><ArrowUpIcon /></Button>
                 <Button variant="ghost" size="icon" class="size-11" :disabled="busy || i === current.cards.length - 1" aria-label="Move card down" @click="saveCards(moved(current.cards, i, 1))"><ArrowDownIcon /></Button>
                 <Button variant="ghost" size="icon" class="size-11" aria-label="Change card" @click="openCard(card)"><SlidersHorizontalIcon /></Button>

@@ -87,19 +87,20 @@ describe('chart', () => {
 
   it('keeps the goal line in view', () => {
     const points = chartPoints(entries, 'all', TODAY)
-    const { yAxis, series } = measurementChart(points, 70, kg, { muted: '#888', border: '#ddd' }) as unknown as {
+    const { yAxis, series } = measurementChart(points, 70, kg, { muted: '#888', border: '#ddd', background: '#fff' }) as unknown as {
       yAxis: { min: number; max: number }
-      series: { data: unknown[]; markLine?: { data: unknown[] } }[]
+      series: { data: unknown[]; markLine?: { data: unknown[]; label: { backgroundColor: string } } }[]
     }
     expect(yAxis.min).toBeLessThanOrEqual(70)
     expect(yAxis.max).toBeGreaterThanOrEqual(84)
     expect(series[0]!.markLine!.data).toEqual([{ yAxis: 70 }])
+    expect(series[0]!.markLine!.label.backgroundColor).toBe('#fff')
     expect(series[0]!.data).toHaveLength(3)
   })
 
   it('has room around a single value, and escapes the unit in the tooltip', () => {
     const odd = measureText('<b>', 'kg', 'en-US')
-    const { yAxis, series, tooltip } = measurementChart([{ date: TODAY, value: 0 }], null, odd, { muted: '#888', border: '#ddd' }) as unknown as {
+    const { yAxis, series, tooltip } = measurementChart([{ date: TODAY, value: 0 }], null, odd, { muted: '#888', border: '#ddd', background: '#fff' }) as unknown as {
       yAxis: { min: number; max: number }
       series: { markLine?: unknown }[]
       tooltip: { formatter: (p: unknown) => string }

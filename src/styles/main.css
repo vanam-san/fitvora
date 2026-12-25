@@ -155,6 +155,8 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: 'cv11', 'ss01';
     overscroll-behavior: none;
+    /* Names are typed by the user: a word longer than its line is broken. */
+    overflow-wrap: break-word;
   }
   /* Smooth theme transitions, disabled for users who prefer reduced motion. */
   @media (prefers-reduced-motion: no-preference) {

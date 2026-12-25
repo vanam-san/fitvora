@@ -15,7 +15,7 @@ const full = computed(() => `${props.label} (${text.value.unit})`)
 
 <template>
   <div class="min-w-0 space-y-1.5">
-    <Label :for="id">{{ full }}</Label>
+    <Label :for="id" class="leading-snug wrap-anywhere">{{ full }}</Label>
     <SetField :id="id" v-model="model" :label="full" :format="text.format" :parse="text.parse" inputmode="decimal" placeholder="–" />
   </div>
 </template>

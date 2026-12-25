@@ -23,7 +23,7 @@ useEventListener(document, 'visibilitychange', () => {
 
 <template>
   <article class="bg-card border-y py-4 max-sm:-mx-4 sm:rounded-lg sm:border" :aria-label="title">
-    <header class="flex items-start gap-2 px-4">
+    <header class="flex flex-wrap items-start gap-2 px-4">
       <RouterLink :to="link" class="focus-visible:ring-ring/50 -my-2 flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-md outline-none focus-visible:ring-[3px]">
         <span class="min-w-0">
           <span class="block font-medium break-words">{{ title }}</span>
@@ -33,7 +33,7 @@ useEventListener(document, 'visibilitychange', () => {
         </span>
         <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
       </RouterLink>
-      <p v-if="content?.type === 'chart' && content.headline" class="shrink-0 text-lg font-semibold tabular-nums">{{ content.headline }}</p>
+      <p v-if="content?.type === 'chart' && content.headline" class="max-w-1/2 shrink-0 text-right text-lg font-semibold tabular-nums">{{ content.headline }}</p>
       <slot name="actions" />
     </header>
     <div v-if="error" role="alert" class="mt-3 flex items-center gap-3 px-4 text-sm">

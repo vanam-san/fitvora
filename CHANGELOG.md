@@ -10,6 +10,14 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Fixed
+
+- The popup of a chart stays below the navigation bar, dialogs and the menu, and closes when you tap
+  elsewhere or scroll.
+- Long names, units and totals wrap or shrink to fit in Goals, Exercises, Body, Statistics, lists and dialogs.
+- The buttons for changing a dashboard have their own row, so they stay on the screen next to long titles.
+- The goal label in charts can be read in front of bars.
+
 ## [1.1.1] - 2026-12-24
 
 ### Fixed

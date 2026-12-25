@@ -95,7 +95,7 @@ async function remove(entry: Measurement) {
                     <span class="block">{{ formatDate(dayToDate(e.date)) }}</span>
                     <span v-if="e.notes" class="text-muted-foreground block break-words">{{ e.notes }}</span>
                   </span>
-                  <span class="shrink-0 font-medium tabular-nums">{{ text.text(e.value) }}</span>
+                  <span class="max-w-2/5 shrink-0 text-right font-medium tabular-nums">{{ text.text(e.value) }}</span>
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
                       <Button variant="ghost" size="icon" class="size-12 shrink-0" :aria-label="`Actions for ${text.text(e.value)} on ${formatDate(dayToDate(e.date))}`"><EllipsisVerticalIcon /></Button>
