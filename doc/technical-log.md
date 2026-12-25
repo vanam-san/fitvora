@@ -10,9 +10,13 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — ci: stop hanging package downloads and check the current APK
+## Uncommitted — chore(release): v1.1.2
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `VERSION` and its mirrors, `CHANGELOG.md`, with `bun run version:auto`; `README.md`, `doc/{releases,technical-log}.md`.
+
+## 196a9c6 — ci: stop hanging package downloads and check the current APK
 
 - `M` `.github/workflows/ci.yml`: the download of the Linux packages has a time limit and is tried three times.
 - `A` `scripts/lib/debug-apk.ts`, `src/__tests__/debug-apk.test.ts`; `M` `scripts/emulator-check.ts`, `doc/development.md`: the
