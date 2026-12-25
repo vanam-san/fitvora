@@ -10,6 +10,8 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-25
+
 ### Fixed
 
 - The popup of a chart stays below the navigation bar, dialogs and the menu, and closes when you tap
