@@ -66,7 +66,7 @@ function log(type: MeasurementType) {
                 <span class="text-muted-foreground block">{{ r.when }}</span>
                 <span v-if="r.goal" class="text-muted-foreground block">{{ r.goal }}</span>
               </span>
-              <span v-if="r.value" class="shrink-0 font-medium tabular-nums">{{ r.value }}</span>
+              <span v-if="r.value" class="max-w-2/5 shrink-0 text-right font-medium tabular-nums">{{ r.value }}</span>
               <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
             </RouterLink>
             <Button variant="ghost" size="icon" class="size-12 shrink-0" :aria-label="`Log ${r.type.name}`" @click="log(r.type)"><PlusIcon /></Button>

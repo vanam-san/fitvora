@@ -10,7 +10,7 @@ beforeEach(() => setActivePinia(createPinia()))
 
 const metric = { weightUnit: 'kg', distanceUnit: 'km', locale: 'en-US' } as const
 const imperial = { weightUnit: 'lb', distanceUnit: 'mi', locale: 'en-US' } as const
-const colours = { muted: '#888', border: '#ddd' }
+const colours = { muted: '#888', border: '#ddd', background: '#fff' }
 const set = (workoutId: number, date: string, s: Partial<ProgressSet>): ProgressSet => ({ workoutId, date, weightKg: null, reps: null, distanceM: null, durationSeconds: null, ...s })
 const lift = (workoutId: number, date: string, weightKg: number, reps: number) => set(workoutId, date, { weightKg, reps })
 const best = (value: number, date = '2027-01-01') => ({ value, date, workoutId: 1 })

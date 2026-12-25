@@ -5,7 +5,7 @@ import { formatDate } from '@/lib/format'
 
 /** Options for the two chart forms of the app: a value over time, and totals side by side. */
 
-export type ChartColours = Pick<ChartTheme, 'muted' | 'border'>
+export type ChartColours = Pick<ChartTheme, 'muted' | 'border' | 'background'>
 
 export interface ChartPoint {
   date: string
@@ -67,7 +67,8 @@ const goalLine = (target: number | null, t: ChartText, colours: ChartColours) =>
           silent: true,
           symbol: 'none',
           lineStyle: { type: 'dashed' as const, width: 1, color: colours.muted },
-          label: { position: 'insideStartTop' as const, color: colours.muted, formatter: () => `Goal ${t.text(target)}` },
+          // On a background of its own, to be readable in front of bars.
+          label: { position: 'insideStartTop' as const, color: colours.muted, backgroundColor: colours.background, padding: [2, 4], borderRadius: 4, formatter: () => `Goal ${t.text(target)}` },
           data: [{ yAxis: t.shown(target) }],
         },
       }

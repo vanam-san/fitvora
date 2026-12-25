@@ -6,7 +6,7 @@ defineProps<{ label: string; text: string; percent: number }>()
 </script>
 
 <template>
-  <div class="space-y-1.5 text-sm">
+  <div class="min-w-0 space-y-1.5 text-sm">
     <p class="flex flex-wrap justify-between gap-x-3">
       <span class="min-w-0 break-words">{{ label }}</span>
       <span class="text-muted-foreground tabular-nums">{{ text }}</span>

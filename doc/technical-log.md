@@ -10,9 +10,19 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — chore(release): v1.1.1
+## Uncommitted — fix(ui): keep chart popups and long names in their place
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `src/components/charts/EChart.vue`: the chart is isolated, so its popup stays below the navigation bar and dialogs; a tap
+  elsewhere and scrolling, also a swipe on the chart, close it. `A` `src/__tests__/chart-popup.test.ts`.
+- `M` `src/lib/charts.ts`: the goal label has a background; `M` `src/__tests__/{body,insights}.test.ts`.
+- `M` `src/styles/main.css` (long words break), `src/components/ui/{alert-dialog,dialog,select}/*`,
+  `src/components/{body/MeasureField,dashboard/DashboardCard,goals/GoalProgress,shared/StatCard}.vue`,
+  `src/pages/{body/BodyPage,body/MeasurementPage,dashboard/DashboardPage}.vue`: long names, units and totals fit.
+- `M` `CHANGELOG.md`, `doc/technical-log.md`.
+
+## eed1fee — chore(release): v1.1.1
 
 - `M` `VERSION` and its mirrors, `CHANGELOG.md`, with `bun run version:auto`; `README.md`, `doc/{releases,technical-log}.md`.
 

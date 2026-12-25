@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
 import type { EChartsOption } from 'echarts'
 import { init } from 'echarts/core'
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import VChart from 'vue-echarts'
 import '@/lib/echarts'
 import type { ChartTheme } from '@/composables/useChartTheme'
@@ -18,6 +19,35 @@ const props = withDefaults(
 )
 
 const chart = ref<InstanceType<typeof VChart>>()
+const box = useTemplateRef<HTMLElement>('box')
+
+/**
+ * ECharts gives its popup a z-index above the navigation bar and dialogs, so the chart is isolated.
+ * A tap leaves the popup open: a tap elsewhere and scrolling close it.
+ */
+let touched = false
+function closePopup() {
+  if (!touched) return
+  touched = false
+  chart.value?.dispatchAction({ type: 'hideTip' })
+  chart.value?.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' })
+}
+/**
+ * Android goes on sending touches to the chart after it took a swipe for scrolling
+ * (`pointercancel`); ECharts would open the popup again.
+ */
+let swiped = false
+function press() {
+  touched = true
+  swiped = false
+}
+function swipe() {
+  closePopup()
+  swiped = true
+}
+const keepFromChart = (e: Event) => swiped && e.stopPropagation()
+useEventListener(document, 'pointerdown', (e) => box.value?.contains(e.target as Node) || closePopup(), { capture: true, passive: true })
+useEventListener(document, 'scroll', closePopup, { capture: true, passive: true })
 
 /** Base styling from design tokens; the caller's option wins on conflicts. */
 const merged = computed<EChartsOption>(() => {
@@ -75,7 +105,18 @@ defineExpose({ exportPng, exportSvg })
 </script>
 
 <template>
-  <div role="img" :aria-label="label" class="w-full" :style="{ height }">
+  <div
+    ref="box"
+    role="img"
+    :aria-label="label"
+    class="isolate w-full"
+    :style="{ height }"
+    @pointerdown="press"
+    @pointermove="touched = true"
+    @pointercancel="swipe"
+    @touchmove.capture.passive="keepFromChart"
+    @touchend.capture="keepFromChart"
+  >
     <VChart ref="chart" :option="merged" autoresize :update-options="{ notMerge: true }" class="size-full" />
   </div>
 </template>
