@@ -10,9 +10,16 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — fix(ui): keep chart popups and long names in their place
+## Uncommitted — ci: stop hanging package downloads and check the current APK
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `.github/workflows/ci.yml`: the download of the Linux packages has a time limit and is tried three times.
+- `A` `scripts/lib/debug-apk.ts`, `src/__tests__/debug-apk.test.ts`; `M` `scripts/emulator-check.ts`, `doc/development.md`: the
+  emulator check installs the debug APK of this `VERSION`, not the first one in `dist-artifacts/`.
+- `M` `doc/technical-log.md`.
+
+## 5ae5b31 — fix(ui): keep chart popups and long names in their place
 
 - `M` `src/components/charts/EChart.vue`: the chart is isolated, so its popup stays below the navigation bar and dialogs; a tap
   elsewhere and scrolling, also a swipe on the chart, close it. `A` `src/__tests__/chart-popup.test.ts`.

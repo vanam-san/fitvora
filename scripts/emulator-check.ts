@@ -4,8 +4,8 @@
  *   ./scripts/docker.ps1 -Android bun run build:android:debug
  *   ./scripts/docker.ps1 -Emulator bun run emulator:check
  *
- * It starts the emulator if none is running, installs the debug APK from dist-artifacts/ (or
- * `--apk <file>`), clears the app's data and goes through first-run setup. Then, in parts that can
+ * It starts the emulator if none is running, installs the debug APK of this
+ * VERSION from dist-artifacts/ (or `--apk <file>`), clears the app's data and goes through first-run setup. Then, in parts that can
  * run alone, for example `--only files` or `--only pages,axe --size tablet`:
  *
  * `--routes /tools,/steps` is the quick check while working: `pages` and `axe` for only those pages and
@@ -25,13 +25,14 @@
  * stops with an error, Android's log is there too.
  */
 import { $ } from 'bun'
-import { mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { App, screenshot, sh, sleep, waitForBoot } from './lib/android-devtools'
 import { allRoutes, pickRoutes } from './lib/check-routes'
+import { pickDebugApk } from './lib/debug-apk'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const OUT = join(ROOT, 'test-results', 'emulator-check')
@@ -84,9 +85,8 @@ async function startEmulator(): Promise<void> {
 
 function findApk(): string {
   const dir = join(ROOT, 'dist-artifacts')
-  const apk = readdirSync(dir).find((f) => /_(x86_64|universal)_debug\.apk$/.test(f))
-  if (!apk) throw new Error('no x86_64 debug APK in dist-artifacts/: run `bun run build:android:debug` first')
-  return join(dir, apk)
+  const version = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim()
+  return join(dir, pickDebugApk(existsSync(dir) ? readdirSync(dir) : [], version))
 }
 
 /** Click the button with exactly this text, once it is there and enabled. */
@@ -452,11 +452,15 @@ async function main(): Promise<number> {
   const sizes = SIZES.filter((s) => !values.size || s.name === values.size)
   if (!sizes.length) throw new Error(`unknown size ${values.size}; use phone or tablet`)
 
+  // Before the emulator starts, which takes minutes.
+  const apk = values.apk ?? findApk()
+  console.log(`checking ${apk}`)
+
   await startEmulator()
   await waitForBoot()
   if ((await sh('getprop ro.boot.qemu')) !== '1') throw new Error('this check clears the app’s data and runs only on an emulator')
   console.log(`the device is ready; its storage:\n${await sh('df -h /data')}`)
-  await $`adb install -r -g ${values.apk ?? findApk()}`.quiet()
+  await $`adb install -r -g ${apk}`.quiet()
   await sh('settings put system screen_off_timeout 1800000')
   await sh('input keyevent KEYCODE_WAKEUP')
   await sh('wm dismiss-keyguard')

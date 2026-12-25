@@ -71,7 +71,7 @@ release builds.
   the app is served from inside the APK and makes no network calls. Debug builds keep `INTERNET`
   for `tauri android dev`.
 - **Emulator check:** `bun run emulator:check` (`scripts/emulator-check.ts`) starts the emulator if
-  none is running, installs the x86_64 debug APK from `dist-artifacts/`, clears the app and goes
+  none is running, installs the x86_64 debug APK of this `VERSION` from `dist-artifacts/`, clears the app and goes
   through first-run setup. It has four parts; `--only files` or `--only pages,axe` runs some of them:
   - `pages`: every route at phone and tablet size renders, fits and logs no errors.
   - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, in light and dark. Serious and
