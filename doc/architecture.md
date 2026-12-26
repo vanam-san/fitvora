@@ -80,6 +80,8 @@ This page has what the code does not explain by itself: the rules and the reason
 - **Weight check-in:** the question in the app needs no notification permission. It is not asked during a workout,
   over another dialog, or on a day it was put off.
 - **Planned days** in History are shown from today on only, because the plan keeps no earlier versions.
+- **Steps in the History calendar** come from the steps store and are compared with the current step goal, also on past
+  days. They load apart from the workouts, which are shown without them when they fail; a workout filter hides them.
 - **Worked out, not stored:** estimated 1RMs (from sets of 1 to 15 reps; the formula is a setting), the weeks of
   statistics (the first weekday is a setting), BMI and daily calories. Volume is added up within one workout, and food is
   averaged over the days that have any.

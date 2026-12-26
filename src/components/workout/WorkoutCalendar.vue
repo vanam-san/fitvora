@@ -14,16 +14,28 @@ import {
   CalendarHeadCell,
 } from '@/components/ui/calendar'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { useStatTexts } from '@/composables/useStatTexts'
 import { dayToDate, fromDateValue, localDay, toCalendarDate } from '@/lib/dates'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatNumber } from '@/lib/format'
 import { useSettingsStore } from '@/stores/settings'
 import type { PlanDate, WorkoutSummary } from '@/types/training'
 
-/** A month of workouts: a filled dot for each one done, an outlined dot for each one still to do. */
-const props = defineProps<{ today: string; workouts: WorkoutSummary[]; planDays: PlanDate[] }>()
+/**
+ * A month of workouts: a filled dot for each one done, an outlined dot for each one still to do.
+ * The steps of a day stand under its number, bold when they reached the goal.
+ */
+const props = defineProps<{
+  today: string
+  workouts: WorkoutSummary[]
+  planDays: PlanDate[]
+  /** Steps by day; days without any are left out. */
+  steps: ReadonlyMap<string, number>
+  stepGoal: number | null
+}>()
 /** The chosen day, `YYYY-MM-DD`. Its month is the one shown. */
 const day = defineModel<string>('day', { required: true })
 const prefs = useSettingsStore()
+const texts = useStatTexts()
 
 const MAX_DOTS = 3
 const selected = computed(() => toCalendarDate(dayToDate(day.value)))
@@ -61,13 +73,19 @@ const marks = computed(() => {
 })
 const marksOn = (date: DateValue) => marks.value.get(date.toString()) ?? []
 
+const stepsOn = (date: DateValue) => props.steps.get(date.toString()) ?? 0
+const reached = (date: DateValue) => props.stepGoal !== null && stepsOn(date) >= props.stepGoal
+
 function label(date: DateValue) {
   const all = marksOn(date)
   const done = all.filter((m) => m.done).length
+  const steps = stepsOn(date)
   const facts = [
     formatDate(fromDateValue(date), { dateStyle: 'full' }),
     done && `${done} ${done === 1 ? 'workout' : 'workouts'}`,
     all.length > done && `${all.length - done} planned`,
+    steps > 0 && texts.steps.text(steps),
+    steps > 0 && reached(date) && 'step goal reached',
   ]
   return facts.filter(Boolean).join(', ')
 }
@@ -107,8 +125,14 @@ function label(date: DateValue) {
       <CalendarGridBody>
         <CalendarGridRow v-for="(week, i) in m.rows" :key="i">
           <CalendarCell v-for="date in week" :key="date.toString()" :date="date" class="min-w-0">
-            <CalendarCellTrigger :day="date" :month="m.value" :aria-label="label(date)" class="h-12 w-full flex-col gap-1">
-              <span>{{ date.day }}</span>
+            <CalendarCellTrigger :day="date" :month="m.value" :aria-label="label(date)" class="group/day h-14 w-full flex-col gap-1">
+              <span class="leading-none">{{ date.day }}</span>
+              <span
+                class="h-2.5 text-[0.625rem] leading-none tabular-nums group-data-[selected]/day:text-current"
+                :class="reached(date) ? 'text-primary font-bold' : 'text-muted-foreground'"
+                data-steps
+                aria-hidden="true"
+              >{{ stepsOn(date) ? formatNumber(stepsOn(date), true) : '' }}</span>
               <span class="flex h-2 items-center gap-0.5" aria-hidden="true">
                 <!-- The ring keeps a dot visible on the chosen day. -->
                 <span
