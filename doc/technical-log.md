@@ -10,9 +10,13 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — feat(history): show daily steps in the calendar
+## Uncommitted — chore(release): v1.2.0
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `VERSION` and its mirrors, `CHANGELOG.md`, with `bun run version:auto`; `README.md`, `doc/{releases,technical-log}.md`.
+
+## 1035f6c — feat(history): show daily steps in the calendar
 
 - `M` `src/components/workout/WorkoutCalendar.vue`, `src/pages/history/HistoryPage.vue`: steps on each day, bold when they
   reached the goal, and a row with the steps of the chosen day.
