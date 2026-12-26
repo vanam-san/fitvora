@@ -11,6 +11,7 @@ Counting goes on when the app is closed, and starts again after the phone restar
 - **Pause** it for a while, or until you resume it. Steps you take meanwhile are not counted.
 - **Daily goal:** you get a notification when you reach it, and see how many days in a row you did.
 - **Charts** show your steps by hour, day, week, month and year.
+- **Calendar:** [History](/fitvora/training/history/) shows the steps of each day next to your workouts.
 - **Correct a day** if a number is wrong, or to enter steps by hand on a phone without a step sensor.
 
 ![Steps by day for a week, with the daily goal](../../../assets/screenshots/phone-steps.png)

@@ -10,6 +10,11 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Added
+
+- The calendar in History shows your steps on each day and marks the days that reached your step goal; tap the steps
+  of a day to see them by hour.
+
 ## [1.1.2] - 2026-12-25
 
 ### Fixed

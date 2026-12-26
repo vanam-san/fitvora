@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, FootprintsIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import ChartTable from '@/components/charts/ChartTable.vue'
 import EChart from '@/components/charts/EChart.vue'
 import ChoiceGroup from '@/components/forms/ChoiceGroup.vue'
@@ -16,6 +17,7 @@ import { useStepSession } from '@/composables/useStepSession'
 import { barChart } from '@/lib/charts'
 import { addDays, dayToDate } from '@/lib/dates'
 import { formatDate, formatDay, formatNumber } from '@/lib/format'
+import { parseDay } from '@/lib/history'
 import { buckets, perBucket, periodRange, periodText } from '@/lib/statistics'
 import { averageSteps, milestones } from '@/lib/steps'
 import { db } from '@/services/db'
@@ -40,8 +42,11 @@ const texts = useStatTexts()
 const { run } = useNativeAction()
 useStepSession({ live: true })
 
-const period = ref<Period>('week')
-const day = ref(store.today)
+/** A link can open one day, such as from the calendar in History. */
+const linked = parseDay(useRoute().query.day)
+const asked = linked !== null && linked <= store.today ? linked : null
+const period = ref<Period>(asked ? 'day' : 'week')
+const day = ref(asked ?? store.today)
 const range = computed(() => (period.value === 'day' ? { from: day.value, to: day.value } : periodRange(period.value, day.value, prefs.settings.weekStartsOn)))
 const title = computed(() => (period.value === 'day' ? formatDate(dayToDate(day.value), { dateStyle: 'full' }) : periodText(period.value, range.value)))
 const step = (by: 1 | -1) => (day.value = period.value === 'day' ? addDays(day.value, by) : periodRange(period.value, day.value, prefs.settings.weekStartsOn, by).from)

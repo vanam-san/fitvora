@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDaysIcon, CalendarRangeIcon, ChevronRightIcon, ListFilterIcon, ListIcon, XIcon } from '@lucide/vue'
+import { CalendarDaysIcon, CalendarRangeIcon, ChevronRightIcon, FootprintsIcon, ListFilterIcon, ListIcon, XIcon } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
@@ -14,12 +14,15 @@ import WorkoutCalendar from '@/components/workout/WorkoutCalendar.vue'
 import WorkoutList from '@/components/workout/WorkoutList.vue'
 import { useLoader } from '@/composables/useLoader'
 import { useNativeAction } from '@/composables/useNativeAction'
+import { useStatTexts } from '@/composables/useStatTexts'
 import { dayToDate, localDay } from '@/lib/dates'
 import { formatDate } from '@/lib/format'
 import { daysBetween, groupByMonth, monthGrid, openPlanDays, parseDay } from '@/lib/history'
 import { db } from '@/services/db'
 import { useExercisesStore } from '@/stores/exercises'
+import { useGoalsStore } from '@/stores/goals'
 import { useSettingsStore } from '@/stores/settings'
+import { useStepsStore } from '@/stores/steps'
 import type { HistoryFilter, HistoryPage, PlanDate, WorkoutSummary } from '@/types/training'
 
 /** Past and planned workouts. What is shown is kept in the query, so going back restores it. */
@@ -27,6 +30,9 @@ const route = useRoute()
 const router = useRouter()
 const prefs = useSettingsStore()
 const library = useExercisesStore()
+const counter = useStepsStore()
+const goals = useGoalsStore()
+const texts = useStatTexts()
 const { busy, run } = useNativeAction()
 
 const today = ref(localDay())
@@ -98,6 +104,9 @@ const { status, error, load } = useLoader(async () => {
 watch(wanted, load)
 onMounted(() => {
   void library.load()
+  // Without them the workouts are still shown.
+  void counter.sync()
+  void goals.load()
   void load()
 })
 // The day may have changed while the app was in the background.
@@ -115,6 +124,10 @@ const more = () =>
 
 const onDay = computed(() => workouts.value.filter((w) => w.date === day.value))
 const planOnDay = computed(() => plan.value.find((d) => d.date === day.value))
+/** A filter is about workouts, so it leaves the steps out, like the weekly plan. */
+const steps = computed(() => new Map(filtered.value ? [] : counter.days.filter((d) => d.steps > 0).map((d) => [d.date, d.steps] as const)))
+const stepGoal = computed(() => goals.targets.stepsPerDay)
+const stepsOnDay = computed(() => steps.value.get(day.value) ?? 0)
 const months = computed(() => groupByMonth(list.value.finished))
 const monthName = (month: string) => formatDate(dayToDate(`${month}-01`), { month: 'long', year: 'numeric' })
 </script>
@@ -133,7 +146,7 @@ const monthName = (month: string) => formatDate(dayToDate(`${month}-01`), { mont
       </div>
 
       <div v-if="view === 'month'" class="page-columns">
-        <WorkoutCalendar v-model:day="day" :today="today" :workouts="workouts" :plan-days="plan" />
+        <WorkoutCalendar v-model:day="day" :today="today" :workouts="workouts" :plan-days="plan" :steps="steps" :step-goal="stepGoal" />
         <section aria-labelledby="day-heading" class="space-y-2">
           <h2 id="day-heading" class="text-sm font-medium" aria-live="polite">{{ formatDate(dayToDate(day), { dateStyle: 'full' }) }}</h2>
           <WorkoutList v-if="onDay.length" :workouts="onDay" one-day />
@@ -152,6 +165,18 @@ const monthName = (month: string) => formatDate(dayToDate(`${month}-01`), { mont
           <p v-if="!onDay.length && !planOnDay" class="text-muted-foreground text-sm">
             {{ filtered ? 'No matching workouts on this day.' : 'No workouts on this day.' }}
           </p>
+          <RouterLink
+            v-if="stepsOnDay"
+            :to="{ path: '/steps', query: { day } }"
+            class="hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 items-center gap-3 rounded-lg border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
+          >
+            <FootprintsIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+            <span class="min-w-0 flex-1">
+              <span class="block font-medium break-words">{{ texts.steps.text(stepsOnDay) }}</span>
+              <span v-if="stepGoal !== null && stepsOnDay >= stepGoal" class="text-muted-foreground block">Goal reached</span>
+            </span>
+            <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+          </RouterLink>
         </section>
       </div>
 

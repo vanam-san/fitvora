@@ -46,7 +46,7 @@ delivered shows an "In development — Phase N" page.
 |---|---|---|
 | Today | Today's planned workout, live logging, rest timer, workout summary; an overview of the week, food and weight (Phase 9) | 4, 9 |
 | Dashboard | One or more dashboards the user puts together from cards: charts, totals, goals and records from every section, each with its own period, width and place | 11 |
-| History | Month and list views of past and planned workouts; copy, move, reorder and share | 5 |
+| History | Month and list views of past and planned workouts, with daily steps in the month view (Phase 11); copy, move, reorder and share | 5, 11 |
 | Progress | Graphs (estimated 1RM, heaviest weight, volume, reps, distance, time, pace), records for each rep count, exercise goals | 9 |
 | Body | Weight, body fat and custom measurements with goals and charts; weight check-in reminder; BMI and daily calories (Phase 11) | 8, 11 |
 | Steps | Background step counter with pause, daily goal, streaks, distance, walking calories, milestones and charts by hour, day, week, month and year; days can be corrected by hand | 11 |

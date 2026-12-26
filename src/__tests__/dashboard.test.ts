@@ -180,6 +180,18 @@ describe('Steps', () => {
     expect(w.findAll('details tbody tr')).toHaveLength(2)
   })
 
+  it('opens on the day of a link', async () => {
+    const { w } = await open('/steps?day=2027-01-11')
+    expect(ran('steps_hours')[0]).toEqual({ day: '2027-01-11' })
+    expect(w.text()).toContain('Monday, January 11, 2027')
+  })
+
+  it.each(['2027-01-14', '2027-02-30', 'x'])('opens on this week for the day %s', async (day) => {
+    const { w } = await open(`/steps?day=${day}`)
+    expect(ran('steps_hours')).toEqual([])
+    expect(w.findAll('[role=radio]').find((r) => r.attributes('aria-checked') === 'true')!.text()).toBe('Week')
+  })
+
   it('pauses for a while', async () => {
     const { button, page } = await open('/steps')
     await button('Pause').trigger('click')

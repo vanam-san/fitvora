@@ -9,11 +9,13 @@ import { buildRoutes } from '@/router/routes'
 import { __resetStorageForTests } from '@/services/storage'
 import { useSettingsStore } from '@/stores/settings'
 import type { HistoryPage, PlanDate, WorkoutSummary } from '@/types/training'
+import { NO_STEPS } from './ipcDefaults'
 import { chooseOption } from './selectHelpers'
 
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
 
 const TODAY = '2027-01-13'
+const goals = (stepsPerDay: number | null) => ({ exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null, stepsPerDay } })
 const summary = (id: number, date: string, change: Partial<WorkoutSummary> = {}): WorkoutSummary => ({
   id, name: `Workout ${id}`, routineId: null, date, status: 'completed', elapsedMs: 60_000, exerciseCount: 1, setCount: 3, colour: '#ef4444', ...change,
 })
@@ -81,6 +83,8 @@ beforeEach(() => {
   visibility = 'visible'
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
   replies = {
+    ...NO_STEPS,
+    goal_list: goals(8000),
     exercise_library: {
       categories: [{ id: 2, name: 'Chest', colour: '#ef4444' }],
       exercises: [{ id: 7, name: 'Bench', categoryId: 2, exerciseType: 'weight_reps', primaryMuscle: '', secondaryMuscles: '', equipment: '', instructions: '', favourite: false, builtIn: true }],
@@ -225,6 +229,55 @@ describe('month view', () => {
     await button('Try again').trigger('click')
     await flushPromises()
     expect(w.text()).toContain('Wednesday, January 13, 2027')
+  })
+})
+
+describe('steps in the month view', () => {
+  const day = (date: string, steps: number) => ({ date, steps, estimated: false, corrected: false })
+  beforeEach(() => {
+    replies.steps_days = [day('2027-01-04', 8412), day('2027-01-05', 950), day('2027-01-06', 0), day('2027-01-07', 8000)]
+  })
+
+  it('shows them on their days and says when the goal was reached', async () => {
+    replies.workout_history = [summary(1, '2027-01-04')]
+    const { w, cell, links } = await open('/history')
+    const steps = (date: string) => cell(date).find('[data-steps]')
+    expect(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-08'].map((d) => steps(d).text())).toEqual(['8.4K', '950', '', ''])
+    expect(['2027-01-04', '2027-01-05', '2027-01-07'].map((d) => steps(d).classes('font-bold'))).toEqual([true, false, true])
+    expect(cell('2027-01-04').attributes('aria-label')).toBe('Monday, January 4, 2027, 1 workout, 8,412 steps, step goal reached')
+    expect(cell('2027-01-05').attributes('aria-label')).toBe('Tuesday, January 5, 2027, 950 steps')
+    expect(links()).toEqual([])
+
+    await cell('2027-01-04').trigger('click')
+    await flushPromises()
+    expect(w.text()).toContain('8,412 steps')
+    expect(w.text()).toContain('Goal reached')
+    expect(links()).toEqual(['/history/1', '/steps?day=2027-01-04'])
+    await cell('2027-01-05').trigger('click')
+    await flushPromises()
+    expect(w.text()).toContain('950 steps')
+    expect(w.text()).not.toContain('Goal reached')
+  })
+
+  it('marks no day without a goal', async () => {
+    replies.goal_list = goals(null)
+    const { w, cell } = await open('/history?day=2027-01-04')
+    expect(cell('2027-01-04').find('[data-steps]').classes('font-bold')).toBe(false)
+    expect(w.text()).not.toContain('Goal reached')
+  })
+
+  it('leaves them out of filtered workouts', async () => {
+    const { cell, links } = await open('/history?category=2&day=2027-01-04')
+    expect(cell('2027-01-04').find('[data-steps]').text()).toBe('')
+    expect(links()).toEqual([])
+  })
+
+  it('still shows the workouts when the steps cannot be read', async () => {
+    replies.steps_sync = new Error('no answer')
+    replies.workout_history = [summary(1, TODAY)]
+    const { w, links } = await open('/history')
+    expect(w.find('[role=alert]').exists()).toBe(false)
+    expect(links()).toEqual(['/history/1'])
   })
 })
 
