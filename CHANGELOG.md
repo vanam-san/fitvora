@@ -10,6 +10,8 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-28
+
 ### Added
 
 - Fibre for foods, days, daily goals, statistics, dashboards and the food files. Food you logged before counts as 0 g.
