@@ -4,7 +4,7 @@ import type { BackupContents, CsvTable, ImportSummary } from '@/types/data'
 import type { ExerciseGoalMetric, Goals, ProgressSet, Records, Statistics, Targets, WorkoutStatistics } from '@/types/insights'
 import type { Profile, StoredDashboard } from '@/types/profile'
 import type { StepDay, StepStatus } from '@/types/steps'
-import type { Food, FoodDetails, FoodEntry, FoodEntryInput } from '@/types/nutrition'
+import type { Food, FoodDetails, FoodEntry, FoodEntryInput, Meal, MealInput } from '@/types/nutrition'
 import type {
   ExerciseInput,
   ExerciseLibrary,
@@ -95,6 +95,12 @@ export const db = {
   foodEntryGet: (id: number) => invoke<FoodEntry>('food_entry_get', { id }),
   foodEntrySave: (id: number | null, input: FoodEntryInput) => invoke<number>('food_entry_save', { id, input }),
   foodEntryDelete: (id: number) => invoke<void>('food_entry_delete', { id }),
+  /** Meal presets by name, each with its foods. */
+  mealList: () => invoke<Meal[]>('meal_list'),
+  mealSave: (id: number | null, input: MealInput) => invoke<number>('meal_save', { id, input }),
+  mealDelete: (id: number) => invoke<void>('meal_delete', { id }),
+  /** Add every food of a meal preset to a day. */
+  mealLog: (id: number, date: string) => invoke<void>('meal_log', { id, date }),
 
   /** Every measurement in its order, hidden ones included. */
   measurementTypes: () => invoke<MeasurementType[]>('measurement_types'),

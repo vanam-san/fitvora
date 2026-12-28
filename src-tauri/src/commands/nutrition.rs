@@ -1,10 +1,10 @@
-//! Food preset and food journal commands.
+//! Food preset, meal preset and food journal commands.
 
 use tauri::State;
 
 use crate::database::{Database, nutrition};
 use crate::error::AppResult;
-use crate::models::{Food, FoodDetails, FoodEntry, FoodEntryInput};
+use crate::models::{Food, FoodDetails, FoodEntry, FoodEntryInput, Meal, MealInput};
 
 #[tauri::command(async)]
 pub fn food_list(db: State<'_, Database>) -> AppResult<Vec<Food>> {
@@ -43,4 +43,24 @@ pub fn food_entry_save(
 #[tauri::command(async)]
 pub fn food_entry_delete(db: State<'_, Database>, id: i64) -> AppResult<()> {
     nutrition::delete_entry(&*db.conn()?, id)
+}
+
+#[tauri::command(async)]
+pub fn meal_list(db: State<'_, Database>) -> AppResult<Vec<Meal>> {
+    nutrition::list_meals(&*db.conn()?)
+}
+
+#[tauri::command(async)]
+pub fn meal_save(db: State<'_, Database>, id: Option<i64>, input: MealInput) -> AppResult<i64> {
+    nutrition::save_meal(&mut *db.conn()?, id, input)
+}
+
+#[tauri::command(async)]
+pub fn meal_delete(db: State<'_, Database>, id: i64) -> AppResult<()> {
+    nutrition::delete_meal(&*db.conn()?, id)
+}
+
+#[tauri::command(async)]
+pub fn meal_log(db: State<'_, Database>, id: i64, date: String) -> AppResult<()> {
+    nutrition::log_meal(&*db.conn()?, id, &date)
 }

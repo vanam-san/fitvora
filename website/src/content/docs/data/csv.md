@@ -26,7 +26,7 @@ date,workout,exercise,set,weight_kg,reps
 ## Food
 
 - **Needed:** `date`, `kind` (meal, snack or drink), `food`
-- **Optional:** `serving`, `servings`, `calories`, `protein`, `carbohydrates`, `fat`
+- **Optional:** `serving`, `servings`, `calories`, `protein`, `carbohydrates`, `fat`, `fibre`
 
 ## Measurements
 

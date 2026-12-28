@@ -166,8 +166,8 @@ describe('periods', () => {
     const days = [day('2027-01-04', 1), day('2027-01-06', 2)]
     expect(sumTraining(days)).toMatchObject({ workouts: 3, sets: 6, volumeKg: 1000 })
     expect(perBucket(buckets(weekOf('2027-01-04', 1), 1), days, trainingValue('workouts')).map((b) => b.value)).toEqual([1, 0, 2, 0, 0, 0, 0])
-    const food = (date: string, calories: number) => ({ date, calories, protein: 10, carbohydrates: 0, fat: 0 })
-    expect(averageFood([food('2027-01-04', 2000), food('2027-01-06', 3000)])).toMatchObject({ calories: 2500, protein: 10 })
+    const food = (date: string, calories: number) => ({ date, calories, protein: 10, carbohydrates: 0, fat: 0, fibre: calories / 100 })
+    expect(averageFood([food('2027-01-04', 2000), food('2027-01-06', 3000)])).toMatchObject({ calories: 2500, protein: 10, fibre: 25 })
     expect(averageFood([]).calories).toBe(0)
     expect([45, 60, 725].map((m) => hoursText(m * 60_000))).toEqual(['45 min', '1 h', '12 h 5 min'])
   })

@@ -23,7 +23,7 @@ vi.mock('vue-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: 
 
 const none = { added: 0, kept: 0 }
 const summary = (part: Partial<ImportSummary> = {}): ImportSummary => ({
-  workouts: none, routines: none, exercises: none, categories: none, foodEntries: none, foods: none,
+  workouts: none, routines: none, exercises: none, categories: none, foodEntries: none, foods: none, meals: none,
   measurements: none, measurementTypes: none, goals: none, stepDays: none, profile: none, weeklyPlan: none, ...part,
 })
 const contents = { workouts: 12, routines: 1, foodEntries: 40, measurements: 0, stepDays: 0, lastDate: '2027-01-04' }
@@ -81,6 +81,7 @@ describe('summaries', () => {
   it('describes a backup and an import', () => {
     expect(describeBackup(contents)).toBe('12 workouts, 1 routine, 40 food entries and 0 measurements, up to Jan 4, 2027')
     expect(describeImport(summary({ workouts: { added: 2, kept: 5 }, weeklyPlan: { added: 1, kept: 0 } }))).toBe('2 workouts and 1 weekly plan')
+    expect(describeImport(summary({ meals: { added: 2, kept: 0 } }))).toBe('2 meal presets')
     expect(describeImport(summary({ exercises: { added: 0, kept: 170 } }))).toBe('')
   })
 })

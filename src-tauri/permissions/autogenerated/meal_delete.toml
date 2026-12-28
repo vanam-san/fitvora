@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-meal-delete"
+description = "Enables the meal_delete command without any pre-configured scope."
+commands.allow = ["meal_delete"]
+
+[[permission]]
+identifier = "deny-meal-delete"
+description = "Denies the meal_delete command without any pre-configured scope."
+commands.deny = ["meal_delete"]

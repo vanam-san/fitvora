@@ -48,7 +48,7 @@ export const SECTION_PAGES: Record<string, SectionPages> = {
   plan: { index: () => import('@/pages/plan/WeeklyPlanPage.vue') },
   nutrition: {
     index: () => import('@/pages/nutrition/NutritionPage.vue'),
-    child: () => import('@/pages/nutrition/FoodPresetsPage.vue'),
+    child: () => import('@/pages/nutrition/PresetsPage.vue'),
     detail: () => import('@/pages/nutrition/FoodEntryPage.vue'),
   },
   tools: {

@@ -23,6 +23,7 @@ export type ImportSummary = Record<
   | 'categories'
   | 'foodEntries'
   | 'foods'
+  | 'meals'
   | 'measurements'
   | 'measurementTypes'
   | 'goals'

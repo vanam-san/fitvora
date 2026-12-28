@@ -27,6 +27,7 @@ const NAMES: [keyof ImportSummary, string, string?][] = [
   ['categories', 'category', 'categories'],
   ['foodEntries', 'food entry', 'food entries'],
   ['foods', 'food preset'],
+  ['meals', 'meal preset'],
   ['measurements', 'measurement'],
   ['measurementTypes', 'kind of measurement', 'kinds of measurement'],
   ['goals', 'goal'],

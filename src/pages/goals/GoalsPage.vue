@@ -89,7 +89,7 @@ const row = 'hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-14 w-full 
               <GoalProgress v-if="targets.steps.value" v-bind="targets.steps.value" />
               <GoalProgress v-for="n in targets.nutrients.value" :key="n.label" v-bind="n" :label="`${n.label} today`" />
             </div>
-            <p v-else class="text-muted-foreground text-sm">Workouts per week, steps, calories, protein, carbs and fat.</p>
+            <p v-else class="text-muted-foreground text-sm">Workouts per week, steps, calories, protein, carbs, fat and fibre.</p>
           </section>
 
           <section aria-labelledby="body-goals-heading" class="space-y-2">

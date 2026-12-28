@@ -6,6 +6,7 @@ export interface Nutrients {
   protein: number
   carbohydrates: number
   fat: number
+  fibre: number
 }
 
 /** A food and what one serving of it contains. */
@@ -31,5 +32,21 @@ export interface FoodEntryInput extends FoodDetails {
 }
 
 export interface FoodEntry extends FoodEntryInput {
+  id: number
+}
+
+/** One food of a meal preset, with its own copy of the food. */
+export interface MealFood extends FoodDetails {
+  kind: FoodKind
+  servings: number
+}
+
+export interface MealInput {
+  name: string
+  foods: MealFood[]
+}
+
+/** Foods that are logged together. */
+export interface Meal extends MealInput {
   id: number
 }

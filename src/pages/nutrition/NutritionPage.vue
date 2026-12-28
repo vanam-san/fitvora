@@ -1,22 +1,26 @@
 <script setup lang="ts">
-import { BookmarkIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, SaladIcon } from '@lucide/vue'
+import { BookmarkIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, SaladIcon, UtensilsIcon } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
 import DatePicker from '@/components/forms/DatePicker.vue'
+import MealFromDayDialog from '@/components/nutrition/MealFromDayDialog.vue'
+import MealPicker from '@/components/nutrition/MealPicker.vue'
 import NutrientTotals from '@/components/nutrition/NutrientTotals.vue'
 import DataState from '@/components/shared/DataState.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { useLoader } from '@/composables/useLoader'
+import { useNativeAction } from '@/composables/useNativeAction'
 import { addDays, dayToDate, localDay } from '@/lib/dates'
 import { formatDate } from '@/lib/format'
 import { parseDay } from '@/lib/history'
-import { FOOD_KINDS, nutrientText, totalNutrients } from '@/lib/nutrition'
-import { formatPlain } from '@/lib/units'
+import { FOOD_KINDS, nutrientText, servingsText, totalNutrients } from '@/lib/nutrition'
 import { db } from '@/services/db'
+import { useMealsStore } from '@/stores/meals'
 import { useSettingsStore } from '@/stores/settings'
-import type { FoodEntry } from '@/types/nutrition'
+import type { FoodEntry, Meal } from '@/types/nutrition'
 
 /** The food journal of one day. The day is kept in the query, so going back restores it. */
 const route = useRoute()
@@ -54,10 +58,18 @@ const groups = computed(() =>
     return { ...k, items, total: totalNutrients(items) }
   }),
 )
-const amount = (e: FoodEntry) => {
-  const n = formatPlain(e.servings, prefs.locale)
-  return e.serving ? `${n} × ${e.serving}` : `${n} ${e.servings === 1 ? 'serving' : 'servings'}`
-}
+
+const meals = useMealsStore()
+onMounted(meals.load)
+const { busy, run } = useNativeAction()
+const pickerOpen = ref(false)
+const keepOpen = ref(false)
+const addMeal = (meal: Meal) =>
+  run('Adding the meal', async () => {
+    await db.mealLog(meal.id, day.value)
+    toast.success(`“${meal.name}” added`)
+    await load()
+  })
 </script>
 
 <template>
@@ -65,6 +77,7 @@ const amount = (e: FoodEntry) => {
     <PageHeader title="Nutrition" description="Meals, snacks and drinks by day." :icon="SaladIcon">
       <template #actions>
         <Button variant="outline" class="h-11" as-child><RouterLink to="/nutrition/food-presets"><BookmarkIcon /> Food presets</RouterLink></Button>
+        <Button variant="outline" class="h-11" as-child><RouterLink to="/nutrition/meal-presets"><UtensilsIcon /> Meal presets</RouterLink></Button>
       </template>
     </PageHeader>
     <DataState :status="status" :error="error" @retry="load">
@@ -81,7 +94,13 @@ const amount = (e: FoodEntry) => {
         <section aria-labelledby="day-heading" class="space-y-2">
           <h2 id="day-heading" class="text-sm font-medium" aria-live="polite">{{ formatDate(dayToDate(day), { dateStyle: 'full' }) }}</h2>
           <NutrientTotals :total="total" />
+          <div v-if="meals.meals.length || entries.length" class="flex flex-wrap gap-2">
+            <Button v-if="meals.meals.length" variant="outline" class="h-11" :disabled="busy" @click="pickerOpen = true"><PlusIcon /> Add meal preset</Button>
+            <Button v-if="entries.length" variant="outline" class="h-11" @click="keepOpen = true"><UtensilsIcon /> Save as meal preset</Button>
+          </div>
         </section>
+
+        <p v-if="meals.status === 'error'" class="text-destructive text-sm" role="alert">Your meal presets could not be read: {{ meals.error }}</p>
 
         <section v-for="g in groups" :key="g.value" :aria-labelledby="`${g.value}-heading`" class="space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -101,7 +120,7 @@ const amount = (e: FoodEntry) => {
               >
                 <span class="min-w-0 flex-1">
                   <span class="block font-medium break-words">{{ e.name }}</span>
-                  <span class="text-muted-foreground block break-words">{{ amount(e) }}</span>
+                  <span class="text-muted-foreground block break-words">{{ servingsText(e, prefs.locale) }}</span>
                   <span class="text-muted-foreground block">{{ nutrientText(totalNutrients([e])) }}</span>
                 </span>
                 <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
@@ -110,6 +129,8 @@ const amount = (e: FoodEntry) => {
           </ul>
           <p v-else class="text-muted-foreground text-sm">Nothing logged.</p>
         </section>
+        <MealPicker v-model:open="pickerOpen" @pick="addMeal" />
+        <MealFromDayDialog v-model:open="keepOpen" :entries="entries" />
       </template>
     </DataState>
   </div>

@@ -12,7 +12,7 @@ flowchart TB
       Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
       Pages["pages/ — today, dashboard, steps, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, body, progress, goals, statistics, records, settings, setup"]
       Components["components/ — ui (shadcn-vue), layout, dashboard, steps, profile, shared, training, workout, nutrition, body, goals, today, tools, charts, forms"]
-      Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, body, goals, profile, steps, dashboards, appearance, settings, setup, ui"]
+      Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, meals, body, goals, profile, steps, dashboards, appearance, settings, setup, ui"]
       Services["services/ — storage, db, userData, reminders, restAlert, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
@@ -110,8 +110,9 @@ This page has what the code does not explain by itself: the rules and the reason
 - **Routines** are saved whole, which also tidies supersets: only neighbours, at least two exercises, one shared rest.
 - **Weekly plan:** one query decides what falls on a date, for the page and the reminders: nothing before the start
   date, then the weekday's routine, then a skip or swap.
-- **Workouts** copy the name and type of an exercise, and food entries copy the preset, so changing or deleting the
-  original does not change history. Finishing a workout removes the sets that are not done.
+- **Workouts** copy the name and type of an exercise, and food entries and meal presets copy the food, so changing or
+  deleting the original does not change history. A meal is logged with one statement: all of its foods or none.
+  Finishing a workout removes the sets that are not done.
 - **History filter:** it uses an exercise's current category, so a workout whose exercise was deleted is found only
   without a filter.
 - **Records** are read from the done sets each time, so editing, moving or deleting a workout corrects them. Sets of a
@@ -124,8 +125,9 @@ This page has what the code does not explain by itself: the rules and the reason
   running comes back paused. `before-last-change.db` keeps the data for one undo.
 - **Import and export:** JSON is the format `fitvora-export` version 1, whose records refer to each other by name or
   place; CSV files become the same document. An import is one transaction and never changes what the phone has: a
-  finished workout is known by its start time, other records by their content. The preview is the same import, rolled
-  back. `tests/fixtures/export-v1.json` keeps version 1 files readable.
+  finished workout is known by its start time, other records by their content. A food without fibre in the file
+  also matches the same food with fibre on the phone, because files from before 1.3.0 have none. The preview is the same
+  import, rolled back. `tests/fixtures/export-v1.json` keeps version 1 files readable.
 - **Files** are opened through the fs plugin, on Android only from `content://` locations. Restore, import and undo are
   refused during a workout.
 - **Steps** are read from the counter's own store. A sync keeps the larger value of an hour instead of adding, so doing
@@ -149,6 +151,7 @@ milliseconds.
 | `0009_profile` | `profile` |
 | `0010_steps` | `step_hours`, `step_days`; a daily step goal in `targets` |
 | `0011_dashboards` | `dashboards`, with one to start from |
+| `0012_fibre_and_meals` | `meals`, `meal_foods`; fibre in `foods`, `food_entries` and `targets` |
 
 ## Android
 

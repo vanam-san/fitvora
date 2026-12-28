@@ -10,5 +10,5 @@ description: Set goals for exercises, your body, workouts per week, steps and nu
 | Goal | Where to set it |
 |---|---|
 | A weight, reps, distance or time for an exercise | **Goals › Add goal**, or the exercise under **Progress** |
-| Workouts per week, steps, calories, protein, carbs and fat | **Goals**, under **Each week and day** |
+| Workouts per week, steps, calories, protein, carbs, fat and fibre | **Goals**, under **Each week and day** |
 | Weight, body fat or another measurement | The measurement under [Body](/fitvora/health/body/) |

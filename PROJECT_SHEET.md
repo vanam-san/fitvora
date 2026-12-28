@@ -53,7 +53,7 @@ delivered shows an "In development — Phase N" page.
 | Exercises | Library with coloured categories, favourites, exercise types and custom exercises | 3 |
 | Routines | Saved workouts with planned sets, reps and rest; supersets | 3 |
 | Weekly plan | A routine or rest day for each weekday, repeating every week; swap or skip one day; training-day reminder | 3 |
-| Nutrition | Daily journal of meals, snacks and drinks with totals and food presets | 7 |
+| Nutrition | Daily journal of meals, snacks and drinks with totals, fibre included; food presets, and meal presets that log several foods at once | 7 |
 | Goals | Exercise, body, workouts-per-week and daily nutrition goals | 9 |
 | Tools | 1RM, set (percentage) and plate calculators; running pace, BMI, calories, body fat and macros (Phase 11), which read what is logged and never change it | 6, 11 |
 | Statistics | Totals by workout, week, month, year or custom dates; steps (Phase 11) | 9, 11 |
@@ -69,7 +69,7 @@ has and which graphs and records apply.
 
 SQLite in the app's data folder, changed only through numbered migrations and parameterized
 queries. The schema is Fitvora's own (D9): exercises with categories, types and favourites; routines
-with supersets and the weekly plan; workouts; nutrition; body measurements; goals; the profile; steps by hour; and dashboards. The
+with supersets and the weekly plan; workouts; nutrition with food and meal presets; body measurements; goals; the profile; steps by hour; and dashboards. The
 built-in exercise list comes from fittrack. Unit, theme, rest timer and
 calculator choices are settings, not tables.
 

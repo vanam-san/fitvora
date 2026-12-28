@@ -49,7 +49,7 @@ const save = () =>
         <fieldset>
           <legend class="mb-2 text-sm font-medium">Food each day</legend>
           <div class="grid grid-cols-2 gap-3">
-            <div v-for="n in NUTRIENTS" :key="n.key" class="min-w-0 space-y-1.5">
+            <div v-for="n in NUTRIENTS" :key="n.key" class="min-w-0 space-y-1.5 first:col-span-2">
               <Label :for="`${id}-${n.key}`" class="text-muted-foreground text-xs">{{ n.label }} ({{ n.unit }})</Label>
               <SetField :id="`${id}-${n.key}`" v-model="form[n.key]" :label="`${n.label} (${n.unit})`" :format="(v) => formatPlain(v, prefs.locale)" :parse="(t) => parse(t, n.max)" inputmode="decimal" placeholder="–" />
             </div>

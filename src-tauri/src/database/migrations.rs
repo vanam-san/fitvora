@@ -83,6 +83,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0011_dashboards.sql"),
         after: None,
     },
+    Migration {
+        version: 12,
+        name: "fibre_and_meals",
+        sql: include_str!("../../migrations/0012_fibre_and_meals.sql"),
+        after: None,
+    },
 ];
 
 pub fn current_version(conn: &Connection) -> rusqlite::Result<i64> {
@@ -187,6 +193,8 @@ mod tests {
                 "exercises",
                 "food_entries",
                 "foods",
+                "meal_foods",
+                "meals",
                 "measurement_goals",
                 "measurement_types",
                 "measurements",
@@ -223,6 +231,31 @@ mod tests {
             })
             .unwrap();
         assert_eq!(value, "v");
+    }
+
+    #[test]
+    fn upgrade_to_fibre_keeps_food_and_goals() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        apply(&mut conn, &MIGRATIONS[..11]).unwrap();
+        conn.execute_batch(
+            "INSERT INTO foods (name, calories, fat) VALUES ('Rice', 130, 0.3);
+             INSERT INTO food_entries (entry_date, kind, name, servings, fat)
+               VALUES ('2027-01-04', 'meal', 'Rice', 2, 0.3);
+             UPDATE targets SET protein = 140, steps_per_day = 8000;",
+        )
+        .unwrap();
+        assert_eq!(
+            migrate(&mut conn).unwrap(),
+            (12..=latest_version()).collect::<Vec<_>>()
+        );
+        for sql in [
+            "SELECT count(*) FROM foods WHERE calories = 130 AND fat = 0.3 AND fibre = 0",
+            "SELECT count(*) FROM food_entries WHERE servings = 2 AND fat = 0.3 AND fibre = 0",
+            "SELECT count(*) FROM targets
+             WHERE protein = 140 AND steps_per_day = 8000 AND fibre IS NULL",
+        ] {
+            assert_eq!(count(&conn, sql), 1, "{sql}");
+        }
     }
 
     #[test]
@@ -306,6 +339,10 @@ mod tests {
             "UPDATE profile SET activity = 'lazy'",
             "INSERT INTO step_hours (day, hour, steps) VALUES ('2027-01-04', 24, 1)",
             "INSERT INTO dashboards (name, position, cards) VALUES ('X', 1, '{}')",
+            "INSERT INTO foods (name, fibre) VALUES ('X', -1)",
+            "UPDATE targets SET fibre = 0",
+            "INSERT INTO meals (name) VALUES (' ')",
+            "INSERT INTO meal_foods (meal_id, position, kind, name) VALUES (9, 0, 'meal', 'Rice')",
         ] {
             let error = conn.execute(sql, []).expect_err(sql);
             assert!(

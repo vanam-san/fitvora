@@ -65,7 +65,8 @@ const { status, error, load } = useLoader(async () => {
     const preset = foods.foods.find((f) => String(f.id) === route.query.food)
     if (preset) pick(preset)
   } else {
-    const entry = await db.foodEntryGet(props.id)
+    // Without the presets the entry can still be changed.
+    const [entry] = await Promise.all([db.foodEntryGet(props.id), foods.load()])
     fill(entry, entry.foodId)
     day.value = entry.date
     kind.value = entry.kind
@@ -77,6 +78,19 @@ onMounted(load)
 const { leave } = useUnsavedGuard(() => snapshot() !== saved)
 
 const total = computed(() => totalNutrients([{ ...foodDetails(food.value), servings: servings.value ?? 0 }]))
+
+/** An entry that was typed in can become a preset, unless there is an equal one. */
+const canKeep = computed(() => {
+  if (props.id === null || foods.status !== 'ready' || !food.value.name.trim()) return false
+  const same = (f: FoodDetails) => JSON.stringify(foodDetails(foodForm(f)))
+  const mine = same({ ...foodDetails(food.value), name: food.value.name.trim(), serving: food.value.serving.trim() })
+  return !foods.foods.some((f) => same(f) === mine)
+})
+const keep = () =>
+  run('Saving the preset', async () => {
+    await foods.save(null, foodDetails(food.value))
+    toast.success('Food preset saved', { description: food.value.name.trim() })
+  })
 
 const save = () =>
   run('Saving the entry', async () => {
@@ -137,6 +151,7 @@ async function remove(id: number) {
           </div>
         </div>
         <p class="text-sm" aria-live="polite"><span class="text-muted-foreground">Total:</span> {{ nutrientText(total) }}</p>
+        <Button v-if="canKeep" type="button" variant="outline" class="h-11 w-full" :disabled="busy" @click="keep"><BookmarkIcon /> Save as food preset</Button>
         <div class="flex gap-2">
           <Button type="submit" class="h-11 flex-1 sm:flex-none" :disabled="busy || !food.name.trim() || servings === null">
             {{ id === null ? 'Add' : 'Save' }}
