@@ -242,7 +242,9 @@ describe('steps in the month view', () => {
     replies.workout_history = [summary(1, '2027-01-04')]
     const { w, cell, links } = await open('/history')
     const steps = (date: string) => cell(date).find('[data-steps]')
-    expect(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-08'].map((d) => steps(d).text())).toEqual(['8.4K', '950', '', ''])
+    expect(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-08'].map((d) => steps(d).attributes('data-steps'))).toEqual(['8.4K', '950', '', ''])
+    // The label must contain the text of the button, for people who use their voice.
+    expect(cell('2027-01-04').text()).toBe('4')
     expect(['2027-01-04', '2027-01-05', '2027-01-07'].map((d) => steps(d).classes('font-bold'))).toEqual([true, false, true])
     expect(cell('2027-01-04').attributes('aria-label')).toBe('Monday, January 4, 2027, 1 workout, 8,412 steps, step goal reached')
     expect(cell('2027-01-05').attributes('aria-label')).toBe('Tuesday, January 5, 2027, 950 steps')
@@ -268,7 +270,7 @@ describe('steps in the month view', () => {
 
   it('leaves them out of filtered workouts', async () => {
     const { cell, links } = await open('/history?category=2&day=2027-01-04')
-    expect(cell('2027-01-04').find('[data-steps]').text()).toBe('')
+    expect(cell('2027-01-04').find('[data-steps]').attributes('data-steps')).toBe('')
     expect(links()).toEqual([])
   })
 

@@ -10,6 +10,13 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
+## Uncommitted — fix(history): keep the day as the text of a calendar button
+
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `src/components/workout/WorkoutCalendar.vue`, `src/__tests__/history.test.ts`: the short step count is drawn with CSS, because
+  axe read the day and the count as one word that the label does not have (`label-content-name-mismatch`).
+
 ## Uncommitted — chore(release): v1.3.0
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
