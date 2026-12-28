@@ -42,7 +42,7 @@ flowchart TB
   subgraph Build["Build and release"]
     Docker["docker/ + compose.yaml — dev, android, android-emulator"]
     Scripts["scripts/ — check, build-android, emulator-check, collect-bundles, version, release-*"]
-    CI[".github/workflows — ci, android-build, release-tag, release, website"]
+    CI[".github/workflows — ci, rust-checks, android-build, release-tag, release, website"]
     Gradle["src-tauri/gen/android — Gradle project, manifests, icons"]
     Docker --> Scripts --> Gradle
     CI --> Scripts

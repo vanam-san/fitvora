@@ -180,17 +180,24 @@ Workflows are in `.github/workflows/`. They use Bun only, with every action pinn
    `chore(release): vX.Y.Z`. CI's `release:check` confirms the bump.
 2. Merge it. `release-tag.yml` checks the release, tags the merge commit and calls `release.yml` directly, because a tag
    pushed with the workflow token starts no other workflow.
-3. Check the **draft** release on GitHub and publish it.
+3. `release.yml` publishes the GitHub release once every check and upload has passed. Nobody has to approve it again, so
+   check the changelog and the app before merging.
 
 Do not push release tags by hand. If the tag job failed before tagging, fix the cause and run Release tag again on `master`.
+Once the tag exists, running Release tag again does nothing and still shows green. Then:
 
-**What `release.yml` checks:** the tag against `VERSION`, changelog, bump and earlier tags; that no release exists for it;
+- A temporary failure: use **Re-run failed jobs** on the same run, or `gh workflow run release.yml --ref vX.Y.Z`. Delete a
+  draft that a stopped upload left behind first.
+- A fault in the code: leave the tag, fix it and release the next patch version.
+
+**What `release.yml` checks:** the frontend and Rust checks; the tag against `VERSION`, changelog, bump and earlier tags; that no release exists for it;
 the APK's version (`aapt2`) and that it has no network permission; both signatures, which must exist and not be a debug key.
 The run summary lists the signing certificate, so a changed key is easy to spot: Android does not update an app signed with
 another key. It then applies the name gate, writes `SHA256SUMS.txt` and `release-manifest.json` from the real files, and
 builds the notes from the changelog. Any failed step fails the whole release.
 
-**Dry run:** start the Release workflow by hand, also on a branch (`gh workflow run release.yml --ref <branch>`). It builds
+**Dry run:** start the Release workflow by hand, on a branch (`gh workflow run release.yml --ref <branch>`); on a tag it
+publishes. It builds
 and checks the same, keeps the packages as workflow artifacts and creates no release. Without signing secrets the files are
 marked `_unsigned`. Do one before a release PR that changes the build.
 

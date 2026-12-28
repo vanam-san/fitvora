@@ -9,7 +9,7 @@ shown as such.
 | Tool | Version | Source |
 |---|---|---|
 | Bun | 1.4.5 | `.bun-version`, `package.json` `packageManager`, `docker/toolchain.Dockerfile` (`oven/bun:1.4.5`) |
-| Rust | 1.100.1 in Docker; crate requires ≥ 1.92 (edition 2024) | `docker/toolchain.Dockerfile` `RUST_TOOLCHAIN`, `src-tauri/Cargo.toml` `rust-version` |
+| Rust | 1.100.1 in Docker and CI; crate requires ≥ 1.92 (edition 2024) | `docker/toolchain.Dockerfile` and `.github/workflows/{rust-checks,android-build}.yml` `RUST_TOOLCHAIN`, `src-tauri/Cargo.toml` `rust-version` |
 | Temurin JDK | 25.0.5.1+2 | `docker/android.Dockerfile` `JDK_RELEASE` |
 | Android SDK platform / build-tools | android-37.0 / 37.0.0 | `docker/android.Dockerfile` |
 | Android NDK | 30.0.16248370 | `docker/android.Dockerfile` |
@@ -95,5 +95,6 @@ Also declared, without a version-specific role: `@eslint/js`, `@types/bun`, `@vu
 
 ## CI
 
-GitHub Actions workflows in `.github/workflows/` (`ci.yml`, `android-build.yml`,
-`release-tag.yml`, `release.yml`, `website.yml`) use Bun only, with actions pinned to commit SHAs.
+GitHub Actions workflows in `.github/workflows/` (`ci.yml`, `rust-checks.yml`,
+`android-build.yml`, `release-tag.yml`, `release.yml`, `website.yml`) use Bun only, with actions pinned
+to commit SHAs. `ci.yml` and `release.yml` share `rust-checks.yml` and `android-build.yml`.

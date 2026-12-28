@@ -7,7 +7,7 @@ description: How Fitvora is versioned and released, and where to find what chang
 - [Downloads](https://github.com/vanam-san/fitvora/releases): APK, AAB and checksums
 
 Versions follow [Semantic Versioning](https://semver.org/). A maintainer opens a release pull request; merging
-it tags the version, builds the Android app and creates a draft release to publish.
+it tags the version, builds the Android app and publishes the release.
 
 The [development guide](https://github.com/vanam-san/fitvora/blob/master/doc/development.md#releases)
 describes each step.
