@@ -10,6 +10,17 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
+## Uncommitted — ci(release): publish the release when its PR merges
+
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `.github/workflows/{release,release-tag}.yml`: merging the release PR publishes the GitHub release instead of a draft, as
+  the owner asked.
+- `A` `.github/workflows/rust-checks.yml`, with the Rust checks from `ci.yml` (`M`); `release.yml` needs them too, because
+  nothing else stopped a release whose Rust tests fail.
+- `M` `AGENTS.md`, `CONTRIBUTING.md`, `doc/{architecture,development,tech-stack,technical-log}.md`,
+  `website/src/content/docs/development/releases.md`.
+
 ## Uncommitted — feat(nutrition): add fibre and meal presets
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
