@@ -15,7 +15,7 @@ import { chooseOption } from './selectHelpers'
 vi.mock('@/services/native', async (original) => ({ ...(await original<object>()), runtimePlatform: () => 'android', log: async () => {} }))
 
 const TODAY = '2027-01-13'
-const goals = (stepsPerDay: number | null) => ({ exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null, stepsPerDay } })
+const goals = (stepsPerDay: number | null) => ({ exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null, fibre: null, stepsPerDay } })
 const summary = (id: number, date: string, change: Partial<WorkoutSummary> = {}): WorkoutSummary => ({
   id, name: `Workout ${id}`, routineId: null, date, status: 'completed', elapsedMs: 60_000, exerciseCount: 1, setCount: 3, colour: '#ef4444', ...change,
 })

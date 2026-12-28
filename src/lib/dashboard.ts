@@ -37,7 +37,7 @@ export const CARD_KINDS = [
   { kind: 'measurement', title: 'Body measurement', text: 'Weight, body fat or your own', period: true, needs: 'measurement' },
   { kind: 'bmi', title: 'BMI', text: 'BMI from your weigh-ins', period: true, needs: null },
   { kind: 'energy', title: 'Daily calories', text: 'BMI and the calories you need', period: false, needs: null },
-  { kind: 'food', title: 'Food', text: 'Calories, protein, carbs or fat', period: true, needs: 'nutrient' },
+  { kind: 'food', title: 'Food', text: 'Calories, protein, carbs, fat or fibre', period: true, needs: 'nutrient' },
   { kind: 'goals', title: 'Goals', text: 'This week and today', period: false, needs: null },
   { kind: 'records', title: 'Newest records', text: 'Your latest personal records', period: false, needs: null },
 ] as const

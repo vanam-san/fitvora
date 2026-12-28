@@ -328,6 +328,9 @@ pub struct FoodDetails {
     pub protein: f64,
     pub carbohydrates: f64,
     pub fat: f64,
+    /// Missing in files from before version 1.3.
+    #[serde(default)]
+    pub fibre: f64,
 }
 
 /// A food preset.
@@ -358,6 +361,33 @@ pub struct FoodEntry {
     pub id: i64,
     #[serde(flatten)]
     pub entry: FoodEntryInput,
+}
+
+/// One food of a meal preset, with its own copy of the food.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MealFood {
+    pub kind: FoodKind,
+    pub servings: f64,
+    #[serde(flatten)]
+    pub details: FoodDetails,
+}
+
+/// Foods that are logged together.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MealInput {
+    pub name: String,
+    pub foods: Vec<MealFood>,
+}
+
+/// A meal preset.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Meal {
+    pub id: i64,
+    #[serde(flatten)]
+    pub meal: MealInput,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -545,6 +575,7 @@ pub struct FoodDayTotal {
     pub protein: f64,
     pub carbohydrates: f64,
     pub fat: f64,
+    pub fibre: f64,
 }
 
 /// Days in a range that have something, oldest first.
@@ -628,6 +659,7 @@ pub struct Targets {
     pub protein: Option<f64>,
     pub carbohydrates: Option<f64>,
     pub fat: Option<f64>,
+    pub fibre: Option<f64>,
     pub steps_per_day: Option<i64>,
 }
 

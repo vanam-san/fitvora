@@ -10,6 +10,12 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Added
+
+- Fibre for foods, days, daily goals, statistics, dashboards and the food files. Food you logged before counts as 0 g.
+- Meal presets: save foods you eat together, for example from a day you logged, and add them all to any day at once.
+- A food you typed into the journal can be saved as a food preset.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added

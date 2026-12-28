@@ -63,7 +63,7 @@ beforeEach(() => {
     workout_last: [{ exerciseId: 1, date: '2027-01-01', sets: [{ ...emptySet(), weightKg: 60, reps: 8, done: true }] }],
     workout_records: [],
     statistics_range: { training: [], categories: [], food: [], weights: [] },
-    goal_list: { exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null, stepsPerDay: null } },
+    goal_list: { exercises: [], targets: { workoutsPerWeek: null, calories: null, protein: null, carbohydrates: null, fat: null, fibre: null, stepsPerDay: null } },
     measurement_types: [],
     'plugin:notification|permission_state': { permissionState: 'granted' },
   }

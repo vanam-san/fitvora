@@ -14,7 +14,8 @@ use serde::{Deserialize, Serialize};
 use super::goals;
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    ExerciseType, FoodDetails, FoodKind, GoalDirection, GoalMetric, Profile, Targets, WorkoutSet,
+    ExerciseType, FoodDetails, FoodKind, GoalDirection, GoalMetric, MealInput, Profile, Targets,
+    WorkoutSet,
 };
 
 pub use merge::{ImportSummary, merge};
@@ -46,6 +47,7 @@ pub struct Data {
     pub workouts: Vec<WorkoutDoc>,
     pub foods: Vec<FoodDetails>,
     pub food_entries: Vec<FoodEntryDoc>,
+    pub meals: Vec<MealInput>,
     pub measurement_types: Vec<MeasurementTypeDoc>,
     pub measurements: Vec<MeasurementDoc>,
     pub exercise_goals: Vec<ExerciseGoalDoc>,
@@ -335,13 +337,13 @@ pub fn read(conn: &Connection) -> AppResult<Data> {
         workouts: read_workouts(conn, routine_at)?,
         foods: rows(
             conn,
-            "SELECT name, serving, calories, protein, carbohydrates, fat FROM foods ORDER BY id",
+            "SELECT name, serving, calories, protein, carbohydrates, fat, fibre FROM foods ORDER BY id",
             |r| super::nutrition::details(r, 0),
         )?,
         food_entries: rows(
             conn,
             "SELECT food_id, entry_date, kind, servings, name, serving, calories, protein,
-               carbohydrates, fat FROM food_entries ORDER BY entry_date, id",
+               carbohydrates, fat, fibre FROM food_entries ORDER BY entry_date, id",
             |r| {
                 Ok(FoodEntryDoc {
                     food: food_at(r.get(0)?),
@@ -352,6 +354,10 @@ pub fn read(conn: &Connection) -> AppResult<Data> {
                 })
             },
         )?,
+        meals: super::nutrition::list_meals(conn)?
+            .into_iter()
+            .map(|m| m.meal)
+            .collect(),
         measurement_types: rows(
             conn,
             "SELECT key, name, unit, visible FROM measurement_types ORDER BY position, id",

@@ -40,10 +40,13 @@ Zeile 2, \"gut\"', 1799056800123, 1799060400123, 3600000),
                   (2, 0, 20, 8, NULL, NULL, 1, ''), (3, 0, NULL, 12, NULL, NULL, 1, ''),
                   (4, 0, NULL, 10, NULL, NULL, 1, ''), (5, 0, NULL, NULL, 5012.5, 1500, 1, ''),
                   (6, 0, NULL, NULL, NULL, 60, 1, ''), (7, 0, 60, 5, NULL, NULL, 0, '');
-         INSERT INTO foods (id, name, serving, calories, protein, carbohydrates, fat) VALUES (3, 'Reis', '100 g', 130, 2.7, 28.2, 0.3);
-         INSERT INTO food_entries (food_id, entry_date, kind, name, serving, servings, calories, protein, carbohydrates, fat)
-           VALUES (3, '2027-01-04', 'meal', 'Reis', '100 g', 1.5, 130, 2.7, 28.2, 0.3),
-                  (NULL, '2027-01-04', 'drink', '@Tee', '', 1, 0, 0, 0, 0), (NULL, '2027-01-04', 'drink', '@Tee', '', 1, 0, 0, 0, 0);
+         INSERT INTO foods (id, name, serving, calories, protein, carbohydrates, fat, fibre) VALUES (3, 'Reis', '100 g', 130, 2.7, 28.2, 0.3, 1.4);
+         INSERT INTO food_entries (food_id, entry_date, kind, name, serving, servings, calories, protein, carbohydrates, fat, fibre)
+           VALUES (3, '2027-01-04', 'meal', 'Reis', '100 g', 1.5, 130, 2.7, 28.2, 0.3, 1.4),
+                  (NULL, '2027-01-04', 'drink', '@Tee', '', 1, 0, 0, 0, 0, 0), (NULL, '2027-01-04', 'drink', '@Tee', '', 1, 0, 0, 0, 0, 0);
+         INSERT INTO meals (id, name) VALUES (5, 'Mittag'), (6, 'Frühstück');
+         INSERT INTO meal_foods (meal_id, position, kind, name, serving, servings, calories, fibre)
+           VALUES (5, 0, 'meal', 'Reis', '100 g', 1.5, 130, 1.4), (5, 1, 'drink', '@Tee', '', 1, 0, 0), (6, 0, 'meal', 'Brot', '', 2, 80, 3.5);
          INSERT INTO measurement_types (id, name, unit, position, visible) VALUES (40, 'Wade', 'in', 40, 0);
          INSERT INTO measurements (type_id, measured_on, value, notes)
            VALUES (1, '2027-01-04', 80.5, 'nüchtern'), (1, '2027-01-04', 80.5, 'nüchtern'), (40, '2027-01-05', 15.25, '');
@@ -52,7 +55,7 @@ Zeile 2, \"gut\"', 1799056800123, 1799060400123, 3600000),
          INSERT INTO step_hours VALUES ('2027-01-04', 8, 4200), ('2027-01-04', 23, 12), ('2027-01-05', 0, 7);
          INSERT INTO step_days VALUES ('2027-01-03', 6000, 0), ('2027-01-04', -200, 1);
          UPDATE profile SET height_cm = 172.5, sex = 'male', born_on = '1990-05-01', activity = 'very_active', aim = 'gain';
-         UPDATE targets SET workouts_per_week = 3, protein = 140, steps_per_day = 9000;"
+         UPDATE targets SET workouts_per_week = 3, protein = 140, steps_per_day = 9000, fibre = 30;"
     ))
     .unwrap();
     // The paused workout must not matter to the round trips.
@@ -78,6 +81,7 @@ fn added(s: &ImportSummary) -> usize {
         s.categories,
         s.food_entries,
         s.foods,
+        s.meals,
         s.measurements,
         s.measurement_types,
         s.goals,
@@ -106,6 +110,7 @@ fn json_round_trip_is_exact() {
     assert_eq!(read(&target).unwrap(), read(&source).unwrap());
     assert_eq!((summary.workouts.added, summary.routines.added), (4, 2));
     assert_eq!((summary.exercises.added, summary.exercises.kept), (1, 170));
+    assert_eq!(summary.meals.added, 2);
 
     // Neither side gets anything twice.
     assert_eq!(added(&import(&mut target, &json).unwrap()), 0);
@@ -317,4 +322,83 @@ fn version_1_files_stay_readable() {
         ),
         (1, 1, 1)
     );
+    // It is from before fibre and meal presets.
+    let data = read(&conn).unwrap();
+    assert_eq!(
+        (data.foods[0].fibre, data.food_entries[0].details.fibre),
+        (0.0, 0.0)
+    );
+    assert_eq!(data.targets.unwrap().fibre, None);
+    assert!(data.meals.is_empty());
+}
+
+#[test]
+fn food_csv_works_with_and_without_fibre() {
+    let mut conn = db();
+    let old = "date,kind,food,calories,fat\n2027-01-04,meal,Rice,130,0.3\n";
+    import(&mut conn, old.as_bytes()).unwrap();
+    let new = "date;kind;food;fibre\n2027-01-05;snack;Apple;2,4\n";
+    import(&mut conn, new.as_bytes()).unwrap();
+    let fibre: Vec<f64> = read(&conn)
+        .unwrap()
+        .food_entries
+        .iter()
+        .map(|e| e.details.fibre)
+        .collect();
+    assert_eq!(fibre, [0.0, 2.4]);
+}
+
+#[test]
+fn an_old_file_adds_nothing_after_fibre_was_filled_in() {
+    let mut conn = db();
+    let json = include_bytes!("../../../tests/fixtures/export-v1.json");
+    import(&mut conn, json).unwrap();
+    conn.execute_batch("UPDATE foods SET fibre = 1.4; UPDATE food_entries SET fibre = 1.4;")
+        .unwrap();
+    assert_eq!(added(&import(&mut conn, json).unwrap()), 0);
+    let csv = "date,kind,food,serving,servings,calories,protein,carbohydrates,fat\n\
+               2027-01-04,meal,Rice,100 g,2,130,2.7,28,0.3\n";
+    assert_eq!(added(&import(&mut conn, csv.as_bytes()).unwrap()), 0);
+    // Another amount of fibre is another food.
+    let other = csv
+        .replace("fat\n", "fat,fibre\n")
+        .replace("0.3\n", "0.3,2\n");
+    assert_eq!(added(&import(&mut conn, other.as_bytes()).unwrap()), 1);
+}
+
+#[test]
+fn foods_that_differ_only_in_fibre_keep_their_own_match() {
+    let mut conn = db();
+    let head = "date,kind,food,fibre\n";
+    let line = |fibre: &str| format!("2027-01-04,meal,Rice,{fibre}\n");
+    let one = format!("{head}{}", line("3"));
+    import(&mut conn, one.as_bytes()).unwrap();
+    let both = format!("{head}{}{}", line(""), line("3"));
+    assert_eq!(added(&import(&mut conn, both.as_bytes()).unwrap()), 1);
+    assert_eq!(added(&import(&mut conn, both.as_bytes()).unwrap()), 0);
+    let entries = read(&conn).unwrap().food_entries;
+    let fibre: Vec<f64> = entries.iter().map(|e| e.details.fibre).collect();
+    assert_eq!(fibre, [3.0, 0.0]);
+}
+
+#[test]
+fn meal_json_is_flat_for_the_frontend() {
+    let meals = crate::database::nutrition::list_meals(&full()).unwrap();
+    assert_eq!(
+        serde_json::to_value(&meals[0]).unwrap(),
+        serde_json::json!({ "id": 6, "name": "Frühstück", "foods": [{
+            "kind": "meal", "servings": 2.0, "name": "Brot", "serving": "", "calories": 80.0,
+            "protein": 0.0, "carbohydrates": 0.0, "fat": 0.0, "fibre": 3.5,
+        }] })
+    );
+}
+
+#[test]
+fn a_bad_meal_in_a_file_changes_nothing_and_is_named() {
+    let mut document: serde_json::Value =
+        serde_json::from_slice(&to_json(&full(), "1.0.0").unwrap()).unwrap();
+    document["meals"][0]["foods"][0]["servings"] = 0.into();
+    let mut conn = db();
+    let message = unchanged_after(&mut conn, document.to_string().as_bytes());
+    assert!(message.contains("Meal “"), "{message}");
 }

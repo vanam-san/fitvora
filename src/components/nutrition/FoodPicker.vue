@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import SearchInput from '@/components/forms/SearchInput.vue'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { nutrientText, searchFoods } from '@/lib/nutrition'
+import { nutrientText, searchByName } from '@/lib/nutrition'
 import { useFoodsStore } from '@/stores/foods'
 import type { Food } from '@/types/nutrition'
 
@@ -11,7 +11,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ pick: [food: Food] }>()
 const store = useFoodsStore()
 const search = ref('')
-const shown = computed(() => searchFoods(store.foods, search.value))
+const shown = computed(() => searchByName(store.foods, search.value))
 watch(open, (isOpen) => isOpen && (search.value = ''))
 
 function pick(food: Food) {

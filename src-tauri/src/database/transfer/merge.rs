@@ -1,12 +1,12 @@
 //! Adding a document to the database. The caller owns the transaction: it commits the import, or
 //! rolls it back for the preview.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde::Serialize;
 
-use super::{Data, ExerciseDoc, MeasurementTypeDoc, PlanDoc, StepDayDoc, WorkoutDoc};
+use super::{Data, ExerciseDoc, FoodEntryDoc, MeasurementTypeDoc, PlanDoc, StepDayDoc, WorkoutDoc};
 use crate::database::plan::check_date;
 use crate::database::{
     body, check_text, exercises, goals, in_range, normalise_supersets, nutrition, profile,
@@ -50,6 +50,7 @@ pub struct ImportSummary {
     pub categories: Count,
     pub food_entries: Count,
     pub foods: Count,
+    pub meals: Count,
     pub measurements: Count,
     pub measurement_types: Count,
     pub goals: Count,
@@ -140,6 +141,7 @@ pub fn merge(tx: &Transaction<'_>, data: &Data) -> AppResult<ImportSummary> {
     add_plan(tx, &data.weekly_plan, &routine_ids, &mut summary)?;
     add_workouts(tx, data, &library, &routine_ids, &mut summary)?;
     add_food(tx, data, &mut summary)?;
+    add_meals(tx, data, &mut summary)?;
     let types = add_measurements(tx, data, &mut summary)?;
     add_goals(tx, data, &library, &types, &mut summary)?;
     if let Some(profile) = data.profile.as_ref().filter(|p| **p != Profile::default()) {
@@ -527,16 +529,56 @@ fn add_workout(
     Ok(())
 }
 
+/// What a food is known by, with its fibre and without.
+struct FoodKey {
+    exact: String,
+    plain: String,
+    no_fibre: bool,
+}
+
+impl FoodKey {
+    /// `context` is what else has to be equal, such as the day.
+    fn new(context: &impl Serialize, food: &FoodDetails) -> AppResult<Self> {
+        let plain = FoodDetails {
+            fibre: 0.0,
+            ..food.clone()
+        };
+        Ok(Self {
+            exact: key(&(context, food))?,
+            plain: key(&(context, &plain))?,
+            no_fibre: food.fibre == 0.0,
+        })
+    }
+}
+
+/// The phone's record for each food of the file. Files from before version 1.3 have no fibre, so
+/// a food without it is also the one that got its fibre on the phone later. Equal foods go first.
+fn match_foods(phone: &[(FoodKey, i64)], file: &[FoodKey]) -> Vec<Option<i64>> {
+    let mut exact = Known::new(phone.iter().map(|(k, id)| (k.exact.clone(), *id)));
+    let mut found: Vec<_> = file.iter().map(|k| exact.take(&k.exact)).collect();
+    let used: HashSet<i64> = found.iter().flatten().copied().collect();
+    let left = phone.iter().filter(|(_, id)| !used.contains(id));
+    let mut plain = Known::new(left.map(|(k, id)| (k.plain.clone(), *id)));
+    for (id, k) in found.iter_mut().zip(file) {
+        if id.is_none() && k.no_fibre {
+            *id = plain.take(&k.plain);
+        }
+    }
+    found
+}
+
 fn add_food(tx: &Transaction<'_>, data: &Data, summary: &mut ImportSummary) -> AppResult<()> {
-    let mut known = Known::new(
-        nutrition::list(tx)?
-            .iter()
-            .map(|f| Ok((key(&f.details)?, f.id)))
-            .collect::<AppResult<Vec<_>>>()?,
-    );
+    let phone = nutrition::list(tx)?
+        .iter()
+        .map(|f| Ok((FoodKey::new(&(), &f.details)?, f.id)))
+        .collect::<AppResult<Vec<_>>>()?;
+    let file = data
+        .foods
+        .iter()
+        .map(|f| FoodKey::new(&(), f))
+        .collect::<AppResult<Vec<_>>>()?;
     let mut ids = Vec::with_capacity(data.foods.len());
-    for food in &data.foods {
-        let found = known.take(&key(food)?);
+    for (food, found) in data.foods.iter().zip(match_foods(&phone, &file)) {
         summary.foods.add(found.is_none());
         ids.push(match found {
             Some(id) => id,
@@ -550,20 +592,21 @@ fn add_food(tx: &Transaction<'_>, data: &Data, summary: &mut ImportSummary) -> A
         return Ok(());
     }
     // The link to a preset is left out: the preset may be gone on one side.
-    type EntryKey<'a> = (&'a str, &'a str, f64, &'a FoodDetails);
-    let mut known = Known::new(
-        super::read(tx)?
-            .food_entries
-            .iter()
-            .map(|e| {
-                let parts: EntryKey<'_> = (&e.date, e.kind.as_str(), e.servings, &e.details);
-                Ok((key(&parts)?, 0))
-            })
-            .collect::<AppResult<Vec<_>>>()?,
-    );
-    for e in &data.food_entries {
-        let parts: EntryKey<'_> = (&e.date, e.kind.as_str(), e.servings, &e.details);
-        let added = known.take(&key(&parts)?).is_none();
+    let entry_key =
+        |e: &FoodEntryDoc| FoodKey::new(&(&e.date, e.kind.as_str(), e.servings), &e.details);
+    let phone = super::read(tx)?
+        .food_entries
+        .iter()
+        .zip(0_i64..)
+        .map(|(e, place)| Ok((entry_key(e)?, place)))
+        .collect::<AppResult<Vec<_>>>()?;
+    let file = data
+        .food_entries
+        .iter()
+        .map(entry_key)
+        .collect::<AppResult<Vec<_>>>()?;
+    for (e, found) in data.food_entries.iter().zip(match_foods(&phone, &file)) {
+        let added = found.is_none();
         summary.food_entries.add(added);
         if !added {
             continue;
@@ -590,6 +633,25 @@ fn add_food(tx: &Transaction<'_>, data: &Data, summary: &mut ImportSummary) -> A
             ),
             || format!("Food “{}” on {}", e.details.name, e.date),
         )?;
+    }
+    Ok(())
+}
+
+fn add_meals(tx: &Transaction<'_>, data: &Data, summary: &mut ImportSummary) -> AppResult<()> {
+    let mut known = Known::new(
+        nutrition::list_meals(tx)?
+            .iter()
+            .map(|m| Ok((key(&m.meal)?, m.id)))
+            .collect::<AppResult<Vec<_>>>()?,
+    );
+    for meal in &data.meals {
+        let added = known.take(&key(meal)?).is_none();
+        summary.meals.add(added);
+        if added {
+            at(nutrition::write_meal(tx, None, meal.clone()), || {
+                format!("Meal “{}”", meal.name)
+            })?;
+        }
     }
     Ok(())
 }
@@ -732,6 +794,7 @@ fn add_goals(
         fill(&mut targets.protein, new.protein, count);
         fill(&mut targets.carbohydrates, new.carbohydrates, count);
         fill(&mut targets.fat, new.fat, count);
+        fill(&mut targets.fibre, new.fibre, count);
         fill(&mut targets.steps_per_day, new.steps_per_day, count);
         at(goals::set_targets(tx, &targets), || "Goals".into())?;
     }

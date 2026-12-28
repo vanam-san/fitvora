@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-meal-list"
+description = "Enables the meal_list command without any pre-configured scope."
+commands.allow = ["meal_list"]
+
+[[permission]]
+identifier = "deny-meal-list"
+description = "Denies the meal_list command without any pre-configured scope."
+commands.deny = ["meal_list"]

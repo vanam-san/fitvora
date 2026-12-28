@@ -14,13 +14,11 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useConfirm } from '@/composables/useConfirm'
 import { useNativeAction } from '@/composables/useNativeAction'
 import { previousPage } from '@/composables/useParentPage'
-import { foodDetails, foodForm, nutrientText, searchFoods, type FoodForm } from '@/lib/nutrition'
+import { foodDetails, foodForm, nutrientText, searchByName, type FoodForm } from '@/lib/nutrition'
 import { useFoodsStore } from '@/stores/foods'
 import type { Food } from '@/types/nutrition'
 
 /** Foods to log again. Changing one leaves the journal as it is. */
-// The route passes its slug; this is the only page below Nutrition.
-defineOptions({ inheritAttrs: false })
 const store = useFoodsStore()
 const router = useRouter()
 const confirm = useConfirm()
@@ -32,7 +30,7 @@ const from = previousPage()
 const parent = from?.startsWith('/nutrition?') ? from : '/nutrition'
 
 const search = ref('')
-const shown = computed(() => searchFoods(store.foods, search.value))
+const shown = computed(() => searchByName(store.foods, search.value))
 
 const open = ref(false)
 /** The preset in the dialog; `id` null adds a new one. */
@@ -51,7 +49,7 @@ const save = () =>
 async function remove(food: Food) {
   const ok = await confirm({
     title: `Delete “${food.name}”?`,
-    description: 'Days where you logged it stay as they are.',
+    description: 'Days and meal presets that have it stay as they are.',
     confirmLabel: 'Delete',
     destructive: true,
   })

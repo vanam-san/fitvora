@@ -87,7 +87,7 @@ export const trainingValue = (key: keyof TrainingTotals) => (days: TrainingDay[]
 
 /** The mean of the days with food; days without any were not logged, not fasted. */
 export function averageFood(days: FoodDay[]): Nutrients {
-  const mean: Nutrients = { calories: 0, protein: 0, carbohydrates: 0, fat: 0 }
+  const mean: Nutrients = { calories: 0, protein: 0, carbohydrates: 0, fat: 0, fibre: 0 }
   for (const { key } of NUTRIENTS) mean[key] = days.length ? days.reduce((sum, d) => sum + d[key], 0) / days.length : 0
   return mean
 }

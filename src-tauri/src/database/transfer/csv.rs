@@ -51,6 +51,7 @@ const FOOD: &[&str] = &[
     "protein",
     "carbohydrates",
     "fat",
+    "fibre",
 ];
 const MEASUREMENTS: &[&str] = &["date", "measurement", "value", "unit", "notes"];
 /// For a category the phone does not have; a CSV file has no colours.
@@ -109,6 +110,7 @@ pub fn write(conn: &Connection, table: Table) -> AppResult<Vec<u8>> {
                     d.protein.to_string(),
                     d.carbohydrates.to_string(),
                     d.fat.to_string(),
+                    d.fibre.to_string(),
                 ])
                 .map_err(failed)?;
             }
@@ -327,6 +329,7 @@ fn parse_food(lines: &[Line<'_>]) -> AppResult<Data> {
                 protein: line.decimal("protein")?.unwrap_or(0.0),
                 carbohydrates: line.decimal("carbohydrates")?.unwrap_or(0.0),
                 fat: line.decimal("fat")?.unwrap_or(0.0),
+                fibre: line.decimal("fibre")?.unwrap_or(0.0),
             },
         });
     }

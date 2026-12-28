@@ -20,7 +20,7 @@ type Args = Record<string, unknown>
 let calls: [string, Args][] = []
 let replies: Record<string, unknown> = {}
 const ran = (name: string) => calls.filter(([cmd]) => cmd === name).map(([, args]) => args)
-const goals = (targets = {}) => ({ exercises: [], targets: { workoutsPerWeek: 4, calories: null, protein: null, carbohydrates: null, fat: null, stepsPerDay: 8000, ...targets } })
+const goals = (targets = {}) => ({ exercises: [], targets: { workoutsPerWeek: 4, calories: null, protein: null, carbohydrates: null, fat: null, fibre: null, stepsPerDay: 8000, ...targets } })
 const profile = { heightCm: 180, sex: 'male', bornOn: '1997-01-13', activity: 'moderate', aim: 'maintain' }
 
 beforeEach(() => {
@@ -44,7 +44,7 @@ beforeEach(() => {
     statistics_range: {
       training: [{ date: TODAY, workouts: 1, elapsedMs: 2_700_000, sets: 6, reps: 30, volumeKg: 3000, distanceM: 0 }],
       categories: [{ name: 'Chest', colour: '#ef4444', sets: 6 }],
-      food: [{ date: TODAY, calories: 2000, protein: 100, carbohydrates: 200, fat: 60 }],
+      food: [{ date: TODAY, calories: 2000, protein: 100, carbohydrates: 200, fat: 60, fibre: 0 }],
       weights: [],
     },
     record_list: { exercises: [], newest: [{ exerciseId: 7, value: 100, date: TODAY, workoutId: 3 }] },
@@ -79,6 +79,10 @@ async function open(path: string) {
 }
 
 describe('cards', () => {
+  it('can show fibre', () => {
+    expect(sanitizeCards([{ id: 1, kind: 'food', measure: 'fibre' }])[0]!.measure).toBe('fibre')
+  })
+
   it('are read field by field', () => {
     expect(sanitizeCards('x')).toEqual([])
     expect(

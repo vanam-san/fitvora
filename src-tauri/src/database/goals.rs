@@ -28,7 +28,7 @@ pub fn all(conn: &Connection) -> AppResult<Goals> {
             })?
             .collect::<Result<_, _>>()?,
         targets: conn.query_row(
-            "SELECT workouts_per_week, calories, protein, carbohydrates, fat, steps_per_day FROM targets",
+            "SELECT workouts_per_week, calories, protein, carbohydrates, fat, steps_per_day, fibre FROM targets",
             [],
             |r| {
                 Ok(Targets {
@@ -38,6 +38,7 @@ pub fn all(conn: &Connection) -> AppResult<Goals> {
                     carbohydrates: r.get(3)?,
                     fat: r.get(4)?,
                     steps_per_day: r.get(5)?,
+                    fibre: r.get(6)?,
                 })
             },
         )?,
@@ -116,6 +117,7 @@ pub fn set_targets(conn: &Connection, targets: &Targets) -> AppResult<()> {
         ("Protein", targets.protein, 5_000.0),
         ("Carbs", targets.carbohydrates, 5_000.0),
         ("Fat", targets.fat, 5_000.0),
+        ("Fibre", targets.fibre, 5_000.0),
     ] {
         if value.is_some_and(|v| !(1.0..=max).contains(&v)) {
             return Err(AppError::Rejected(format!(
@@ -125,14 +127,15 @@ pub fn set_targets(conn: &Connection, targets: &Targets) -> AppResult<()> {
     }
     conn.execute(
         "UPDATE targets SET workouts_per_week = ?1, calories = ?2, protein = ?3,
-           carbohydrates = ?4, fat = ?5, steps_per_day = ?6",
+           carbohydrates = ?4, fat = ?5, steps_per_day = ?6, fibre = ?7",
         params![
             targets.workouts_per_week,
             targets.calories,
             targets.protein,
             targets.carbohydrates,
             targets.fat,
-            targets.steps_per_day
+            targets.steps_per_day,
+            targets.fibre
         ],
     )?;
     Ok(())
@@ -192,6 +195,7 @@ mod tests {
             calories: Some(2500.0),
             protein: Some(160.0),
             steps_per_day: Some(8000),
+            fibre: Some(30.0),
             ..none.clone()
         };
         set_targets(&conn, &targets).unwrap();
@@ -207,6 +211,10 @@ mod tests {
             },
             Targets {
                 calories: Some(0.0),
+                ..none.clone()
+            },
+            Targets {
+                fibre: Some(0.5),
                 ..none.clone()
             },
             Targets {

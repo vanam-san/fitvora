@@ -151,15 +151,19 @@ async function addRecords(app: App): Promise<Record<string, number>> {
     await app.ok('workout_save', { id: workout, input: { name: `Check ${kg}`, notes: 'Größe 💪', exercises } })
     await app.ok('workout_finish', { id: workout })
   }
-  const food = { name: 'Rice', serving: '100 g', calories: 130, protein: 2.7, carbohydrates: 28, fat: 0.3 }
+  const food = { name: 'Rice', serving: '100 g', calories: 130, protein: 2.7, carbohydrates: 28, fat: 0.3, fibre: 0.4 }
   await app.ok('food_save', { id: null, input: food })
   const entry = await app.ok<number>('food_entry_save', { id: null, input: { foodId: null, date: today, kind: 'meal', servings: 2, ...food } })
+  const meal = await app.ok<number>('meal_save', { id: null, input: { name: 'Check meal', foods: [{ kind: 'meal', servings: 1.5, ...food }, { kind: 'drink', servings: 1, ...food, name: 'Tea' }] } })
+  await app.ok('meal_log', { id: meal, date: today })
+  const meals = await app.ok<{ id: number; foods: { fibre: number }[] }[]>('meal_list')
+  check('a meal preset keeps its foods and is logged whole', meals[0]?.id === meal && meals[0].foods.length === 2 && (await app.ok<unknown[]>('food_day', { date: today })).length === 3, meals)
   const types = await app.ok<{ id: number; key: string | null }[]>('measurement_types')
   const weight = types.find((t) => t.key === 'weight')!.id
   await app.ok('measurement_add', { typeId: weight, input: { date: today, value: 80.5, notes: '' } })
   await app.ok('measurement_goal_set', { id: weight, goal: { direction: 'reach', target: 78 }, today })
   await app.ok('exercise_goal_set', { exerciseId: lift, metric: 'weight', target: 100, today })
-  await app.ok('targets_set', { targets: { workoutsPerWeek: 3, calories: 2500, protein: 140, carbohydrates: null, fat: null, stepsPerDay: 8000 } })
+  await app.ok('targets_set', { targets: { workoutsPerWeek: 3, calories: 2500, protein: 140, carbohydrates: null, fat: null, fibre: 30, stepsPerDay: 8000 } })
   await app.ok('profile_set', { profile: { heightCm: 180, sex: 'male', bornOn: '1990-05-01', activity: 'moderate', aim: 'maintain' } })
   await app.ok('steps_correct', { day: today, steps: 6543, today })
   // Every kind in src/lib/dashboard.ts; the app fills in what is left out.
@@ -215,6 +219,7 @@ const screenshotRoutes = (ids: Record<string, number>): [string, string][] => [
   ['body', '/body'],
   ['statistics', '/statistics'],
   ['profile', '/settings/profile'],
+  ['nutrition', '/nutrition'],
 ]
 
 async function checkPages(app: App, parts: Set<Part>, sizes: readonly (typeof SIZES)[number][], ids: Record<string, number>, only?: string): Promise<Finding[]> {
@@ -282,6 +287,18 @@ async function checkTouch(app: App, sizes: readonly (typeof SIZES)[number][]): P
       await sh(`input swipe ${Math.round(at.x * 0.8)} ${Math.round(at.y)} ${Math.round(at.x * 0.3)} ${Math.round(at.y)} 300`)
       check('a row of buttons still scrolls sideways', await app.waitFor(`${row}.scrollLeft > 20`, 5000))
     }
+
+    await open(app, '/nutrition/meal-presets')
+    await press(app, 'New meal')
+    await app.waitFor(`document.querySelectorAll('[role=dialog]').length === 1`)
+    await screenshot(OUT, `${size.name}-meal`)
+    await press(app, 'Add a food preset')
+    check(`${size.name}: the food presets open above the meal`, await app.waitFor(`document.querySelectorAll('[role=dialog]').length === 2`, 5000))
+    await sleep(400)
+    await sh('input keyevent KEYCODE_BACK')
+    check(`${size.name}: Back closes only the food presets`, (await app.waitFor(`document.querySelectorAll('[role=dialog]').length === 1`, 5000)) && (await app.path()) === '/nutrition/meal-presets')
+    await sh('input keyevent KEYCODE_BACK')
+    check(`${size.name}: Back closes the meal`, (await app.waitFor(`!document.querySelector('[role=dialog]')`, 5000)) && (await app.path()) === '/nutrition/meal-presets')
 
     await open(app, '/history')
     await app.js(`(() => { const b = document.querySelector('button[aria-label=Year]'); b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true })()`)

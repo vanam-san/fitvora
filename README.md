@@ -32,7 +32,7 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 - **Steps:** a step counter that runs in the background, with a daily goal, streaks and charts.
 - **BMI and daily calories:** an estimate from your weight, height, age, sex and activity level.
 - **Dashboards:** put together your own from every chart, total and goal in the app.
-- **Nutrition:** a daily journal of meals, snacks and drinks, with food presets.
+- **Nutrition:** a daily journal of meals, snacks and drinks, with fibre, food presets and meal presets.
 - **Tools:** 1RM, set, plate, running pace, BMI, calorie, body fat and macro calculators.
 - **Your data:** a full backup and restore, and CSV and JSON export and import, through Android's file
   picker.

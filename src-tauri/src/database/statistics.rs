@@ -81,7 +81,7 @@ pub fn range(conn: &Connection, from: &str, to: &str) -> AppResult<Statistics> {
     let food = conn
         .prepare(
             "SELECT entry_date, sum(calories * servings), sum(protein * servings),
-               sum(carbohydrates * servings), sum(fat * servings)
+               sum(carbohydrates * servings), sum(fat * servings), sum(fibre * servings)
              FROM food_entries WHERE entry_date BETWEEN ?1 AND ?2
              GROUP BY entry_date ORDER BY entry_date",
         )?
@@ -92,6 +92,7 @@ pub fn range(conn: &Connection, from: &str, to: &str) -> AppResult<Statistics> {
                 protein: r.get(2)?,
                 carbohydrates: r.get(3)?,
                 fat: r.get(4)?,
+                fibre: r.get(5)?,
             })
         })?
         .collect::<Result<_, _>>()?;
@@ -240,9 +241,9 @@ mod tests {
     fn food_and_weight_are_read_by_day() {
         let conn = db();
         conn.execute_batch(
-            "INSERT INTO food_entries (entry_date, kind, name, servings, calories, protein) VALUES
-               ('2027-01-04', 'meal', 'Rice', 2, 100, 4), ('2027-01-04', 'snack', 'Bar', 0.5, 200, 10),
-               ('2027-01-06', 'meal', 'Rice', 1, 100, 4);
+            "INSERT INTO food_entries (entry_date, kind, name, servings, calories, protein, fibre) VALUES
+               ('2027-01-04', 'meal', 'Rice', 2, 100, 4, 1.5), ('2027-01-04', 'snack', 'Bar', 0.5, 200, 10, 6),
+               ('2027-01-06', 'meal', 'Rice', 1, 100, 4, 1.5);
              INSERT INTO measurements (type_id, measured_on, value) VALUES
                (1, '2027-01-04', 80), (1, '2027-01-04', 79.5), (1, '2027-01-07', 79),
                (2, '2027-01-05', 20);",
@@ -251,6 +252,7 @@ mod tests {
         let s = range(&conn, "2027-01-04", "2027-01-05").unwrap();
         assert_eq!(s.food.len(), 1);
         assert_eq!((s.food[0].calories, s.food[0].protein), (300.0, 13.0));
+        assert_eq!(s.food[0].fibre, 6.0);
         let weights: Vec<_> = s.weights.iter().map(|w| w.value).collect();
         assert_eq!(weights, [79.5]);
     }

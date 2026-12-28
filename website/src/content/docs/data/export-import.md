@@ -12,7 +12,7 @@ Go to **Settings › Your data** and choose a file:
 
 | File | What it has |
 |---|---|
-| Everything (JSON) | Exercises, routines, weekly plan, workouts, food, measurements, goals, profile and steps. No settings, no dashboards, and not the workout in progress. |
+| Everything (JSON) | Exercises, routines, weekly plan, workouts, food, food and meal presets, measurements, goals, profile and steps. No settings, no dashboards, and not the workout in progress. |
 | Workouts (CSV) | One line for each set you did in a finished workout |
 | Food (CSV) | One line for each food you logged, with values for one serving |
 | Measurements (CSV) | One line for each value |
@@ -26,6 +26,8 @@ An import **adds** what is missing and leaves what you have as it is, so importi
 the second time:
 
 - A finished workout that started at the same moment is the same workout, even if you edited it.
+- Food is the same when all of its values are. If you change it after an export, importing that file adds the old
+  version again. Fibre you filled in later is the exception: a file without fibre still finds that food.
 - If you already have a weekly plan or a goal, yours stays.
 - If an exercise has the same name but logs something else, it is added as “Name (imported)”.
 

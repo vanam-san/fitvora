@@ -1,12 +1,13 @@
 import { formatNumber } from '@/lib/format'
-import { parseDecimal } from '@/lib/units'
-import type { Food, FoodDetails, FoodKind, Nutrients } from '@/types/nutrition'
+import { formatPlain, parseDecimal } from '@/lib/units'
+import type { FoodDetails, FoodKind, MealFood, Nutrients } from '@/types/nutrition'
 
 export const NUTRIENTS = [
   { key: 'calories', label: 'Calories', unit: 'kcal', max: 20_000 },
   { key: 'protein', label: 'Protein', unit: 'g', max: 5000 },
   { key: 'carbohydrates', label: 'Carbs', unit: 'g', max: 5000 },
   { key: 'fat', label: 'Fat', unit: 'g', max: 5000 },
+  { key: 'fibre', label: 'Fibre', unit: 'g', max: 5000 },
 ] as const satisfies readonly { key: keyof Nutrients; label: string; unit: string; max: number }[]
 
 export const FOOD_KINDS = [
@@ -19,7 +20,7 @@ export const MAX_SERVINGS = 1000
 
 /** The sum of the foods times their servings. */
 export function totalNutrients(items: readonly (Nutrients & { servings: number })[]): Nutrients {
-  const total: Nutrients = { calories: 0, protein: 0, carbohydrates: 0, fat: 0 }
+  const total: Nutrients = { calories: 0, protein: 0, carbohydrates: 0, fat: 0, fibre: 0 }
   for (const item of items) for (const { key } of NUTRIENTS) total[key] += item[key] * item.servings
   return total
 }
@@ -27,7 +28,7 @@ export function totalNutrients(items: readonly (Nutrients & { servings: number }
 /** Whole kilocalories and tenths of a gram. */
 export const formatNutrient = (key: keyof Nutrients, value: number) => formatNumber(key === 'calories' ? Math.round(value) : value)
 
-/** One line such as `420 kcal · 20 g protein · 35 g carbs · 9.5 g fat`. */
+/** One line such as `420 kcal · 20 g protein · 35 g carbs · 9.5 g fat · 4 g fibre`. */
 export const nutrientText = (n: Nutrients) =>
   NUTRIENTS.map(({ key, label, unit }) => `${formatNutrient(key, n[key])} ${unit}${key === 'calories' ? '' : ` ${label.toLowerCase()}`}`).join(' · ')
 
@@ -52,6 +53,7 @@ export const foodForm = (food?: FoodDetails): FoodForm => ({
   protein: food?.protein ?? null,
   carbohydrates: food?.carbohydrates ?? null,
   fat: food?.fat ?? null,
+  fibre: food?.fibre ?? null,
 })
 
 export const foodDetails = (form: FoodForm): FoodDetails => ({
@@ -61,10 +63,22 @@ export const foodDetails = (form: FoodForm): FoodDetails => ({
   protein: form.protein ?? 0,
   carbohydrates: form.carbohydrates ?? 0,
   fat: form.fat ?? 0,
+  fibre: form.fibre ?? 0,
 })
 
+/** The parts of a journal entry that a meal preset keeps. */
+export const mealFood = (food: MealFood): MealFood => ({ ...foodDetails(foodForm(food)), kind: food.kind, servings: food.servings })
+
+/** Such as `2 × 50 g` or `1 serving`. */
+export function servingsText({ serving, servings }: Pick<MealFood, 'serving' | 'servings'>, locale: string): string {
+  const n = formatPlain(servings, locale)
+  return serving ? `${n} × ${serving}` : `${n} ${servings === 1 ? 'serving' : 'servings'}`
+}
+
+export const foodNames = (foods: readonly Pick<FoodDetails, 'name'>[]) => foods.map((f) => f.name).join(', ')
+
 /** Presets whose name contains every word of the search. */
-export function searchFoods(foods: Food[], search: string): Food[] {
+export function searchByName<T extends { name: string }>(foods: T[], search: string): T[] {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean)
   return foods.filter((f) => words.every((w) => f.name.toLowerCase().includes(w)))
 }

@@ -25,8 +25,8 @@ const prefs = useSettingsStore()
     </div>
     <fieldset>
       <legend class="mb-2 text-sm font-medium">In one serving</legend>
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div v-for="n in NUTRIENTS" :key="n.key" class="min-w-0 space-y-1.5">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div v-for="n in NUTRIENTS" :key="n.key" class="min-w-0 space-y-1.5 max-sm:first:col-span-2">
           <Label :for="`${id}-${n.key}`" class="text-muted-foreground text-xs">{{ n.label }} ({{ n.unit }})</Label>
           <SetField
             :id="`${id}-${n.key}`"

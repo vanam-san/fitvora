@@ -16,7 +16,7 @@ description: Put together your own pages of charts, totals, goals and records.
 | Body measurement | Weight, body fat or your own |
 | BMI | BMI from your weigh-ins |
 | Daily calories | BMI and the calories you need |
-| Food | Calories, protein, carbs or fat |
+| Food | Calories, protein, carbs, fat or fibre |
 | Goals | This week and today |
 | Newest records | Your latest personal records |
 

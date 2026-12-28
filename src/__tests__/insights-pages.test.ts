@@ -40,12 +40,12 @@ const records: Records = {
   ],
   newest: [{ exerciseId: 7, ...best(100) }],
 }
-const goals: Goals = { exercises: [{ exerciseId: 7, metric: 'weight', target: 120 }], targets: { workoutsPerWeek: 4, calories: 2500, protein: null, carbohydrates: null, fat: null, stepsPerDay: null } }
+const goals: Goals = { exercises: [{ exerciseId: 7, metric: 'weight', target: 120 }], targets: { workoutsPerWeek: 4, calories: 2500, protein: null, carbohydrates: null, fat: null, fibre: null, stepsPerDay: null } }
 const totals = { workouts: 1, elapsedMs: 45 * 60_000, sets: 6, reps: 30, volumeKg: 3000, distanceM: 0 }
 const statistics: Statistics = {
   training: [{ date: '2027-01-11', ...totals }, { date: '2027-01-12', ...totals }],
   categories: [{ name: 'Chest', colour: '#ef4444', sets: 9 }, { name: null, colour: null, sets: 3 }],
-  food: [{ date: '2027-01-12', calories: 2000, protein: 100, carbohydrates: 200, fat: 60 }, { date: TODAY, calories: 1000, protein: 50, carbohydrates: 100, fat: 30 }],
+  food: [{ date: '2027-01-12', calories: 2000, protein: 100, carbohydrates: 200, fat: 60, fibre: 0 }, { date: TODAY, calories: 1000, protein: 50, carbohydrates: 100, fat: 30, fibre: 0 }],
   weights: [{ date: '2027-01-11', value: 80 }, { date: TODAY, value: 79.5 }],
 }
 const weight: MeasurementType = {
@@ -191,6 +191,20 @@ describe('Goals', () => {
     expect(links()).toEqual(['/body/1'])
   })
 
+  it('shows and saves a goal for fibre', async () => {
+    replies.goal_list = { ...goals, targets: { ...goals.targets, fibre: 30 } }
+    replies.statistics_range = { ...statistics, food: [{ date: TODAY, calories: 0, protein: 0, carbohydrates: 0, fat: 0, fibre: 12 }] }
+    const { w, button, field } = await open('/goals')
+    expect(w.text()).toContain('Fibre today')
+    expect(w.text()).toContain('12 / 30 g')
+    await button('Edit').trigger('click')
+    await flushPromises()
+    await field('Fibre (g)').setValue('35')
+    await button('Save').trigger('submit')
+    await flushPromises()
+    expect(ran('targets_set')).toMatchObject([{ targets: { calories: 2500, fibre: 35 } }])
+  })
+
   it('saves weekly and daily goals; an empty field is no goal', async () => {
     const { button, field } = await open('/goals')
     await button('Edit').trigger('click')
@@ -200,7 +214,7 @@ describe('Goals', () => {
     await field('Fat (g)').setValue('0')
     await button('Save').trigger('submit')
     await flushPromises()
-    expect(ran('targets_set')).toEqual([{ targets: { workoutsPerWeek: 4, calories: null, protein: 150, carbohydrates: null, fat: null, stepsPerDay: null } }])
+    expect(ran('targets_set')).toEqual([{ targets: { workoutsPerWeek: 4, calories: null, protein: 150, carbohydrates: null, fat: null, fibre: null, stepsPerDay: null } }])
   })
 
   it('adds a goal for a chosen exercise', async () => {
