@@ -127,12 +127,13 @@ function label(date: DateValue) {
           <CalendarCell v-for="date in week" :key="date.toString()" :date="date" class="min-w-0">
             <CalendarCellTrigger :day="date" :month="m.value" :aria-label="label(date)" class="group/day h-14 w-full flex-col gap-1">
               <span class="leading-none">{{ date.day }}</span>
+              <!-- Drawn with CSS: the day stays the only text of the button, as in its label, which has the full count. -->
               <span
-                class="h-2.5 text-[0.625rem] leading-none tabular-nums group-data-[selected]/day:text-current"
+                class="h-2.5 text-[0.625rem] leading-none tabular-nums before:content-[attr(data-steps)] group-data-[selected]/day:text-current"
                 :class="reached(date) ? 'text-primary font-bold' : 'text-muted-foreground'"
-                data-steps
+                :data-steps="stepsOn(date) ? formatNumber(stepsOn(date), true) : ''"
                 aria-hidden="true"
-              >{{ stepsOn(date) ? formatNumber(stepsOn(date), true) : '' }}</span>
+              />
               <span class="flex h-2 items-center gap-0.5" aria-hidden="true">
                 <!-- The ring keeps a dot visible on the chosen day. -->
                 <span
