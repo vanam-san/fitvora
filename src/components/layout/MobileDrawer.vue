@@ -24,8 +24,9 @@ useDrawerSwipe(sheet, 'close', close)
 <template>
   <Sheet v-model:open="ui.mobileDrawerOpen">
     <SheetContent side="left" class="flex w-[86vw] max-w-80 flex-col gap-0 p-0 pt-safe pb-safe">
-      <!-- As dark as the rest of the screen: the clock and the other icons are light while the menu is open. -->
+      <!-- As dark as the rest of the screen: the icons of Android's bars are light while the menu is open. -->
       <div class="absolute inset-x-0 top-0 h-(--safe-top) bg-black/80" aria-hidden="true" />
+      <div class="absolute inset-x-0 bottom-0 h-(--safe-bottom) bg-black/80" aria-hidden="true" />
       <div ref="sheet" class="touch-pan-y touch-pinch-zoom flex min-h-0 flex-1 flex-col">
         <SheetHeader class="flex-row items-center gap-3 border-b px-4 py-4">
           <AppLogo :size="34" />
