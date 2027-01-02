@@ -12,7 +12,7 @@ If you have a backup from another phone, tap **Restore a backup** on the first s
 
 The bar at the bottom has **Today**, **History**, **Progress** and **Body**. **More** opens everything
 else. So does a swipe to the right that starts a little inside the left edge of the screen. From the very
-edge, Android goes back instead.
+edge, Android goes back instead. The magnifying glass at the top searches all pages.
 
 ![The Today page: the planned workout and an overview of the week](../../../assets/screenshots/phone-today.png)
 

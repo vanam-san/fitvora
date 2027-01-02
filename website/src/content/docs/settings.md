@@ -13,4 +13,6 @@ description: What you can change in Fitvora's settings.
 | Your data | [Backup and restore](/fitvora/data/backup/), [export and import](/fitvora/data/export-import/) |
 | About | The version of the app |
 
+![Progress of an exercise in the dark theme](../../assets/screenshots/phone-progress-dark.png)
+
 You can switch units at any time. What you logged stays the same and is shown in the new units.
