@@ -436,13 +436,16 @@ async function tapNative(pattern: RegExp, timeoutMs = 30_000): Promise<void> {
     await sh('uiautomator dump /data/local/tmp/ui.xml')
     const xml = await sh('cat /data/local/tmp/ui.xml')
     seen = []
+    // Android's own “isn't responding” dialog, on a busy computer, covers what is looked for.
+    const wanted = /text="[^"]*isn(?:'|&apos;|’)t responding"/.test(xml) ? /^Wait$/ : pattern
     for (const node of xml.match(/<node [^>]*>/g) ?? []) {
       const text = /\btext="([^"]*)"/.exec(node)?.[1] ?? ''
       if (text) seen.push(text)
       const b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node)?.slice(1).map(Number)
-      if (!pattern.test(text) || !b || /enabled="false"/.test(node)) continue
+      if (!wanted.test(text) || !b || /enabled="false"/.test(node)) continue
       await sh(`input tap ${(b[0]! + b[2]!) >> 1} ${(b[1]! + b[3]!) >> 1}`)
-      return
+      if (wanted === pattern || pattern.test(text)) return
+      break
     }
     await sleep(500)
   }
