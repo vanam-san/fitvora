@@ -18,6 +18,8 @@ An exercise appears here once you have finished a workout with it.
 **Personal records** has your best result for each exercise and your newest records. The page of an exercise
 also lists your heaviest weight for 1 to 15 reps.
 
+![The best result of each exercise](../../../assets/screenshots/phone-records.png)
+
 ## Statistics
 
 **Statistics** adds up a single workout, a week, a month, a year or dates you choose: training, sets by

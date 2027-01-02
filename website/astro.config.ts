@@ -30,7 +30,7 @@ export default defineConfig({
       // Fails the build when an internal link or heading does not exist.
       plugins: [starlightLinksValidator()],
       sidebar: [
-        { label: 'Start here', items: ['start/install', 'start/first-start'] },
+        { label: 'Start here', items: ['start/features', 'start/install', 'start/first-start'] },
         {
           label: 'Training',
           items: [

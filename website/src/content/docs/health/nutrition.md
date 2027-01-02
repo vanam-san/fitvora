@@ -28,6 +28,8 @@ To log it, open the day, tap **Add meal preset** and choose the meal. All of its
 entries, so you can still change or delete one of them. A meal keeps its own copy of each food: changing a food
 preset does not change your meals, and changing a meal does not change past days.
 
+![A meal preset with its foods and servings](../../../assets/screenshots/phone-meal.png)
+
 ## Fibre
 
 Food you logged before version 1.3 has no fibre value and counts as 0 g. Open an entry or preset to add it.

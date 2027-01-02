@@ -13,7 +13,7 @@ You need at least one [routine](/fitvora/training/routines/) first.
 ## Change a single day
 
 **Next 14 days** lists what is coming. Tap a day to do another routine or to skip it. The plan itself stays
-the same, and **Undo change** puts the day back.
+the same, and **Undo change** puts the day back. For today you can do this on **Today** as well.
 
 ## Reminder
 

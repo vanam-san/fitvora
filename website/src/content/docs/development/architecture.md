@@ -9,7 +9,7 @@ Fitvora is a [Tauri 2](https://tauri.app/) app for Android.
 |---|---|---|
 | Interface | `src/` | Vue 3 and TypeScript, shown in the Android WebView |
 | Core | `src-tauri/src/` | Rust commands that read and write the SQLite database |
-| Android code | `src-tauri/gen/android/` | The step counter service and the share sheet, in Kotlin |
+| Android code | `src-tauri/gen/android/` | The step counter service, the share sheet and the colours of the status and navigation bars, in Kotlin |
 | Scripts | `scripts/` | Checks, Android builds, versions and releases |
 | Website | `website/` | This site |
 

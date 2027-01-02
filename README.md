@@ -34,6 +34,7 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 - **Dashboards:** put together your own from every chart, total and goal in the app.
 - **Nutrition:** a daily journal of meals, snacks and drinks, with fibre, food presets and meal presets.
 - **Tools:** 1RM, set, plate, running pace, BMI, calorie, body fat and macro calculators.
+- **Look and units:** light and dark theme, accent colours, kilograms or pounds, kilometres or miles, and search for every page.
 - **Your data:** a full backup and restore, and CSV and JSON export and import, through Android's file
   picker.
 

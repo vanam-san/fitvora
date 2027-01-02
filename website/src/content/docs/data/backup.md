@@ -25,7 +25,13 @@ The file is not encrypted. Anyone who has it can read it.
 Tap **Restore a backup** and choose the file, or do it on the first screen of a new installation. Fitvora
 checks the file and shows what is in it before it changes anything.
 
-- Restoring **replaces** everything in the app.
+:::caution
+Restoring **replaces everything** in the app, settings included. Nothing is merged: what you added after the
+backup was made is lost, unless it is also in the backup. Fitvora warns you before it does this.
+:::
+
+To keep what you have and only add what is missing, [import a JSON export](/fitvora/data/export-import/) instead.
+
 - A backup from an older version works. One from a newer version needs an app update first.
 - Finish or delete a workout in progress first.
 

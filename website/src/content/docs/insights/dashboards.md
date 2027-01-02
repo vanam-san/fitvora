@@ -5,6 +5,8 @@ description: Put together your own pages of charts, totals, goals and records.
 
 **Dashboard** in the menu shows the cards you choose. Tap **Add a card** to pick one:
 
+![A dashboard with steps and the progress of an exercise](../../../assets/screenshots/phone-dashboard.png)
+
 | Card | Shows |
 |---|---|
 | Steps | Steps for each day with your goal |
@@ -26,6 +28,6 @@ days to 1 year. On a tablet a card can fill one column or both.
 **Edit** lets you move, change and remove cards. The menu next to it adds, renames and deletes whole
 dashboards.
 
-![A dashboard with steps and other charts](../../../assets/screenshots/phone-dashboard.png)
+![Editing a dashboard: buttons to move, change and remove each card](../../../assets/screenshots/phone-dashboard-edit.png)
 
 To see your dashboard first, choose it under **Settings › General › Start page**.
