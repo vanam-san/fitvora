@@ -107,15 +107,15 @@ breaking changes with `!` or a `BREAKING CHANGE:` footer. Pull request titles us
   PR whose bump is smaller than its commits need.
 - **Releases:** a maintainer opens a release PR (`bun run version:auto`, title
   `chore(release): vX.Y.Z`). Merging it tags the merge commit `vX.Y.Z` automatically
-  (`release-tag.yml`), and the release workflow builds the Android app and publishes the
+  (`release-tag.yml`), and the release workflow builds the Android, Windows and Linux apps and publishes the
   GitHub release, so review it in the PR; see the [development guide](doc/development.md#releases).
   Do not push release tags by hand. Never reuse or overwrite a released version.
 - **CI:** `.github/workflows/ci.yml` runs on every pull request, and `website.yml` on those that change
   the website. Workflows use Bun only (no
   Node, npm or other package-manager setup), and actions are pinned to commit SHAs.
-- **Platforms:** Fitvora targets Android only (phones and tablets). Keep layouts free of
-  horizontal overflow at 375 px, and make sure native features degrade gracefully in the browser
-  preview. There is no desktop build (D1).
+- **Platforms:** Android phones and tablets, and Windows and Linux computers (D1). Keep layouts free of
+  horizontal overflow at 375 px. Hide or explain on a computer what only Android can do, and make sure
+  native features degrade gracefully in the browser preview. A backup must restore on every platform.
 - **Native code:** native work belongs in Rust commands under `src-tauri/src/`. Grant only the
   capabilities a feature needs in `src-tauri/capabilities/`.
 - **Data:** use migrations and parameterized queries for SQLite. Core features must work offline.

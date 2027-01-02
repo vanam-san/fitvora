@@ -51,7 +51,7 @@ const args = debug ? ['--debug', '--apk', '--target', 'x86_64'] : ['--apk', '--a
 await $`bun run tauri android build --ci ${args}`.cwd(root)
 
 // 3. Collect under release names.
-await $`bun run bundles:collect --only ${type} ${debug ? ['--replace-debug'] : []}`.cwd(root)
+await $`bun run bundles:collect --platform android --only ${type} ${debug ? ['--replace-debug'] : []}`.cwd(root)
 
 // 4. Checksums and manifest (release only).
 if (!debug) await $`bun run release:manifest --release --require apk:arm64-v8a,aab:arm64-v8a`.cwd(root)

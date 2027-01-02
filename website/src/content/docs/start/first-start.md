@@ -6,13 +6,15 @@ description: Set up Fitvora and find your way around the app.
 Choose your units, a theme and how long you usually rest between sets. You can skip this and change it
 later in [Settings](/fitvora/settings/).
 
-If you have a backup from another phone, tap **Restore a backup** on the first screen.
+If you have a backup from another phone or a computer, tap **Restore a backup** on the first screen.
 
 ## Find your way around
 
 The bar at the bottom has **Today**, **History**, **Progress** and **Body**. **More** opens everything
 else. So does a swipe to the right that starts a little inside the left edge of the screen. From the very
 edge, Android goes back instead. The magnifying glass at the top searches all pages.
+
+In a wide window on a computer, all sections are in a list on the left instead.
 
 ![The Today page: the planned workout and an overview of the week](../../../assets/screenshots/phone-today.png)
 

@@ -17,7 +17,7 @@ const inApp = isTauri()
     <EmptyHeader>
       <EmptyMedia variant="icon"><SmartphoneIcon /></EmptyMedia>
       <EmptyTitle>Open this in the Fitvora app</EmptyTitle>
-      <EmptyDescription>Your training data is kept on the phone, so the browser preview cannot show it.</EmptyDescription>
+      <EmptyDescription>Your training data is kept in the app, so the browser preview cannot show it.</EmptyDescription>
     </EmptyHeader>
   </Empty>
   <LoadErrorState v-else-if="status === 'error'" :message="error" @retry="$emit('retry')" />

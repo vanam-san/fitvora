@@ -1,13 +1,13 @@
 # Fitvora
 
-An offline workout, nutrition and body tracker for **Android** phones and tablets. Log your
+An offline workout, nutrition and body tracker for **Android** phones and tablets, **Windows** and **Linux**. Log your
 training set by set, plan a week of workouts that repeats, track meals, weight and measurements,
-and see your progress. Your data stays on your phone: no account, no sync, no network calls.
+and see your progress. Your data stays on your device: no account, no sync, no network calls.
 
 Built with **Tauri 2, Rust, Vue 3, TypeScript, Tailwind CSS 4 and shadcn-vue**, with **Bun** as
 the only JavaScript runtime. It started from
 [tauri-vue-starter](https://github.com/vanam-san/tauri-vue-starter) and brings the features of the
-desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
+[fittrack](https://github.com/vanam-san/fittrack) desktop app to phones.
 
 > **Status:** version 1.3.0. See [PROJECT_SHEET.md](PROJECT_SHEET.md)
 > for the scope and decisions.
@@ -35,8 +35,9 @@ desktop app [fittrack](https://github.com/vanam-san/fittrack) to Android.
 - **Nutrition:** a daily journal of meals, snacks and drinks, with fibre, food presets and meal presets.
 - **Tools:** 1RM, set, plate, running pace, BMI, calorie, body fat and macro calculators.
 - **Look and units:** light and dark theme, accent colours, kilograms or pounds, kilometres or miles, and search for every page.
-- **Your data:** a full backup and restore, and CSV and JSON export and import, through Android's file
-  picker.
+- **Your data:** a full backup and restore, and CSV and JSON export and import, as files
+  you keep. The same backup works on Android, Windows and Linux.
+- **On a computer:** everything above except step counting, reminders and the share menu, which need the Android app.
 
 The [website](https://vanam-san.github.io/fitvora/) has the user guide.
 
@@ -73,7 +74,14 @@ Android packages:
 ./scripts/docker.ps1 -Android bun run build:android        # release APK + AAB in dist-artifacts/
 ```
 
-See the [development guide](doc/development.md) for Android builds, the emulator, signing,
+Linux packages (GitHub Actions builds the Windows installer and the AppImage):
+
+```powershell
+./scripts/docker.ps1 bun run build:desktop --bundles deb,rpm
+./scripts/docker.ps1 bun run bundles:collect --platform desktop   # copies them to dist-artifacts/
+```
+
+See the [development guide](doc/development.md) for Android and desktop builds, the emulator, signing,
 versioning and releases.
 
 ## Documentation

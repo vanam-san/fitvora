@@ -2,29 +2,34 @@
  * Release name gate, checksums and the JSON release manifest.
  *
  * Every file published with a release must be named
- * `<Base>_<VERSION>_<abi>[_unsigned][_debug].<apk|aab>`, e.g.
- * `Fitvora_1.0.0_arm64-v8a.apk`. Fitvora ships for Android only (D1).
+ * `<Base>_<VERSION>_<abi>[_unsigned][_debug].<apk|aab>` for Android, e.g.
+ * `Fitvora_1.0.0_arm64-v8a.apk`, and `<Base>_<VERSION>_<arch>` with `-setup.exe`, `.deb`, `.rpm` or
+ * `.AppImage` for a computer, e.g. `Fitvora_1.0.0_x64-setup.exe`.
  * `parseReleaseFileName` rejects anything else (generic names such as `app-release.apk`,
- * a desktop package, another version, an architecture that does not fit the format),
+ * another version, an architecture that does not fit the format),
  * so a release cannot ship a file without its version in the name.
  *
- * Pure functions only; tested in src/__tests__/phase5.test.ts.
+ * Pure functions only; tested in src/__tests__/release-files.test.ts.
  */
+import { SUFFIX, type BundleKind } from './bundle-names.ts'
 
-export type Platform = 'android'
-export type Format = 'apk' | 'aab'
+export type Platform = 'android' | 'windows' | 'linux'
+export type Format = BundleKind
 
 interface FormatRule {
   format: Format
-  suffix: string
   platform: Platform
   /** Architecture labels the tooling really produces for this format. */
   arches: string[]
 }
 
 const RULES: FormatRule[] = [
-  { format: 'apk', suffix: '.apk', platform: 'android', arches: ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86', 'universal'] },
-  { format: 'aab', suffix: '.aab', platform: 'android', arches: ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86', 'universal'] },
+  { format: 'apk', platform: 'android', arches: ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86', 'universal'] },
+  { format: 'aab', platform: 'android', arches: ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86', 'universal'] },
+  { format: 'exe', platform: 'windows', arches: ['x64'] },
+  { format: 'deb', platform: 'linux', arches: ['amd64'] },
+  { format: 'rpm', platform: 'linux', arches: ['x86_64'] },
+  { format: 'appimage', platform: 'linux', arches: ['amd64'] },
 ]
 
 export interface ParsedReleaseFile {
@@ -42,10 +47,10 @@ export function parseReleaseFileName(filename: string, base: string, version: st
   if (!filename.startsWith(prefix)) {
     throw new Error(`${filename}: name must start with "${prefix}" (product and version ${version})`)
   }
-  const rule = RULES.find((r) => filename.endsWith(r.suffix))
-  if (!rule) throw new Error(`${filename}: not a release package type (${RULES.map((r) => r.suffix).join(', ')})`)
+  const rule = RULES.find((r) => filename.endsWith(SUFFIX[r.format]))
+  if (!rule) throw new Error(`${filename}: not a release package type (${RULES.map((r) => SUFFIX[r.format]).join(', ')})`)
 
-  const rest = filename.slice(prefix.length, filename.length - rule.suffix.length)
+  const rest = filename.slice(prefix.length, filename.length - SUFFIX[rule.format].length)
   // Architectures may contain underscores (x86_64), so match the known labels first.
   const architecture = [...rule.arches]
     .sort((a, b) => b.length - a.length)
@@ -54,11 +59,13 @@ export function parseReleaseFileName(filename: string, base: string, version: st
     throw new Error(`${filename}: "${rest.split('_')[0]}" is not a ${rule.format} architecture (${rule.arches.join(', ')})`)
   }
   const parts = rest === architecture ? [] : rest.slice(architecture.length + 1).split('_')
-  const unsigned = parts[0] === 'unsigned' && !!parts.shift()
-  const debug = parts[0] === 'debug' && !!parts.shift()
+  const android = rule.platform === 'android'
+  const unsigned = android && parts[0] === 'unsigned' && !!parts.shift()
+  const debug = android && parts[0] === 'debug' && !!parts.shift()
   if (parts.length) throw new Error(`${filename}: unexpected qualifier "${parts.join('_')}"`)
 
-  return { filename, platform: rule.platform, format: rule.format, architecture, signed: !unsigned && !debug, debug }
+  // There is no certificate for the Windows and Linux packages.
+  return { filename, platform: rule.platform, format: rule.format, architecture, signed: android && !unsigned && !debug, debug }
 }
 
 export interface ReleaseArtifact {

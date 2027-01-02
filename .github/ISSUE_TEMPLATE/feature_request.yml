@@ -32,7 +32,6 @@ body:
       options:
         - All
         - Windows
-        - macOS
         - Linux
         - Android
   - type: input

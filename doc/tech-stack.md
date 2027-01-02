@@ -9,7 +9,7 @@ shown as such.
 | Tool | Version | Source |
 |---|---|---|
 | Bun | 1.4.5 | `.bun-version`, `package.json` `packageManager`, `docker/toolchain.Dockerfile` (`oven/bun:1.4.5`) |
-| Rust | 1.100.1 in Docker and CI; crate requires ≥ 1.92 (edition 2024) | `docker/toolchain.Dockerfile` and `.github/workflows/{rust-checks,android-build}.yml` `RUST_TOOLCHAIN`, `src-tauri/Cargo.toml` `rust-version` |
+| Rust | 1.100.1 in Docker and CI; crate requires ≥ 1.92 (edition 2024) | `docker/toolchain.Dockerfile` and `.github/workflows/{rust-checks,android-build,desktop-build}.yml` `RUST_TOOLCHAIN`, `src-tauri/Cargo.toml` `rust-version` |
 | Temurin JDK | 25.0.5.1+2 | `docker/android.Dockerfile` `JDK_RELEASE` |
 | Android SDK platform / build-tools | android-37.0 / 37.0.0 | `docker/android.Dockerfile` |
 | Android NDK | 30.0.16248370 | `docker/android.Dockerfile` |
@@ -18,6 +18,7 @@ shown as such.
 | Android Gradle Plugin | 9.5.2 | `src-tauri/gen/android/build.gradle.kts` |
 | Kotlin Gradle plugin | 2.2.10 | `src-tauri/gen/android/build.gradle.kts` |
 | Android SDK levels | compileSdk 37, targetSdk 37, minSdk 24 | `src-tauri/gen/android/app/build.gradle.kts` |
+| AppImage tools (CI only, checked by SHA-256) | linuxdeploy `07333c6`, linuxdeploy-plugin-appimage 1-alpha-20250213-1, type2-runtime 20251108, AppRun `apprun-old` | `.github/workflows/desktop-build.yml` |
 | Docker Compose services | `dev`, `android`, `android-emulator`, `website` (`oven/bun:1.4.5`) | `compose.yaml` |
 
 ## Frontend runtime dependencies (`package.json` → `bun.lock`)
@@ -86,6 +87,7 @@ Also declared, without a version-specific role: `@eslint/js`, `@types/bun`, `@vu
 | tauri-plugin-notification | 2.8.1 | 2.8.1 |
 | tauri-plugin-os | 2.4.0 | 2.4.0 |
 | tauri-plugin-persisted-scope | 2.4.3 | 2.4.3 |
+| tauri-plugin-single-instance (Windows and Linux) | 2 | 2.5.5 |
 | rusqlite (features `backup`, `bundled`) | 0.44.0 | 0.44.0 |
 | csv | 1.3 | 1.4.0 |
 | serde | 1.0 | 1.0.230 |
@@ -96,5 +98,5 @@ Also declared, without a version-specific role: `@eslint/js`, `@types/bun`, `@vu
 ## CI
 
 GitHub Actions workflows in `.github/workflows/` (`ci.yml`, `rust-checks.yml`,
-`android-build.yml`, `release-tag.yml`, `release.yml`, `website.yml`) use Bun only, with actions pinned
-to commit SHAs. `ci.yml` and `release.yml` share `rust-checks.yml` and `android-build.yml`.
+`android-build.yml`, `desktop-build.yml`, `release-tag.yml`, `release.yml`, `website.yml`) use Bun only, with actions pinned
+to commit SHAs. `ci.yml` and `release.yml` share `rust-checks.yml`, `android-build.yml` and `desktop-build.yml`.

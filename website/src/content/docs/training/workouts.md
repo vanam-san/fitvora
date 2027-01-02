@@ -26,7 +26,7 @@ You can add or take off 15 seconds, or skip the rest.
 
 - the rest between sets, used when a routine does not set its own;
 - whether the timer starts when a set is marked done;
-- vibration, sound and the notification.
+- vibration, sound and the notification. On a computer there is only sound.
 
 The notification is what reaches you while Fitvora is in the background.
 

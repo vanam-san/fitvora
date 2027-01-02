@@ -24,14 +24,14 @@ onMounted(async () => {
 <template>
   <div class="space-y-6" :aria-busy="busy">
     <Alert v-if="!native">
-      <AlertDescription>Backup, export and import need the Android app.</AlertDescription>
+      <AlertDescription>Backup, export and import need the Fitvora app.</AlertDescription>
     </Alert>
 
     <Card>
       <CardHeader>
         <CardTitle class="text-base">Backup</CardTitle>
         <CardDescription>
-          One file with everything, settings included. Keep it somewhere other than this phone, for example before you change phones.
+          One file with everything, settings included. Keep a copy somewhere else, or restore it in Fitvora on another phone or computer: the same file works on Android, Windows and Linux.
         </CardDescription>
       </CardHeader>
       <CardContent class="space-y-4">

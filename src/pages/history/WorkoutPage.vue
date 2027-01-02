@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarIcon, CopyIcon, PencilIcon, PlayIcon, Share2Icon, Trash2Icon, TrophyIcon } from '@lucide/vue'
+import { CalendarIcon, ClipboardIcon, CopyIcon, PencilIcon, PlayIcon, Share2Icon, Trash2Icon, TrophyIcon } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -20,6 +20,7 @@ import { formatDay } from '@/lib/format'
 import { formatDistance, formatWeight } from '@/lib/units'
 import { RECORD_LABEL, formatRecord, formatSet, shareText, workoutTotals } from '@/lib/workout'
 import { db } from '@/services/db'
+import { runtimePlatform } from '@/services/native'
 import { useSettingsStore } from '@/stores/settings'
 import { useWorkoutStore } from '@/stores/workout'
 import type { WorkoutRecord } from '@/types/training'
@@ -85,10 +86,15 @@ const start = () =>
     await router.push('/')
   })
 
+/** A computer has no share menu: the text goes to the clipboard, to paste anywhere. */
+const canShare = runtimePlatform() === 'android'
 const share = () =>
-  run('Sharing the workout', async () => {
+  run(canShare ? 'Sharing the workout' : 'Copying the text', async () => {
     await settled()
-    await db.shareText(shareText(editor.current()!, prefs.settings))
+    const text = shareText(editor.current()!, prefs.settings)
+    if (canShare) return db.shareText(text)
+    await navigator.clipboard.writeText(text)
+    toast.success('Workout copied as text')
   })
 
 const dialog = ref<'copy' | 'move' | null>(null)
@@ -189,7 +195,7 @@ async function remove() {
 
           <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:h-11">
             <Button variant="outline" :disabled="busy" @click="editing = true"><PencilIcon /> Edit</Button>
-            <Button variant="outline" :disabled="busy" @click="share"><Share2Icon /> Share</Button>
+            <Button variant="outline" :disabled="busy" @click="share"><component :is="canShare ? Share2Icon : ClipboardIcon" /> {{ canShare ? 'Share' : 'Copy as text' }}</Button>
             <Button variant="outline" :disabled="busy" @click="dialog = 'copy'"><CopyIcon /> Do again</Button>
             <Button variant="outline" :disabled="busy" @click="dialog = 'move'"><CalendarIcon /> Move</Button>
             <Button variant="outline" class="text-destructive col-span-2" :disabled="busy" @click="remove"><Trash2Icon /> Delete</Button>

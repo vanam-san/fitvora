@@ -1,8 +1,9 @@
 import { useEventListener } from '@vueuse/core'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { hasReps } from '@/lib/exercises'
 import { appendItems, groupsOf, linksOf, moveItem, removeItem, type Linked } from '@/lib/superset'
 import { emptySet, hasResult } from '@/lib/workout'
+import { beforeClose } from '@/services/closing'
 import { db, errorMessage } from '@/services/db'
 import { reportError } from '@/services/errors'
 import type { Exercise, LastPerformance, Workout, WorkoutExercise, WorkoutInput, WorkoutSet } from '@/types/training'
@@ -125,6 +126,8 @@ export function useWorkoutEditor() {
   useEventListener(document, 'visibilitychange', () => {
     if (document.visibilityState === 'hidden') void flush()
   })
+
+  onScopeDispose(beforeClose(flush))
 
   /** Add exercises with the sets of last time, or three empty ones. */
   async function add(exercises: Exercise[]) {

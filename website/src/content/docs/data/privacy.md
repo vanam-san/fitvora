@@ -6,9 +6,11 @@ description: What the Fitvora app and this website do with data.
 ## The app
 
 - There is no account, no sync, no advertising and no analytics.
-- The released app has no permission to use the internet.
+- The Android app has no permission to use the internet. Windows and Linux have no such permission for apps; Fitvora
+  makes no connections there either. Only the Windows installer may download Microsoft's WebView2.
 - Android's own backup and phone-to-phone copy do not include your data.
-- Your data leaves the phone only when you save a backup or an export, or share a workout.
+- Your data leaves the app only when you save a backup or an export, or share or copy a workout.
+- On a computer, your data is an ordinary file in your user folder and is not encrypted.
 
 Backup and export files are not encrypted, so keep them somewhere private.
 

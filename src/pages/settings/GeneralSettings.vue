@@ -89,7 +89,7 @@ async function resetSettings() {
     <Card class="border-destructive/40">
       <CardHeader>
         <CardTitle class="text-base">Reset</CardTitle>
-        <CardDescription>Your data is stored only on this phone.</CardDescription>
+        <CardDescription>Your data is stored only on this device.</CardDescription>
       </CardHeader>
       <CardContent class="flex flex-wrap gap-2">
         <Button variant="outline" @click="resetSettings">Reset settings</Button>

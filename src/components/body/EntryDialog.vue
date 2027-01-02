@@ -45,7 +45,7 @@ const save = () =>
     <DialogContent v-if="type" class="max-h-[85svh] overflow-y-auto p-4" @interact-outside.prevent>
       <DialogHeader class="text-left">
         <DialogTitle>{{ entry ? 'Edit entry' : `Log ${type.name.toLowerCase()}` }}</DialogTitle>
-        <DialogDescription>{{ entry ? type.name : 'Kept on this phone only.' }}</DialogDescription>
+        <DialogDescription>{{ entry ? type.name : 'Kept on this device only.' }}</DialogDescription>
       </DialogHeader>
       <form class="space-y-4" @submit.prevent="save">
         <MeasureField v-model="value" :label="type.name" :unit="type.unit" />

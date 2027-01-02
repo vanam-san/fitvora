@@ -1,17 +1,27 @@
 /**
- * Maps the file names Gradle gives to Android build outputs onto the project's release
- * naming: `<Product_Name>_<version>_<abi>[_<variant>].<ext>`, with underscores instead of
- * spaces, e.g. `Fitvora_1.0.0_arm64-v8a.apk`. Fitvora ships for Android only (D1).
+ * Maps the file names of the build tools onto the project's release naming:
+ * `<Product_Name>_<version>_<arch>[_<variant>].<ext>`, with underscores instead of spaces, e.g.
+ * `Fitvora_1.0.0_arm64-v8a.apk` or `Fitvora_1.0.0_x64-setup.exe`.
  *
- * Pure functions only, so the rules are unit-tested (src/__tests__/phase4.test.ts).
+ * Pure functions only, so the rules are unit-tested (src/__tests__/release-files.test.ts).
  */
 
-export type BundleKind = 'apk' | 'aab'
+export type BundleKind = 'apk' | 'aab' | 'exe' | 'deb' | 'rpm' | 'appimage'
+
+/** What follows the architecture (and variant) in a release name. */
+export const SUFFIX: Record<BundleKind, string> = {
+  apk: '.apk',
+  aab: '.aab',
+  exe: '-setup.exe',
+  deb: '.deb',
+  rpm: '.rpm',
+  appimage: '.AppImage',
+}
 
 export interface BundleName {
   kind: BundleKind
   version: string
-  /** Android ABI as it appears in the release name (arm64-v8a, x86_64, universal, …). */
+  /** As it appears in the release name: arm64-v8a, x86_64, universal, x64, amd64, … */
   arch: string
   /** Extra qualifier: `debug` or `unsigned`. */
   variant?: string
@@ -55,7 +65,23 @@ export function hasJarSignature(entryNames: Iterable<string>): boolean {
   return false
 }
 
+const DESKTOP: [BundleKind, RegExp][] = [
+  ['exe', /_(\d+\.\d+\.\d+)_(x64)-setup\.exe$/],
+  ['deb', /_(\d+\.\d+\.\d+)_(amd64)\.deb$/],
+  ['rpm', /-(\d+\.\d+\.\d+)-\d+\.(x86_64)\.rpm$/],
+  ['appimage', /_(\d+\.\d+\.\d+)_(amd64)\.AppImage$/],
+]
+
+/** Kind, version and architecture from the name Tauri gives a Windows or Linux package. */
+export function desktopBundle(fileName: string): BundleName | undefined {
+  for (const [kind, pattern] of DESKTOP) {
+    const m = pattern.exec(fileName)
+    if (m) return { kind, version: m[1]!, arch: m[2]! }
+  }
+  return undefined
+}
+
 export function releaseFileName(base: string, b: BundleName): string {
   const variant = b.variant ? `_${b.variant}` : ''
-  return `${base}_${b.version}_${b.arch}${variant}.${b.kind}`
+  return `${base}_${b.version}_${b.arch}${variant}${SUFFIX[b.kind]}`
 }

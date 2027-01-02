@@ -45,6 +45,8 @@ dist-artifacts/
 *.db-journal
 *.db-wal
 *.db-shm
+# A backup with made-up data that the tests restore.
+!src-tauri/tests/fixtures/*.db
 *.sqlite
 *.sqlite3
 

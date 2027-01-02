@@ -6,6 +6,8 @@ description: Count your steps in the background, with a daily goal, streaks and 
 Open **Steps** from the menu and turn on **Count my steps**. Android asks for the “Physical activity”
 permission. While Fitvora counts, a notification stays visible: Android requires that.
 
+Only the Android app counts. On a [computer](/fitvora/start/computer/) you see the steps from your backup.
+
 Counting goes on when the app is closed, and starts again after the phone restarts.
 
 - **Pause** it for a while, or until you resume it. Steps you take meanwhile are not counted.

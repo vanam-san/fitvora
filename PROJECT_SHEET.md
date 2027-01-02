@@ -1,7 +1,7 @@
 # Fitvora — project sheet
 
-Fitvora is an offline workout, nutrition and body tracker for Android phones and tablets. It
-brings the features of [fittrack](https://github.com/vanam-san/fittrack) (a desktop app built
+Fitvora is an offline workout, nutrition and body tracker for Android phones and tablets, and for
+Windows and Linux computers. It brings the features of [fittrack](https://github.com/vanam-san/fittrack) (a desktop app built
 with Wails, Go and Vue) to Android, adds the training-log features people expect from a phone
 gym log, and adds a repeating weekly workout plan and a weight check-in reminder.
 
@@ -14,7 +14,7 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 | Name | Fitvora |
 | Android application ID | `dev.vanam.fitvora` (debug builds: `dev.vanam.fitvora.debug`) |
 | First version | 1.0.0 |
-| Platforms | Android 7.0 (API 24) and later, phones and tablets |
+| Platforms | Android 7.0 (API 24) and later, phones and tablets; Windows 10 and 11 (x64); Linux (x64) with WebKitGTK 4.1, such as Ubuntu 24.04 or Debian 13 |
 | App icon | A white dumbbell on a near-black (`#18181B`) rounded square; adaptive, round and themed |
 | Design | Neutral shadcn-vue style; mockups of every screen are kept in a Claude design canvas |
 
@@ -22,16 +22,16 @@ reference for the Android setup, the Docker toolchain, CI and releases.
 
 | ID | Decision |
 |---|---|
-| D1 | **Android only.** No desktop build; the starter's tray, desktop capability and Windows, macOS and Linux packaging are removed. The browser preview stays for development. |
+| D1 | **Android first, with a desktop app.** Since 1.4.0 the same app is also built for Windows and Linux (x64), mainly to look at, edit and keep the data of a phone: a backup moves between all of them. Step counting, scheduled reminders, the rest notification and the share menu are only on Android. There is no macOS build, no tray icon and no updater. The Windows installer is not signed with a certificate. The browser preview stays for development. Versions before 1.4.0 were Android only. |
 | D2 | **Local only.** No account, sync, telemetry or network calls at runtime. Release builds have no `INTERNET` permission, and the CSP allows no remote origin. |
-| D3 | **No Android backup.** `allowBackup=false` and data extraction rules that exclude everything. Data leaves the phone only as a backup or export file the user saves, or as the text of a workout the user shares. |
+| D3 | **No Android backup.** `allowBackup=false` and data extraction rules that exclude everything. Data leaves the device only as a backup or export file the user saves, or as the text of a workout the user shares or copies. |
 | D4 | **Units.** Weights are stored in kilograms, distances in metres and times in seconds. Kilograms or pounds and kilometres or miles are display settings. Bar and plate sizes are the exception: they are equipment made in one unit, so they are kept for kilograms and for pounds, each in its own unit. |
 | D5 | **1RM formula.** Epley by default; Brzycki, Lombardi, O'Conner and Wathan can be chosen in Settings. |
 | D6 | **Weight check-in.** Every N days, counted from the last weigh-in by default; "Fixed day" counts from a chosen start date instead. Shown as a notification and as a pop-up when the app opens. |
 | D7 | **Alarms.** The rest timer needs exact alarms to end on time in the background, so the app has the exact-alarm permission; training and check-in reminders use the same alarms. Reminders are set again after the phone restarts, a rest alert is not. |
 | D8 | **Navigation.** The bottom bar has Today, History, Progress and Body, plus More, which opens the drawer with every other section (Dashboard, Nutrition, Steps, Exercises, Routines, Weekly plan, Goals, Tools, Statistics, Records, Settings). A swipe to the right opens the drawer too; it starts just inside the screen's edge, because the edge itself is Android's Back gesture. From 768 px wide, on tablets, most pages have two columns. |
 | D9 | **fittrack is a feature source only.** Fitvora has its own database schema; fittrack data and exports are not supported. |
-| D10 | **Backup and exchange files.** A backup is one SQLite file with everything, settings included, and is not encrypted; restoring it replaces all data. JSON and CSV exports are for other programs and for adding records: an import adds what is missing and never changes what is there. One undo step is kept for both. |
+| D10 | **Backup and exchange files.** A backup is one SQLite file with everything, settings included, and is not encrypted; restoring it replaces all data. The same file works on Android, Windows and Linux. JSON and CSV exports are for other programs and for adding records: an import adds what is missing and never changes what is there. One undo step is kept for both. |
 | D11 | **Step counter.** Off until the user turns it on. It uses the phone's own step sensor, needs the "Physical activity" permission and shows a permanent notification while it runs, because Android requires one. It starts again after the phone restarts. Steps, distance and walking calories stay on the phone; the calories are an estimate and are not added to the food journal or the daily calories. It works like [Stepsy](https://github.com/nvllz/stepsy), but none of its code is used: Stepsy is GPL-3.0 and Fitvora is MIT. |
 | D12 | **BMI and daily calories.** Calories at rest follow Mifflin-St Jeor, times an activity factor. They are estimates for adults and are hidden for people under 18. The suggestion never goes below the calories at rest, and a goal changes only when the user taps the button for it. |
 | D13 | **Website.** The user guide is a static website in `website/` (Astro Starlight), published on GitHub Pages. It is separate from the app and may count visits with Umami; D2 still holds for the app, which has no analytics. |

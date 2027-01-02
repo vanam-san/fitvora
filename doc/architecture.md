@@ -1,29 +1,29 @@
 # Architecture
 
-Fitvora is one Tauri 2 app for Android: a Vue 3 + TypeScript frontend running in the Android
-WebView, and a Rust core that owns the SQLite database and native features. The diagram is
+Fitvora is one Tauri 2 app for Android, Windows and Linux: a Vue 3 + TypeScript frontend running in
+the system's WebView, and a Rust core that owns the SQLite database and native features. The diagram is
 generated from the repository structure (`src/`, `src-tauri/`, `scripts/`, `.github/`, `website/`).
 
 ```mermaid
 flowchart TB
-  subgraph Phone["Android phone or tablet"]
-    subgraph WebView["Android WebView: Vue 3 frontend (src/)"]
+  subgraph Phone["Android phone or tablet, Windows or Linux computer"]
+    subgraph WebView["WebView (Android WebView, WebView2, WebKitGTK): Vue 3 frontend (src/)"]
       Router["router/ — routes built from config/navigation.ts"]
-      Layouts["layouts/ — MobileLayout, DesktopLayout (browser preview)"]
+      Layouts["layouts/ — MobileLayout, DesktopLayout (wide windows on a computer)"]
       Pages["pages/ — today, dashboard, steps, history (calendar, list, one workout), exercises, routines, plan, nutrition, tools, body, progress, goals, statistics, records, settings, setup"]
       Components["components/ — ui (shadcn-vue), layout, dashboard, steps, profile, shared, training, workout, nutrition, body, goals, today, tools, charts, forms"]
       Stores["stores/ — Pinia: workout, exercises, routines, plan, foods, meals, body, goals, profile, steps, dashboards, appearance, settings, setup, ui"]
-      Services["services/ — storage, db, userData, reminders, restAlert, native, errors"]
+      Services["services/ — storage, db, userData, reminders, restAlert, closing, native, errors"]
       Router --> Layouts --> Pages --> Components
       Pages --> Stores --> Services
     end
     subgraph Core["Rust core (src-tauri/src)"]
       Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body, insights, profile (and dashboards), steps, data (backup, export, import)"]
       Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body, progress, statistics, goals, profile, steps, dashboards, backup, transfer (JSON, CSV)"]
-      Share["share.rs + SharePlugin.kt — Android share sheet"]
-      Bars["system_bars.rs + SystemBarsPlugin.kt — icon colour of the status and navigation bars"]
-      Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification"]
-      Steps["steps.rs + StepPlugin.kt — step counter"]
+      Share["share.rs + SharePlugin.kt — share sheet, Android only"]
+      Bars["system_bars.rs + SystemBarsPlugin.kt — icon colour of the status and navigation bars, Android only"]
+      Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification; single-instance on a computer"]
+      Steps["steps.rs + StepPlugin.kt — step counter, Android only"]
       Commands --> Database
       Commands --> Steps
       Commands --> Share
@@ -34,7 +34,7 @@ flowchart TB
     Steps --> StepDb
     StepService --> StepDb
     SQLite[("fitvora.db (app data folder)")]
-    Caps["capabilities/ — default.json, mobile.json"]
+    Caps["capabilities/ — default.json, mobile.json, desktop.json"]
     Services -- "invoke (IPC)" --> Commands
     Services -- "plugin APIs" --> Plugins
     Caps -. "grants" .-> Commands
@@ -44,7 +44,7 @@ flowchart TB
   subgraph Build["Build and release"]
     Docker["docker/ + compose.yaml — dev, android, android-emulator"]
     Scripts["scripts/ — check, build-android, emulator-check, collect-bundles, version, release-*"]
-    CI[".github/workflows — ci, rust-checks, android-build, release-tag, release, website"]
+    CI[".github/workflows — ci, rust-checks, android-build, desktop-build, release-tag, release, website"]
     Gradle["src-tauri/gen/android — Gradle project, manifests, icons"]
     Docker --> Scripts --> Gradle
     CI --> Scripts
@@ -57,6 +57,7 @@ flowchart TB
     GitHubPages -. "script in the reader's browser" .-> Umami
   end
   Gradle -- "APK / AAB" --> Phone
+  CI -- "exe / deb / rpm / AppImage" --> Phone
 ```
 
 This page has what the code does not explain by itself: the rules and the reasons.
@@ -102,7 +103,7 @@ This page has what the code does not explain by itself: the rules and the reason
   appearance store tells it the theme of the app, at the start and after each change, and asks for light icons while an overlay darkens the screen.
 - **After a restore, import or undo** `discardStorage()` stops any later write of old settings and the app loads
   again, so everything starts from the new data. Waiting settings are written before a backup.
-- **Without the Android app** a plain browser has no database: pages with data show a notice, the calculators work.
+- **Without the app** a plain browser has no database: pages with data show a notice, the calculators work.
 - **Errors** not handled where they happen reach `services/errors.ts`: a log entry and a toast. A page that fails to
   render is replaced by an error card.
 
@@ -128,11 +129,12 @@ This page has what the code does not explain by itself: the rules and the reason
   `foreign_key_check`. It is then migrated and copied over the open database in one transaction. A workout that was
   running comes back paused. `before-last-change.db` keeps the data for one undo.
 - **Import and export:** JSON is the format `fitvora-export` version 1, whose records refer to each other by name or
-  place; CSV files become the same document. An import is one transaction and never changes what the phone has: a
+  place; CSV files become the same document. An import is one transaction and never changes what the app has: a
   finished workout is known by its start time, other records by their content. A food without fibre in the file
-  also matches the same food with fibre on the phone, because files from before 1.3.0 have none. The preview is the same
+  also matches the same food with fibre in the app, because files from before 1.3.0 have none. The preview is the same
   import, rolled back. `tests/fixtures/export-v1.json` keeps version 1 files readable.
-- **Files** are opened through the fs plugin, on Android only from `content://` locations. Restore, import and undo are
+- **Files** are opened through the fs plugin, on Android only from `content://` locations, on a computer never from
+  the app's own data folder. Restore, import and undo are
   refused during a workout.
 - **Steps** are read from the counter's own store. A sync keeps the larger value of an hour instead of adding, so doing
   it twice changes nothing.
@@ -156,6 +158,23 @@ milliseconds.
 | `0010_steps` | `step_hours`, `step_days`; a daily step goal in `targets` |
 | `0011_dashboards` | `dashboards`, with one to start from |
 | `0012_fibre_and_meals` | `meals`, `meal_foods`; fibre in `foods`, `food_entries` and `targets` |
+
+## Windows and Linux
+
+- The same frontend and Rust core. `tauri-plugin-single-instance` shows the open window instead of starting a second copy, so
+  two copies never write to the database.
+- **Closing the window** first saves changes that still wait (`services/closing.ts`), for at most three seconds. `capabilities/desktop.json`
+  grants the one permission this needs.
+- **Rest timer:** there is no notification, so the app plays its sound also when the window is hidden.
+- **Saving a backup or export** writes a new file and then swaps it in, so a failed save keeps the old one. Rust opens only files that
+  were chosen in the file picker.
+- **Data** is in the app data folder of the user: `%APPDATA%\dev.vanam.fitvora` on Windows, `~/.local/share/dev.vanam.fitvora`
+  on Linux.
+- **The same backup on every platform:** migrations are checked out with LF line ends everywhere, so the table definitions
+  that a restore compares are identical. `tests/fixtures/android-backup.db`, saved by the Android app, is restored by the tests on
+  Linux and Windows.
+- **Only on Android:** the step counter, scheduled reminders, the rest notification, vibration and the share sheet. On a
+  computer their switches are hidden, steps from a backup can be seen, and a workout is copied as text instead.
 
 ## Android
 

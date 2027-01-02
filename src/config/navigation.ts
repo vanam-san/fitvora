@@ -217,7 +217,7 @@ export const NAV_GROUPS: NavGroup[] = [
         path: '/settings',
         icon: SettingsIcon,
         phase: 2,
-        description: 'Preferences, kept on this phone.',
+        description: 'Preferences, kept on this device.',
         features: ['Profile: height, age, sex and activity', 'General', 'Units', 'Rest timer', 'Appearance', 'Your data', 'About'],
         children: leaves(['General', 'Profile', 'Units', 'Rest timer', 'Appearance', 'Your data', 'About']),
       },

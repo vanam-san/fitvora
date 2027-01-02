@@ -21,8 +21,8 @@ const confirm = useConfirm()
 const { busy, run } = useNativeAction()
 
 const STEPS = [
-  { title: 'Welcome to Fitvora', text: 'Your training log stays on this phone. First, choose your units.' },
-  { title: 'Choose a theme', text: 'System follows your phone.' },
+  { title: 'Welcome to Fitvora', text: 'Your training log stays on this device. First, choose your units.' },
+  { title: 'Choose a theme', text: 'System follows your device.' },
   { title: 'Rest between sets', text: 'How long do you usually rest? Each routine can set its own.' },
   // The profile is in the database, which the browser preview does not have.
   ...(isTauri() ? [{ title: 'About you', text: 'Optional: for your BMI, daily calories and walking distance.' }] : []),

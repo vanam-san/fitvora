@@ -1,9 +1,9 @@
 ---
 title: Backup and restore
-description: Save everything in Fitvora to one file and restore it on this or another phone.
+description: Save everything in Fitvora to one file and restore it on this or another phone or computer.
 ---
 
-If the phone is lost, or Fitvora is uninstalled, your data is gone unless you have a backup somewhere else.
+If your phone or computer is lost, or Fitvora is uninstalled, your data is gone unless you have a backup somewhere else.
 Android's own backup does not include it, on purpose.
 
 ![Backup, export and import in Settings](../../../assets/screenshots/phone-your-data.png)
@@ -12,9 +12,10 @@ Android's own backup does not include it, on purpose.
 
 1. Go to **Settings › Your data** and tap **Back up**.
 2. Choose where to save the file.
-3. Keep a copy off the phone, for example on a computer.
+3. Keep a copy somewhere else too.
 
 The file has everything, settings included. Only the settings under **Appearance** are left out.
+The same file works on Android, [Windows and Linux](/fitvora/start/computer/).
 
 :::caution
 The file is not encrypted. Anyone who has it can read it.

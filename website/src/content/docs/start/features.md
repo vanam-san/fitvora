@@ -17,7 +17,7 @@ Every feature is in the free app, and all of them work without the internet.
 - **[Routines](/fitvora/training/routines/)** with planned sets, reps and rest, which you can duplicate and reorder.
 - **[Weekly plan](/fitvora/training/weekly-plan/)** that repeats, with a reminder on training days. Swap or skip a single day
   without changing the plan.
-- **[History](/fitvora/training/history/)** as a calendar or a list. Filter, edit, repeat, move or share a workout.
+- **[History](/fitvora/training/history/)** as a calendar or a list. Filter, edit, repeat, move, share or copy a workout.
 
 ## Food, body and steps
 
@@ -41,7 +41,7 @@ Every feature is in the free app, and all of them work without the internet.
 
 ## The app
 
-- **[Your data stays with you](/fitvora/data/privacy/):** no account, no advertising, no analytics and no internet permission.
+- **[Your data stays with you](/fitvora/data/privacy/):** no account, no advertising, no analytics, and no internet permission on Android.
 - **[Backup and restore](/fitvora/data/backup/)** in one file, with a warning before anything is replaced and one step of undo.
 - **[Export and import](/fitvora/data/export-import/)** as JSON or CSV.
 - **Light and dark theme**, 8 accent colours and your choice of corner radius.
@@ -49,3 +49,4 @@ Every feature is in the free app, and all of them work without the internet.
 - **Search** at the top of every page opens any page of the app.
 - **Your own start page**, first day of the week and reduced motion, in [Settings](/fitvora/settings/).
 - **Phones and tablets:** most pages have two columns on a tablet.
+- **[Windows and Linux](/fitvora/start/computer/):** the same app on your computer, with the same backup file.

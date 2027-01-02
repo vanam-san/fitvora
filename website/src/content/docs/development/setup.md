@@ -13,7 +13,7 @@ package manager.
 ./scripts/docker.ps1 bun run check           # lint, types, tests, build and Rust checks
 ```
 
-The browser preview shows the interface. Your data lives in SQLite, which needs the Android app.
+The browser preview shows the interface. Your data lives in SQLite, which needs the real app.
 
 ## Build the Android app
 
@@ -22,6 +22,14 @@ The browser preview shows the interface. Your data lives in SQLite, which needs 
 ./scripts/docker.ps1 -Android bun run build:android:debug  # debug APK for the emulator
 ./scripts/docker.ps1 -Android bun run build:android        # release APK and AAB
 ```
+
+## Build the Linux app
+
+```powershell
+./scripts/docker.ps1 bun run build:desktop --bundles deb,rpm
+```
+
+The Windows installer is built by GitHub Actions for every pull request.
 
 The [development guide](https://github.com/vanam-san/fitvora/blob/master/doc/development.md) has every
 command, signing and the emulator check.
