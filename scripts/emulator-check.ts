@@ -277,6 +277,7 @@ async function checkTouch(app: App, sizes: readonly (typeof SIZES)[number][]): P
     const [left, right, y] = [Math.round(screen.w * 0.2), Math.round(screen.w * 0.75), Math.round(screen.h * 0.6)]
     await sh(`input swipe ${left} ${y} ${right} ${y} 250`)
     check(`${size.name}: a swipe opens the menu`, await menuOpen(true))
+    await sleep(600) // The menu slides in.
     await screenshot(OUT, `${size.name}-menu`)
     await sh(`input swipe ${Math.round(left * 1.5)} ${y} 20 ${y} 250`)
     check(`${size.name}: a swipe closes the menu`, await menuOpen(false))

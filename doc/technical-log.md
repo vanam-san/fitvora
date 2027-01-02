@@ -18,7 +18,7 @@ Its commit ID is assigned after this snapshot; reconcile this entry on the next 
   `src-tauri/{build.rs,src/lib.rs,src/commands/app.rs,capabilities/mobile.json}`, `src/stores/appearance.ts`, `src/services/db.ts`:
   the icons of Android's bars follow the theme of the app. `enableEdgeToEdge` colours them once, for the theme of the phone, so
   with the other theme only the coloured battery could be seen. They turn light while an overlay darkens the screen;
-  `src/components/layout/MobileDrawer.vue` darkens its own top edge to match.
+  `src/components/layout/MobileDrawer.vue` darkens its own top and bottom edges to match.
 - `M` `src/components/dashboard/DashboardCard.vue`, `src/pages/dashboard/DashboardPage.vue`: name, value and buttons line up.
 - `M` `src/services/userData.ts`, `src/components/shared/ConfirmDialog.vue`, `src/pages/settings/DataSettings.vue`: a restore warns
   that it replaces everything.

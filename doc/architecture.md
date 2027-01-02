@@ -99,7 +99,7 @@ This page has what the code does not explain by itself: the rules and the reason
   otherwise takes the swipe for scrolling.
 - **Body estimates** are hidden when the profile says under 18. What is typed in a calculator is never saved.
 - **Status and navigation bar:** the app draws behind them, and Android colours their icons for the theme of the phone. The
-  appearance store tells it the theme of the app, at the start and after each change.
+  appearance store tells it the theme of the app, at the start and after each change, and asks for light icons while an overlay darkens the screen.
 - **After a restore, import or undo** `discardStorage()` stops any later write of old settings and the app loads
   again, so everything starts from the new data. Waiting settings are written before a backup.
 - **Without the Android app** a plain browser has no database: pages with data show a notice, the calculators work.
