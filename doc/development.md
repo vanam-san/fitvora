@@ -1,14 +1,12 @@
 # Development guide
 
-Reference material for working on Fitvora: every command, Android setup, release naming,
+Reference material for working on Fitvora: every command, Android and desktop setup, release naming,
 versioning, the release workflow and troubleshooting. Start with the [README](../README.md) for
 an overview and the quick start.
 
-> **Android only (PROJECT_SHEET D1).** Fitvora ships only for Android phones and tablets. The
-> desktop parts inherited from the starter (system tray, desktop capability, desktop bundles and
-> the desktop smoke and accessibility harness) were removed in Phase 1. The Linux `dev`
-> container is where checks and tests run; the Rust crate is still compiled for Linux there, for
-> clippy and `cargo test`.
+> **Platforms (PROJECT_SHEET D1).** Fitvora ships for Android, and for Windows and Linux on x64. The
+> Linux `dev` container is where checks and tests run and where the Linux packages can be built. The
+> Windows installer is built only by GitHub Actions.
 
 ## Commands
 
@@ -36,6 +34,7 @@ an overview and the quick start.
 | Check the debug APK on the emulator (pages, accessibility, touch, files) | `bun run emulator:check` | `./scripts/docker.ps1 -Emulator bun run emulator:check` |
 | Quick emulator check of some pages | `bun run emulator:check --routes /tools,/steps` | `./scripts/docker.ps1 -Emulator bun run emulator:check --routes /tools,/steps` |
 | Website: install, dev server (http://localhost:4330/fitvora/), build | in `website/`: `bun install`, `bun run dev`, `bun run build` | `./scripts/docker.ps1 -Website bun install`, `-Website -Ports bun run dev`, `-Website bun run build` |
+| Linux packages, then collect them | `bun run build:desktop --bundles deb,rpm`, `bun run bundles:collect --platform desktop` | the same with `./scripts/docker.ps1` in front |
 | Android dev on a device | `bun run tauri android dev` | not available (no device access from the container) |
 
 How the Docker setup works:
@@ -127,11 +126,29 @@ release builds.
   `res/xml/data_extraction_rules.xml`, `src/release/AndroidManifest.xml` and the
   monochrome layer in `res/mipmap-anydpi-v26/ic_launcher.xml`.
 
+## Windows and Linux
+
+- **Build:** `bun run build:desktop` makes the packages for the system it runs on. The `.deb` and `.rpm` need WebKitGTK 4.1,
+  which the AppImage brings along. Windows needs WebView2, which Windows 11 has; the installer downloads it where it is missing.
+- **CI** (`desktop-build.yml`) builds the Windows installer on `windows-2025` and the Linux packages on `ubuntu-24.04`, so they need a
+  system at least as new as Ubuntu 24.04 (glibc 2.39). It runs the Rust tests on Windows, installs the Windows installer and the
+  `.deb`, starts them and the AppImage, and checks that each makes its database and that a second start opens no second copy.
+  The `.rpm` is built but not installed. To try a change, download
+  `desktop-windows-x64` or `desktop-linux-x64` from the run (kept for 7 days).
+- **Not signed:** Windows shows "Windows protected your PC" for the installer. A certificate would go into `desktop-build.yml`.
+- **AppImage tools:** CI puts the tools Tauri would download, and the AppImage runtime, in place first and checks their SHA-256. After a
+  Tauri update, check that the log of the build downloads nothing else. A local AppImage build downloads them
+  unchecked and needs `patchelf`, which the Docker image does not have.
+- **Installer for one user:** the Windows installer needs no administrator rights.
+- **Fixture:** `src-tauri/tests/fixtures/android-backup.db` is a backup saved by the Android app with made-up data. Keep the
+  file as it is: it stands for backups people already have.
+
 ## Release file names
 
 `bun run bundles:collect` copies the real build outputs to `dist-artifacts/` as
 `Fitvora_<VERSION>_<abi>[_unsigned][_debug].<apk|aab>`, for example `Fitvora_1.0.0_arm64-v8a.apk`. The ABI is read from the
-native libraries inside the archive, and every version must match `VERSION`. `--only release` or `--only debug` collects one
+native libraries inside the archive, and every version must match `VERSION`. With `--platform desktop` it copies
+`Fitvora_<VERSION>_x64-setup.exe`, `_amd64.deb`, `_x86_64.rpm` and `_amd64.AppImage`. `--only release` or `--only debug` collects one
 build type; `--dry-run` previews. Existing files are never overwritten, except debug builds with `--replace-debug`.
 `bun run release:manifest` and the release workflow refuse any other name.
 
@@ -192,7 +209,8 @@ Once the tag exists, running Release tag again does nothing and still shows gree
 - A fault in the code: leave the tag, fix it and release the next patch version.
 
 **What `release.yml` checks:** the frontend and Rust checks; the tag against `VERSION`, changelog, bump and earlier tags; that no release exists for it;
-the APK's version (`aapt2`) and that it has no network permission; both signatures, which must exist and not be a debug key.
+the APK's version (`aapt2`) and that it has no network permission; both Android signatures, which must exist and not be a debug key;
+that the Windows installer, the `.deb` and the AppImage start.
 The run summary lists the signing certificate, so a changed key is easy to spot: Android does not update an app signed with
 another key. It then applies the name gate, writes `SHA256SUMS.txt` and `release-manifest.json` from the real files, and
 builds the notes from the changelog. Any failed step fails the whole release.
@@ -202,7 +220,7 @@ publishes. It builds
 and checks the same, keeps the packages as workflow artifacts and creates no release. Without signing secrets the files are
 marked `_unsigned`. Do one before a release PR that changes the build.
 
-**CI** (`ci.yml`) runs the checks and builds an arm64 debug APK for every pull request and push to `master`. To try it,
+**CI** (`ci.yml`) runs the checks and builds an arm64 debug APK and the desktop packages for every pull request and push to `master`. To try it,
 download `android-arm64-debug-apk` from the run (kept for 7 days) and install it with `adb install`. It installs next to a
 release build. The emulator check is not in CI: run it before a release or a change of UI or native code.
 

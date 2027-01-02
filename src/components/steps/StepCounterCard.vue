@@ -15,6 +15,7 @@ import { goalPercent } from '@/lib/progress'
 import { stepDistance, stepStreak, walkingCalories } from '@/lib/steps'
 import { formatDistance } from '@/lib/units'
 import { db } from '@/services/db'
+import { runtimePlatform } from '@/services/native'
 import { allowNotifications } from '@/services/reminders'
 import { useBodyStore } from '@/stores/body'
 import { useGoalsStore } from '@/stores/goals'
@@ -30,6 +31,8 @@ const PAUSES = [
   { label: 'Until I resume', minutes: null },
 ] as const
 
+/** A computer never counts; a phone may still lack the sensor. */
+const counts = runtimePlatform() === 'android'
 const store = useStepsStore()
 const goals = useGoalsStore()
 const profile = useProfileStore()
@@ -91,7 +94,7 @@ const correctOpen = ref(false)
         </div>
         <Switch id="count-steps" :model-value="store.counter.on" :disabled="busy" @update:model-value="setOn" />
       </div>
-      <p v-else class="text-muted-foreground">This device has no step sensor. You can still enter your steps by hand.</p>
+      <p v-else class="text-muted-foreground">{{ counts ? 'This device has no step sensor.' : 'Only the Android app counts steps. Restore its backup here to see them.' }} You can still enter your steps by hand.</p>
 
       <div v-if="blocked" role="alert" class="space-y-2">
         <p class="text-destructive">Android does not let Fitvora count your steps. Allow “Physical activity” in the phone's settings, or enter your steps by hand.</p>

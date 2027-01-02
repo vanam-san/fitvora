@@ -6,6 +6,7 @@ import { localDay } from '@/lib/dates'
 import { supersetRange } from '@/lib/superset'
 import { db } from '@/services/db'
 import { reportError } from '@/services/errors'
+import { runtimePlatform } from '@/services/native'
 import { cancelRestAlert, playRestAlert, prepareRestSound, scheduleRestAlert } from '@/services/restAlert'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -35,13 +36,16 @@ export const useWorkoutStore = defineStore('workout', () => {
 
   const visible = () => document.visibilityState === 'visible'
 
+  /** On a computer there is no notification, so the app itself also alerts behind other windows. */
+  const alertsHere = () => visible() || runtimePlatform() !== 'android'
+
   /** Wait for the end. The notification stays set until just before it, in case the app is closed. */
   function arm() {
     clearTimeout(timer)
     const endsAt = restEndsAt.value
     if (endsAt === null) return
     timer = setTimeout(() => {
-      const inApp = visible() && Date.now() < endsAt + LATE_MS
+      const inApp = alertsHere() && Date.now() < endsAt + LATE_MS
       if (visible()) enqueue(cancelRestAlert)
       timer = setTimeout(() => {
         clearRest()

@@ -10,6 +10,11 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Added
+
+- Fitvora for Windows and Linux. Restore the backup from your phone on the computer, or a computer's backup on your phone: it is the same file.
+- On a computer, a workout can be copied as text.
+
 ### Changed
 
 - Restoring a backup now warns clearly that it replaces everything in the app, before you choose the file and again before it starts.

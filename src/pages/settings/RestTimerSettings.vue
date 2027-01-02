@@ -6,15 +6,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { reportError } from '@/services/errors'
+import { runtimePlatform } from '@/services/native'
 import { notificationsAllowed, remindersSupported } from '@/services/reminders'
 import { useSettingsStore } from '@/stores/settings'
 
 const store = useSettingsStore()
-const alerts = [
-  { key: 'restVibrate', label: 'Vibrate' },
-  { key: 'restSound', label: 'Play a sound' },
-  { key: 'restNotify', label: 'Show a notification' },
+/** A computer can only play the sound, and does so in the background too. */
+const android = runtimePlatform() === 'android'
+const ALERTS = [
+  { key: 'restVibrate', label: 'Vibrate', androidOnly: true },
+  { key: 'restSound', label: 'Play a sound', androidOnly: false },
+  { key: 'restNotify', label: 'Show a notification', androidOnly: true },
 ] as const
+const alerts = ALERTS.filter((a) => android || !a.androidOnly)
 
 /** The notification is on, but Android does not let the app show it. */
 const blocked = computed(() => store.settings.restNotify && denied.value)
@@ -53,7 +57,7 @@ useEventListener(document, 'visibilitychange', () => {
     <Card>
       <CardHeader>
         <CardTitle class="text-base">When rest is over</CardTitle>
-        <CardDescription>The notification is what reaches you while Fitvora is in the background.</CardDescription>
+        <CardDescription v-if="android">The notification is what reaches you while Fitvora is in the background.</CardDescription>
       </CardHeader>
       <CardContent class="space-y-5">
         <div v-for="a in alerts" :key="a.key" class="flex items-center justify-between gap-4">

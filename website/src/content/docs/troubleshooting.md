@@ -5,7 +5,7 @@ description: Fixes for missing reminders, missing steps, failed imports and upda
 
 ## No reminders or rest alerts
 
-Allow notifications for Fitvora in Android's settings. Some phones also stop apps in the background to save
+On a computer there are none. On Android, allow notifications for Fitvora in the system settings. Some phones also stop apps in the background to save
 power; make an exception for Fitvora.
 
 ## Steps are missing
@@ -23,8 +23,16 @@ like `2027-01-31`. The [CSV file format](/fitvora/data/csv/) lists the columns.
 The new file must come from the same source as the old one. [Make a backup](/fitvora/data/backup/) before you
 uninstall anything.
 
+## A backup cannot be restored
+
+If the message says the backup is from a newer version, [update the app](/fitvora/start/install/#update-the-app) first.
+
+## Windows warns about the installer
+
+It is not signed. See [Install Fitvora](/fitvora/start/install/#windows).
+
 ## Report a problem
 
 Open a [bug report](https://github.com/vanam-san/fitvora/issues/new?template=bug_report.yml) with your
-Android version and device, and the app version from **Settings › About**. Report security problems
+device and its Android, Windows or Linux version, and the app version from **Settings › About**. Report security problems
 [privately](https://github.com/vanam-san/fitvora/security/advisories/new).

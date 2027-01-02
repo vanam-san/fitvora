@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The host build of the crate links the WebView libraries, so they are needed for clippy
-      # and the tests even though only Android is shipped.
+      # and the tests; desktop-build.yml makes the packages.
       # A download can hang without an error, so it has a time limit and is tried three times. It
       # normally takes half a minute. Only the download is stopped, never an installation.
       - name: Install Linux prerequisites

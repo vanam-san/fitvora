@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop",
+  "description": "Windows and Linux only: lets the window close after the last change is saved.",
+  "windows": ["main"],
+  "platforms": ["windows", "linux"],
+  "permissions": ["core:window:allow-destroy"]
+}

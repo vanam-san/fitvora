@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
   <Card>
     <CardHeader>
       <CardTitle class="text-base">Profile</CardTitle>
-      <CardDescription>For your BMI, daily calories and walking distance. Your weight comes from Body. Kept on this phone only.</CardDescription>
+      <CardDescription>For your BMI, daily calories and walking distance. Your weight comes from Body. Kept on this device only.</CardDescription>
     </CardHeader>
     <CardContent><ProfileFields /></CardContent>
   </Card>

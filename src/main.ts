@@ -3,7 +3,8 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { renderStartupError } from './lib/startupError'
 import { router } from './router'
-import { installErrorHandlers } from './services/errors'
+import { beforeClose, watchClose } from './services/closing'
+import { installErrorHandlers, reportError } from './services/errors'
 import { log } from './services/native'
 import { flushStorage, initStorage } from './services/storage'
 import './styles/main.css'
@@ -21,6 +22,8 @@ async function bootstrap() {
   // loading indicator until the app mounts.
   await initStorage()
   window.addEventListener('pagehide', () => void flushStorage())
+  beforeClose(flushStorage)
+  void watchClose().catch((e) => reportError(e, 'Watching the window failed'))
 
   let mounted = false
   const app = createApp(App)

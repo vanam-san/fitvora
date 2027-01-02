@@ -10,9 +10,27 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — fix: status bar icons, dashboard cards and the restore warning
+## Uncommitted — feat: Windows and Linux apps
 
-Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh. Reason: open a phone's backup on a computer
+and take it back (PROJECT_SHEET D1).
+
+- `A` `.github/workflows/desktop-build.yml`; `M` `.github/workflows/{ci,release,rust-checks}.yml`: a release has the Windows installer,
+  `.deb`, `.rpm` and AppImage next to the APK, and publishes nothing when one of them fails.
+- `M` `src-tauri/{Cargo.toml,Cargo.lock,tauri.conf.json}`, `A` `src-tauri/icons/icon.ico`: the packages, and
+  `tauri-plugin-single-instance`.
+- `M` `src-tauri/src/commands/data.rs`: on a computer a backup or export never opens the app's own data folder, also through links,
+  opens only what the file picker returned, and replaces a file only once the new one is complete.
+  `M` `src-tauri/src/database/backup.rs`: closes the undo file before it is removed, which Windows needs. `A`
+  `src-tauri/tests/fixtures/android-backup.db`: a backup from the Android app that the tests restore on Linux and Windows.
+- `A` `src/services/closing.ts`, `src-tauri/capabilities/desktop.json`: saves waiting changes before the window closes. `M`
+  `src/stores/workout.ts`: the rest sound also plays while the window is minimised.
+- `M` `src/pages/history/WorkoutPage.vue` (copy as text), `src/components/{body,steps}`, `src/pages/{settings,setup,steps}`: hides or
+  explains what only Android can do. `A` `src/__tests__/{desktop,release-files,rest-desktop}.test.ts`.
+- `M` `scripts/{collect-bundles,build-android}.ts`, `scripts/lib/{bundle-names,release-manifest,release-notes}.ts`, `package.json` (`build:desktop`): desktop file names.
+- `A` `website/src/content/docs/start/computer.md`; `M` the website's pages, project documents and issue templates.
+
+## 20fb55a — fix: status bar icons, dashboard cards and the restore warning
 
 - `A` `src-tauri/src/system_bars.rs`, `src-tauri/gen/android/app/src/main/java/dev/vanam/fitvora/SystemBarsPlugin.kt`; `M`
   `src-tauri/{build.rs,src/lib.rs,src/commands/app.rs,capabilities/mobile.json}`, `src/stores/appearance.ts`, `src/services/db.ts`:
@@ -25,22 +43,16 @@ Its commit ID is assigned after this snapshot; reconcile this entry on the next 
 - `M` `scripts/emulator-check.ts` (checks all three), tests, `README.md`; `A` `website/src/content/docs/start/features.md`; `M` the
   website's pages and screenshots.
 
-## Uncommitted — fix(history): keep the day as the text of a calendar button
-
-Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+## a8dfcaf — fix(history): keep the day as the text of a calendar button
 
 - `M` `src/components/workout/WorkoutCalendar.vue`, `src/__tests__/history.test.ts`: the short step count is drawn with CSS, because
   axe read the day and the count as one word that the label does not have (`label-content-name-mismatch`).
 
-## Uncommitted — chore(release): v1.3.0
-
-Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+## dd85d58 — chore(release): v1.3.0
 
 - `M` `VERSION` and its mirrors, `CHANGELOG.md`, with `bun run version:auto`; `README.md`, `doc/{releases,technical-log}.md`.
 
-## Uncommitted — ci(release): publish the release when its PR merges
-
-Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+## 9ae858a — ci(release): publish the release when its PR merges
 
 - `M` `.github/workflows/{release,release-tag}.yml`: merging the release PR publishes the GitHub release instead of a draft, as
   the owner asked.
@@ -49,9 +61,7 @@ Its commit ID is assigned after this snapshot; reconcile this entry on the next 
 - `M` `AGENTS.md`, `CONTRIBUTING.md`, `doc/{architecture,development,tech-stack,technical-log}.md`,
   `website/src/content/docs/development/releases.md`.
 
-## Uncommitted — feat(nutrition): add fibre and meal presets
-
-Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+## cdc58ba — feat(nutrition): add fibre and meal presets
 
 - `A` `src-tauri/migrations/0012_fibre_and_meals.sql`; `M` `src-tauri/src/{database,commands}/nutrition.rs`,
   `src-tauri/src/database/{goals,statistics,migrations}.rs`, `src-tauri/src/models/mod.rs`, `src-tauri/{build.rs,src/lib.rs}`,

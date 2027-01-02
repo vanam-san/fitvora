@@ -20,7 +20,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Fitvora',
-      description: 'An offline workout, nutrition and body tracker for Android phones and tablets.',
+      description: 'An offline workout, nutrition and body tracker for Android, Windows and Linux.',
       logo: { src: './public/favicon.svg', alt: '' },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: REPO }],
@@ -30,7 +30,7 @@ export default defineConfig({
       // Fails the build when an internal link or heading does not exist.
       plugins: [starlightLinksValidator()],
       sidebar: [
-        { label: 'Start here', items: ['start/features', 'start/install', 'start/first-start'] },
+        { label: 'Start here', items: ['start/features', 'start/install', 'start/first-start', 'start/computer'] },
         {
           label: 'Training',
           items: [

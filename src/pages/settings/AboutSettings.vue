@@ -38,7 +38,7 @@ async function copyDetails() {
         <AppLogo :size="56" />
         <div class="flex-1">
           <h2 class="text-lg font-semibold">{{ info.name }}</h2>
-          <p class="text-muted-foreground text-sm">Offline workout, nutrition and body tracker. Your data stays on this phone.</p>
+          <p class="text-muted-foreground text-sm">Offline workout, nutrition and body tracker. Your data stays on this device.</p>
         </div>
         <Badge variant="secondary" class="font-mono text-sm">v{{ info.version }}</Badge>
       </CardContent>

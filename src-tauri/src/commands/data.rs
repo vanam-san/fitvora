@@ -4,7 +4,9 @@
 //! written here, so their content never passes through the WebView.
 
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+#[cfg(mobile)]
+use std::io::Write;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
@@ -29,34 +31,58 @@ fn undo_copy(app: &AppHandle) -> AppResult<UndoCopy> {
     Ok(UndoCopy::new(&app.path().app_data_dir()?))
 }
 
-/// Accept only what the system picker returns: on Android a `content://` URI, in a development
-/// build on a computer an absolute path outside the app's own folder.
+/// The real place of a file, also of one that is still to be written: without links, and on
+/// Windows in the spelling of the file system, where upper and lower case are the same.
+fn resolve(path: &Path) -> PathBuf {
+    path.canonicalize()
+        .or_else(|e| match (path.parent(), path.file_name()) {
+            (Some(dir), Some(name)) => Ok(dir.canonicalize()?.join(name)),
+            _ => Err(e),
+        })
+        .unwrap_or_else(|_| path.to_owned())
+}
+
+/// Accept only what the system picker returns: on Android a `content://` URI, on a computer an
+/// absolute path outside the app's own folder, where a backup could overwrite the database.
 fn check_location(location: &str, data_dir: &Path, android: bool) -> AppResult<()> {
     let path = Path::new(location);
     let allowed = if android {
         location.starts_with("content://")
     } else {
         path.is_absolute()
-            && !path.starts_with(data_dir)
             && !path
                 .components()
                 .any(|c| c == std::path::Component::ParentDir)
+            && !resolve(path).starts_with(resolve(data_dir))
     };
-    if allowed {
-        Ok(())
-    } else {
-        Err(AppError::Invalid(
-            "choose the file with the file picker".into(),
-        ))
-    }
+    if allowed { Ok(()) } else { Err(not_picked()) }
 }
 
-fn open(app: &AppHandle, location: &str, write: bool) -> AppResult<File> {
+fn check(app: &AppHandle, location: &str) -> AppResult<()> {
     check_location(
         location,
         &app.path().app_data_dir()?,
         cfg!(target_os = "android"),
     )?;
+    // The file picker adds what the user picks to this scope.
+    #[cfg(desktop)]
+    if !app.fs_scope().is_allowed(location) {
+        return Err(not_picked());
+    }
+    Ok(())
+}
+
+fn not_picked() -> AppError {
+    AppError::Invalid("choose the file with the file picker".into())
+}
+
+fn not_opened(e: io::Error) -> AppError {
+    log::error!("opening a picked file failed: {e}");
+    AppError::Rejected("The file could not be opened.".into())
+}
+
+fn open(app: &AppHandle, location: &str, write: bool) -> AppResult<File> {
+    check(app, location)?;
     let Ok(path) = FilePath::from_str(location);
     let mut options = OpenOptions::new();
     if write {
@@ -64,12 +90,34 @@ fn open(app: &AppHandle, location: &str, write: bool) -> AppResult<File> {
     } else {
         options.read(true);
     }
-    app.fs().open(path, options).map_err(|e| {
-        log::error!("opening a picked file failed: {e}");
-        AppError::Rejected("The file could not be opened.".into())
-    })
+    app.fs().open(path, options).map_err(not_opened)
 }
 
+/// Write the whole file beside `target` first, so a full disk or a pulled-out stick leaves the
+/// backup that was there as it was.
+#[cfg_attr(mobile, allow(dead_code))]
+fn replace_file(target: &Path, mut content: impl Read) -> AppResult<()> {
+    let target = resolve(target);
+    let mut part = target.clone().into_os_string();
+    part.push(".fitvora-part");
+    let mut out = File::create(&part).map_err(not_opened)?;
+    let written = io::copy(&mut content, &mut out).and_then(|_| out.sync_all());
+    drop(out);
+    written
+        .and_then(|()| fs::rename(&part, &target))
+        .inspect_err(|_| {
+            let _ = fs::remove_file(&part);
+        })?;
+    Ok(())
+}
+
+#[cfg(desktop)]
+fn save(app: &AppHandle, target: &str, content: impl Read) -> AppResult<()> {
+    check(app, target)?;
+    replace_file(Path::new(target), content)
+}
+
+#[cfg(mobile)]
 fn save(app: &AppHandle, target: &str, mut content: impl Read) -> AppResult<()> {
     let mut out = open(app, target, true)?;
     io::copy(&mut content, &mut out)?;
@@ -199,13 +247,58 @@ mod tests {
     #[test]
     fn only_picked_locations_are_opened() {
         let data = Path::new("/data/app");
-        let check = |location, android| check_location(location, data, android).is_ok();
-        assert!(check("content://com.android.providers/document/1", true));
-        assert!(!check("/sdcard/Download/a.db", true));
-        assert!(!check("file:///data/app/fitvora.db", true));
-        assert!(check("/home/me/a.db", false));
-        assert!(!check("/data/app/fitvora.db", false));
-        assert!(!check("/home/../data/app/fitvora.db", false));
-        assert!(!check("a.db", false));
+        let check = |location| check_location(location, data, true).is_ok();
+        assert!(check("content://com.android.providers/document/1"));
+        assert!(!check("/sdcard/Download/a.db"));
+        assert!(!check("file:///data/app/fitvora.db"));
+    }
+
+    #[test]
+    fn a_failed_save_keeps_the_file_that_was_there() {
+        struct Fails;
+        impl Read for Fails {
+            fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+                Err(io::Error::other("disk full"))
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("Größe 1.db");
+        replace_file(&file, &b"old"[..]).unwrap();
+        assert!(replace_file(&file, (&b"new"[..]).chain(Fails)).is_err());
+        assert_eq!(fs::read(&file).unwrap(), b"old");
+        replace_file(&file, &b"new"[..]).unwrap();
+        assert_eq!(fs::read(&file).unwrap(), b"new");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_computer_never_opens_the_apps_own_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("Fitvora Data");
+        let other = dir.path().join("other");
+        fs::create_dir_all(&data).unwrap();
+        fs::create_dir_all(&other).unwrap();
+        fs::write(data.join("fitvora.db"), "x").unwrap();
+        let check = |path: PathBuf| check_location(path.to_str().unwrap(), &data, false).is_ok();
+
+        assert!(check(other.join("new.db")));
+        assert!(!check(data.join("fitvora.db")));
+        assert!(!check(data.join("new.db")));
+        assert!(!check(
+            other.join("..").join("Fitvora Data").join("fitvora.db")
+        ));
+        assert!(!check(PathBuf::from("a.db")));
+        #[cfg(windows)]
+        for spelling in ["FITVORA DATA", "fitvora data"] {
+            assert!(!check(dir.path().join(spelling).join("fitvora.db")));
+            assert!(!check(dir.path().join(spelling).join("new.db")));
+        }
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&data, other.join("link")).unwrap();
+            assert!(!check(other.join("link").join("fitvora.db")));
+            std::os::unix::fs::symlink(data.join("fitvora.db"), other.join("a.db")).unwrap();
+            assert!(!check(other.join("a.db")));
+        }
     }
 }

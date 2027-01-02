@@ -18,7 +18,7 @@ use super::migrations::{self, MIGRATIONS};
 use crate::error::{AppError, AppResult};
 
 const HEADER: &[u8] = b"SQLite format 3\0";
-/// Far above years of logging; stops a wrong pick from filling the phone.
+/// Far above years of logging; stops a wrong pick from filling the device.
 pub const MAX_BACKUP_BYTES: u64 = 512 * 1024 * 1024;
 
 /// What a backup holds, shown before it replaces the data.
@@ -252,6 +252,7 @@ impl UndoCopy {
         let mut file = File::open(&self.0)
             .map_err(|_| AppError::Rejected("There is nothing to undo.".into()))?;
         let staged = stage(&mut file, work)?;
+        drop(file);
         restore(live, &staged)?;
         if let Err(e) = fs::remove_file(&self.0) {
             log::warn!("could not remove the undo copy: {e}");
@@ -322,6 +323,57 @@ mod tests {
             (1, Some("2027-01-04"))
         );
         check_rows(&conn).unwrap();
+    }
+
+    /// Saved with "Back up" in the Android app, version 1.3.0. The tests run on Linux and Windows,
+    /// so the same file is read by every platform.
+    #[test]
+    fn a_backup_made_on_android_restores_here() {
+        let file: &[u8] = include_bytes!("../../tests/fixtures/android-backup.db");
+        let dir = tempfile::tempdir().unwrap();
+        let mut live = db();
+        finished(&live, "2020-01-01", &[]);
+        let staged = stage(&mut &file[..], &work(&dir)).unwrap();
+        restore(&mut live, &staged).unwrap();
+        assert_eq!(
+            contents(&live).unwrap(),
+            Contents {
+                workouts: 12,
+                routines: 3,
+                food_entries: 150,
+                measurements: 17,
+                step_days: 31,
+                last_date: Some("2027-01-02".into()),
+            }
+        );
+        let text = |sql: &str| live.query_row(sql, [], |r| r.get::<_, String>(0)).unwrap();
+        assert_eq!(
+            text("SELECT notes FROM workouts WHERE id = 139"),
+            "Größe 💪"
+        );
+        assert!(
+            text("SELECT value FROM settings WHERE key = 'fitvora:settings'").contains("\"kg\"")
+        );
+        let sum = |sql: &str| live.query_row(sql, [], |r| r.get::<_, f64>(0)).unwrap();
+        assert_eq!(
+            sum("SELECT sum(weight_kg * reps) FROM workout_sets"),
+            38250.0
+        );
+        assert_eq!(sum("SELECT sum(steps) * 1.0 FROM step_hours"), 274396.0);
+    }
+
+    /// Windows does not delete a file that is still open.
+    #[test]
+    fn nothing_is_left_of_a_restore() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = file_of(&db(), &dir, "a.db");
+        let work = work(&dir);
+        let staged = stage(&mut File::open(file).unwrap(), &work).unwrap();
+        restore(&mut db(), &staged).unwrap();
+        drop(staged);
+        drop(work);
+        let left = fs::read_dir(dir.path().join("work")).unwrap().count();
+        assert_eq!(left, 0);
     }
 
     #[test]

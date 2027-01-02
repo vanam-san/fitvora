@@ -52,11 +52,12 @@ When documents conflict, the mandatory Bun rules below win; report any unresolve
 
 ## Architecture
 
-- **Fitvora targets Android only** (phones and tablets; PROJECT_SHEET D1). One Vue 3 +
-  TypeScript (strict) frontend; `MobileLayout` for phones and the wider layout for tablets. Do not
+- **Fitvora targets Android first, and Windows and Linux** (PROJECT_SHEET D1). One Vue 3 +
+  TypeScript (strict) frontend; `MobileLayout` on Android and in narrow windows, `DesktopLayout` in
+  wide windows on a computer. A backup must restore on every platform. Do not
   create separate frontend projects; the documentation website in `website/` (Astro Starlight, its own
-  `package.json` and `bun.lock`) is the one exception and shares no code with the app. The desktop parts inherited from the starter (tray, desktop
-  capability, Windows, macOS and Linux build setup) were removed in Phase 1; do not add them back.
+  `package.json` and `bun.lock`) is the one exception and shares no code with the app. There is no macOS build, tray icon or
+  updater; do not add them. Anything only Android can do must be hidden or explained on a computer.
 - Reusable UI lives in `src/components` (shadcn-vue primitives in `src/components/ui`, added with
   the shadcn-vue CLI). Pages in `src/pages`, state in Pinia stores, routes in `src/router`.
 - Native work belongs in Rust (`src-tauri/src/commands`, `database`, `services`, `models`).
@@ -99,7 +100,7 @@ owner before starting the next phase.
   website may load Umami (PROJECT_SHEET D13).
 - Docker only: run every check and build through `scripts/docker.ps1`; install nothing on the host.
 - Weights are stored in kilograms and distances in metres; convert to the chosen units only for display and input.
-- No cloud sync or account. Data leaves the phone only as a file the user exports (PROJECT_SHEET D3).
+- No cloud sync or account. Data leaves the device only as a file the user exports or a workout the user shares (PROJECT_SHEET D3).
 
 ## Versioning and releases
 
@@ -130,8 +131,8 @@ owner before starting the next phase.
   release:check` still refuses one that is too small. Never silently overwrite, move or delete an
   existing release or tag.
 - Every distributed artifact includes the version and real architecture in its filename, for
-  example `Fitvora_1.0.0_arm64-v8a.apk` or `Fitvora_1.0.0_arm64-v8a.aab` (underscores, no
-  spaces; `bun run bundles:collect` produces them). Never publish generic names such as
+  example `Fitvora_1.4.0_arm64-v8a.apk`, `Fitvora_1.4.0_x64-setup.exe` or `Fitvora_1.4.0_amd64.deb`
+  (underscores, no spaces; `bun run bundles:collect` produces them). Never publish generic names such as
   `app.apk`.
 - Release gates: the tag matches `VERSION`; the bump covers the commits since the last tag; all
   version files agree; only real build outputs are

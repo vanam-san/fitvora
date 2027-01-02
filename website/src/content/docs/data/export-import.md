@@ -3,8 +3,8 @@ title: Export and import
 description: Use your Fitvora data in another program, or add records from a file.
 ---
 
-Use an export to look at your data in another program, or to add records to a phone that already has some.
-To move everything to a new phone, use a [backup](/fitvora/data/backup/).
+Use an export to look at your data in another program, or to add records to an app that already has some.
+To move everything to a new phone or a computer, use a [backup](/fitvora/data/backup/).
 
 ## Export
 

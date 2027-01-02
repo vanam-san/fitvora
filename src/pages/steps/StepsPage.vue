@@ -21,6 +21,7 @@ import { parseDay } from '@/lib/history'
 import { buckets, perBucket, periodRange, periodText } from '@/lib/statistics'
 import { averageSteps, milestones } from '@/lib/steps'
 import { db } from '@/services/db'
+import { runtimePlatform } from '@/services/native'
 import { useGoalsStore } from '@/stores/goals'
 import { useSettingsStore } from '@/stores/settings'
 import { useStepsStore } from '@/stores/steps'
@@ -34,6 +35,7 @@ const PERIODS = [
 ] as const
 type Period = (typeof PERIODS)[number]['value']
 
+const onPhone = runtimePlatform() === 'android'
 const store = useStepsStore()
 const goals = useGoalsStore()
 const prefs = useSettingsStore()
@@ -91,7 +93,7 @@ const reached = computed(() => milestones(store.days))
 
 <template>
   <div class="page">
-    <PageHeader title="Steps" description="Your steps, counted by the phone." :icon="FootprintsIcon" />
+    <PageHeader title="Steps" :description="onPhone ? 'Your steps, counted by the phone.' : 'Your steps by hour, day, week, month and year.'" :icon="FootprintsIcon" />
     <DataState :status="store.status" :error="store.error" @retry="store.sync">
       <div class="page-columns">
         <StepCounterCard />

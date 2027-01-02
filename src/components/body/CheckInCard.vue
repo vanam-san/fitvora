@@ -51,7 +51,7 @@ const status = computed(() => {
   <Card>
     <CardHeader>
       <CardTitle class="text-base">Weight check-in</CardTitle>
-      <CardDescription>A notification, and a question when you open the app.</CardDescription>
+      <CardDescription>{{ remindersSupported() ? 'A notification, and a question when you open the app.' : 'A question when you open the app.' }}</CardDescription>
     </CardHeader>
     <CardContent class="space-y-5">
       <div class="flex items-center justify-between gap-4">
@@ -80,7 +80,7 @@ const status = computed(() => {
             />
           </div>
         </div>
-        <div class="flex items-center justify-between gap-4">
+        <div v-if="remindersSupported()" class="flex items-center justify-between gap-4">
           <Label for="check-in-time">Time of the notification</Label>
           <TimeField id="check-in-time" v-model="prefs.settings.checkInTime" label="Time of the notification" />
         </div>

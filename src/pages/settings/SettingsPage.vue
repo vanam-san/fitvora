@@ -36,7 +36,7 @@ watch(slug, showTab, { flush: 'post' })
 
 <template>
   <div class="page space-y-6">
-    <PageHeader title="Settings" description="Your preferences are kept on this phone." :icon="SettingsIcon" />
+    <PageHeader title="Settings" description="Your preferences are kept on this device." :icon="SettingsIcon" />
 
     <div class="flex flex-col gap-6 md:flex-row">
       <nav ref="tabs" aria-label="Settings sections" class="md:w-48 md:shrink-0">

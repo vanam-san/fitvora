@@ -4,18 +4,22 @@
  * Built after the packages exist (`bun run release:notes`), so the Downloads table lists
  * the real files from release-manifest.json and says which are unsigned.
  *
- * Pure functions only; tested in src/__tests__/phase5.test.ts.
+ * Pure functions only; tested in src/__tests__/release-files.test.ts.
  */
 import type { Format, Platform, ReleaseArtifact } from './release-manifest.ts'
 
 /** Keep a Changelog groups that belong in release notes, in this order. */
 const CHANGE_GROUPS = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security']
 
-const PLATFORMS: Record<Platform, string> = { android: 'Android' }
-const PLATFORM_ORDER: Platform[] = ['android']
+const PLATFORMS: Record<Platform, string> = { android: 'Android', windows: 'Windows', linux: 'Linux' }
+const PLATFORM_ORDER: Platform[] = ['android', 'windows', 'linux']
 const FORMATS: Record<Format, string> = {
   apk: 'APK (install on a phone)',
   aab: 'App bundle (for Google Play)',
+  exe: 'Installer',
+  deb: 'Package for Debian and Ubuntu',
+  rpm: 'Package for Fedora',
+  appimage: 'AppImage (runs without installing)',
 }
 const FORMAT_ORDER = Object.keys(FORMATS) as Format[]
 
@@ -50,11 +54,11 @@ export function downloadsTable(artifacts: Download[]): string {
     )
     .map((a) => `| ${PLATFORMS[a.platform]} ${a.architecture} | ${FORMATS[a.format]} | \`${a.filename}\` | ${a.signed ? 'Yes' : 'No'} |`)
   const lines = ['| Platform | Type | File | Signed |', '|---|---|---|---|', ...rows, '', 'Check downloads against `SHA256SUMS.txt`.']
-  if (artifacts.some((a) => !a.signed)) {
-    lines.push(
-      '',
-      'Unsigned files were built without signing credentials: Android cannot install an unsigned APK.',
-    )
+  if (artifacts.some((a) => a.platform === 'android' && !a.signed)) {
+    lines.push('', 'Unsigned Android files were built without signing credentials: Android cannot install an unsigned APK.')
+  }
+  if (artifacts.some((a) => a.platform === 'windows')) {
+    lines.push('', 'The Windows installer is not signed, so Windows may warn about an unknown publisher: choose **More info**, then **Run anyway**.')
   }
   return lines.join('\n')
 }

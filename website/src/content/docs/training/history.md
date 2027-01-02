@@ -17,5 +17,5 @@ Open a workout to:
 - **Edit** it;
 - **Do again**, which plans a copy for today or a later day;
 - **Move** it to another day;
-- **Share** it as text with another app;
+- **Share** it as text with another app, or copy it as text on a computer;
 - **Delete** it.

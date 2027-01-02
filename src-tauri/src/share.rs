@@ -36,5 +36,7 @@ pub fn text<R: Runtime>(app: &AppHandle<R>, text: &str) -> AppResult<()> {
 
 #[cfg(not(target_os = "android"))]
 pub fn text<R: Runtime>(_app: &AppHandle<R>, _text: &str) -> AppResult<()> {
-    Err(AppError::Rejected("Sharing needs the Android app.".into()))
+    Err(AppError::Rejected(
+        "A share menu needs the Android app.".into(),
+    ))
 }
