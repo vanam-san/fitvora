@@ -98,6 +98,7 @@ const COMMANDS: &[&str] = &[
     "import_inspect",
     "import_apply",
     "share_text",
+    "system_bars_dark",
 ];
 
 fn main() {

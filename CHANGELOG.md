@@ -10,6 +10,15 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+### Changed
+
+- Restoring a backup now warns clearly that it replaces everything in the app, before you choose the file and again before it starts.
+
+### Fixed
+
+- The clock, notifications and other icons at the top of the screen are visible again when Fitvora's theme differs from the phone's, and while a dialog or the menu is open.
+- The name, value and buttons of a dashboard card line up, also while you edit the dashboard.
+
 ## [1.3.0] - 2026-12-28
 
 ### Added

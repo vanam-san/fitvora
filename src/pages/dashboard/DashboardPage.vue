@@ -103,11 +103,11 @@ async function remove() {
         <div v-else class="page-columns">
           <DashboardCardView v-for="(card, i) in current.cards" :key="`${current.id}-${card.id}`" :card="card" :class="card.size === 'wide' && 'md:col-span-2'">
             <template v-if="editing" #actions>
-              <!-- A row of its own, so that a long title keeps its width. -->
-              <div class="-mr-2 flex basis-full justify-end">
+              <!-- The icons line up with the name and the value above them. -->
+              <div class="flex px-0.5">
                 <Button variant="ghost" size="icon" class="size-11" :disabled="busy || i === 0" aria-label="Move card up" @click="saveCards(moved(current.cards, i, -1))"><ArrowUpIcon /></Button>
                 <Button variant="ghost" size="icon" class="size-11" :disabled="busy || i === current.cards.length - 1" aria-label="Move card down" @click="saveCards(moved(current.cards, i, 1))"><ArrowDownIcon /></Button>
-                <Button variant="ghost" size="icon" class="size-11" aria-label="Change card" @click="openCard(card)"><SlidersHorizontalIcon /></Button>
+                <Button variant="ghost" size="icon" class="ml-auto size-11" aria-label="Change card" @click="openCard(card)"><SlidersHorizontalIcon /></Button>
                 <Button variant="ghost" size="icon" class="size-11" :disabled="busy" aria-label="Remove card" @click="saveCards(current.cards.filter((c) => c.id !== card.id))"><Trash2Icon /></Button>
               </div>
             </template>

@@ -22,9 +22,9 @@ useEventListener(document, 'visibilitychange', () => {
 </script>
 
 <template>
-  <article class="bg-card border-y py-4 max-sm:-mx-4 sm:rounded-lg sm:border" :aria-label="title">
-    <header class="flex flex-wrap items-start gap-2 px-4">
-      <RouterLink :to="link" class="focus-visible:ring-ring/50 -my-2 flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-md outline-none focus-visible:ring-[3px]">
+  <article class="bg-card border-y pt-2 pb-4 max-sm:-mx-4 sm:rounded-lg sm:border" :aria-label="title">
+    <header class="flex items-center gap-3 px-4">
+      <RouterLink :to="link" class="focus-visible:ring-ring/50 flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-md outline-none focus-visible:ring-[3px]">
         <span class="min-w-0">
           <span class="block font-medium break-words">{{ title }}</span>
           <span v-if="kindOf(card.kind).period" class="text-muted-foreground block text-xs">
@@ -34,8 +34,9 @@ useEventListener(document, 'visibilitychange', () => {
         <ChevronRightIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
       </RouterLink>
       <p v-if="content?.type === 'chart' && content.headline" class="max-w-1/2 shrink-0 text-right text-lg font-semibold tabular-nums">{{ content.headline }}</p>
-      <slot name="actions" />
     </header>
+    <!-- Below the header, not in it: next to the buttons a name without a value had no width left. -->
+    <slot name="actions" />
     <div v-if="error" role="alert" class="mt-3 flex items-center gap-3 px-4 text-sm">
       <p class="min-w-0 flex-1 break-words">{{ error }}</p>
       <Button variant="outline" class="h-11" @click="load">Try again</Button>

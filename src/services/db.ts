@@ -154,6 +154,9 @@ export const db = {
   /** Open Android's share sheet. */
   shareText: (text: string) => invoke<void>('share_text', { text }),
 
+  /** The clock and other icons of Android's bars: light ones for a dark app. */
+  systemBarsDark: (dark: boolean) => invoke<void>('system_bars_dark', { dark }),
+
   /** Locations come from the system file picker. */
   backupSave: (target: string) => invoke<void>('backup_save', { target }),
   backupInspect: (source: string) => invoke<BackupContents>('backup_inspect', { source }),

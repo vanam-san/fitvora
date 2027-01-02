@@ -16,9 +16,10 @@
  * - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, light and dark. Serious and
  *   critical findings fail, others are warnings. scripts/a11y-allowlist.json lists exceptions.
  * - `touch`: the menu opens and closes with a swipe, drop-down lists open inside the app, tablets have
- *   two columns, and the step counter turns on, pauses and goes on after the app is stopped.
- * - `files`: backup, restore on an empty app, export, import and undo through Android's own file
- *   picker.
+ *   two columns, dashboard cards keep their names readable while editing, the status bar icons follow
+ *   the app's theme, and the step counter turns on, pauses and goes on after the app is stopped.
+ * - `files`: backup, restore over existing data (with its warning) and on an empty app, export, import
+ *   and undo through Android's own file picker.
  *
  * It clears the debug app and its files in Download, so it refuses to run on anything but an
  * emulator. Report, screenshots and the emulator's log: test-results/emulator-check/. If the check
@@ -313,6 +314,16 @@ async function checkTouch(app: App, sizes: readonly (typeof SIZES)[number][]): P
     await sh('input keyevent KEYCODE_BACK')
     check(`${size.name}: Back closes the list`, (await app.waitFor(`!document.querySelector('[role=listbox]')`, 5000)) && (await app.path()) === '/history')
 
+    await open(app, '/dashboard')
+    await press(app, 'Edit')
+    await app.waitFor(`!!document.querySelector('[aria-label="Move card up"]')`)
+    const names = await app.js<{ name: string; width: number; above: boolean }[]>(`[...document.querySelectorAll('main article')].map((card) => {
+      const link = card.querySelector('header a').getBoundingClientRect(), up = card.querySelector('[aria-label="Move card up"]').getBoundingClientRect()
+      return { name: card.getAttribute('aria-label'), width: Math.round(link.width), above: link.bottom <= up.top + 1 } })`)
+    check(`${size.name}: card names keep their width above the edit buttons`, names.length > 0 && names.every((n) => n.width >= 120 && n.above), names.filter((n) => n.width < 120 || !n.above))
+    await screenshot(OUT, `${size.name}-dashboard-edit`)
+    await press(app, 'Done')
+
     for (const route of COLUMN_ROUTES) {
       await open(app, route)
       const columns = await columnsOf(app)
@@ -333,7 +344,50 @@ async function checkTouch(app: App, sizes: readonly (typeof SIZES)[number][]): P
     }
   }
   await setSize(app, SIZES[0])
+  await checkSystemBars(app)
   await checkSteps(app)
+}
+
+/** The clock and the other icons of Android's bars follow the theme of the app, not that of the phone. */
+async function checkSystemBars(app: App): Promise<void> {
+  const setTheme = async (mode: string) => {
+    await app.js(`(() => { const k = 'fitvora:appearance'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) ?? '{}'), mode: '${mode}' })); setTimeout(() => location.reload(), 50); return true })()`)
+    await sleep(2500)
+    await app.connect()
+    await app.ready()
+    await sleep(500)
+  }
+  /** Android lists LIGHT_STATUS_BARS for a window that wants dark icons. */
+  const darkIcons = async () => {
+    const own = (await sh('dumpsys window windows')).split(/Window #\d+ /).find((w) => w.includes(`${PKG}/`))
+    return { found: own !== undefined, dark: /LIGHT_STATUS_BARS/.test(own ?? '') }
+  }
+  for (const [phone, mode, wanted] of [['no', 'dark', false], ['yes', 'light', true]] as const) {
+    await sh(`cmd uimode night ${phone}`)
+    await setTheme(mode)
+    const found = await darkIcons()
+    check(`the status bar icons stand out from the ${mode} app on a ${phone === 'yes' ? 'dark' : 'light'} phone`, found.found && found.dark === wanted, found)
+    await screenshot(OUT, `phone-status-bar-${mode}`)
+  }
+  // The app is light now. A dialog and the menu darken the screen behind the icons.
+  for (const [name, route, show] of [
+    ['dialog', '/nutrition/meal-presets', () => press(app, 'New meal')],
+    ['menu', '/', () => app.js(`document.querySelector('header button').click(), true`)],
+  ] as const) {
+    await open(app, route)
+    await show()
+    await app.waitFor(`!!document.querySelector('[role=dialog][data-state=open]')`)
+    await sleep(800)
+    const shown = await darkIcons()
+    check(`the status bar icons are light behind the ${name}`, shown.found && !shown.dark, shown)
+    await screenshot(OUT, `phone-status-bar-${name}`)
+    await sh('input keyevent KEYCODE_BACK')
+    await app.waitFor(`!document.querySelector('[role=dialog]')`)
+    await sleep(800)
+    check(`they are dark again after the ${name}`, (await darkIcons()).dark)
+  }
+  await sh('cmd uimode night no')
+  await setTheme('system')
 }
 
 interface StepStatus {
@@ -445,6 +499,21 @@ async function checkFiles(app: App): Promise<void> {
   await tapNative(/^Fitvora-[\d-]+\.json$/)
   check('a wrong file is refused', (await toastShown(app, 'not a Fitvora backup')) && (await workouts()) === before - 1)
 
+  // A restore over existing data warns first, and Cancel changes nothing.
+  await press(app, 'Restore a backup')
+  await tapNative(new RegExp(`^${backup.replaceAll('.', '\\.')}$`))
+  check('a restore warns that it replaces everything', await toastShown(app, 'Everything now in Fitvora on this device will be deleted'))
+  await screenshot(OUT, 'phone-restore-warning')
+  await press(app, 'Cancel')
+  check('Cancel keeps the data', (await workouts()) === before - 1)
+  await press(app, 'Restore a backup')
+  await tapNative(new RegExp(`^${backup.replaceAll('.', '\\.')}$`))
+  await press(app, 'Replace everything')
+  check('a restore replaces the data', (await reloaded('Backup restored')) && (await workouts()) === before)
+  await press(app, 'Undo')
+  await press(app, 'Go back')
+  check('undo takes the restore back', (await reloaded('Earlier data restored')) && (await workouts()) === before - 1)
+
   // A new phone: restore during first-run setup.
   await startFresh(app)
   await press(app, 'Restore a backup')
@@ -500,6 +569,7 @@ async function main(): Promise<number> {
   } finally {
     await sh('wm size reset')
     await sh('wm density reset')
+    await sh('cmd uimode night no')
     app.close()
   }
 
