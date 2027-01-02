@@ -9,7 +9,7 @@ the only JavaScript runtime. It started from
 [tauri-vue-starter](https://github.com/vanam-san/tauri-vue-starter) and brings the features of the
 [fittrack](https://github.com/vanam-san/fittrack) desktop app to phones.
 
-> **Status:** version 1.3.0. See [PROJECT_SHEET.md](PROJECT_SHEET.md)
+> **Status:** version 1.4.0. See [PROJECT_SHEET.md](PROJECT_SHEET.md)
 > for the scope and decisions.
 
 <p>

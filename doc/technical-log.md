@@ -10,9 +10,15 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
-## Uncommitted — feat: Windows and Linux apps
+## Uncommitted — chore(release): v1.4.0
 
-Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh. Reason: open a phone's backup on a computer
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `M` `VERSION` and its mirrors, `CHANGELOG.md`, with `bun run version:auto`; `README.md`, `doc/{releases,technical-log}.md`.
+
+## 04cfb91 — feat: Windows and Linux apps
+
+Reason: open a phone's backup on a computer
 and take it back (PROJECT_SHEET D1).
 
 - `A` `.github/workflows/desktop-build.yml`; `M` `.github/workflows/{ci,release,rust-checks}.yml`: a release has the Windows installer,
