@@ -9,6 +9,7 @@ import DataSettings from '@/pages/settings/DataSettings.vue'
 import FirstRunSetup from '@/pages/setup/FirstRunSetup.vue'
 import { __resetStorageForTests, appStorage, flushStorage } from '@/services/storage'
 import { showDataNotice } from '@/services/userData'
+import { useSettingsStore } from '@/stores/settings'
 import type { ImportSummary } from '@/types/data'
 
 const picker = vi.hoisted(() => ({ location: null as string | null, names: [] as string[] }))
@@ -121,7 +122,8 @@ describe('Your data', () => {
     const { press } = await open()
     await press('Restore a backup')
     expect(confirmState.description).toContain('12 workouts')
-    expect(confirmState.description).toContain('replaces everything')
+    expect(confirmState).toMatchObject({ title: 'Replace everything with this backup?', confirmLabel: 'Replace everything', destructive: true })
+    expect(confirmState.description).toContain('Everything now in Fitvora on this device will be deleted')
     await answer(false)
     expect(called()).not.toContain('backup_restore')
 
@@ -138,6 +140,15 @@ describe('Your data', () => {
     showDataNotice()
     showDataNotice()
     expect(toast.success).toHaveBeenCalledExactlyOnceWith('Backup restored')
+  })
+
+  it('warns before a restore even when confirmations for deleting are off', async () => {
+    useSettingsStore().settings.confirmDeletes = false
+    const { page, press } = await open()
+    expect(page.text()).toContain('Restoring replaces everything in the app')
+    await press('Restore a backup')
+    expect(confirmState.open).toBe(true)
+    expect(called()).not.toContain('backup_restore')
   })
 
   it('shows why a file was refused and keeps the data', async () => {
@@ -192,7 +203,8 @@ it('restores a backup during first-run setup', async () => {
   const setup = mount(FirstRunSetup)
   await setup.findAll('button').find((b) => b.text() === 'Restore a backup')!.trigger('click')
   await flushPromises()
-  expect(confirmState.description).not.toContain('replaces')
+  expect(confirmState).toMatchObject({ title: 'Restore this backup?', confirmLabel: 'Restore' })
+  expect(confirmState.description).not.toContain('deleted')
   await answer(true)
   expect(called()).toContain('backup_restore')
   expect(reload).toHaveBeenCalledOnce()

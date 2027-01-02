@@ -76,10 +76,11 @@ release builds.
   - `pages`: every route at phone and tablet size renders, fits and logs no errors.
   - `axe`: axe-core (WCAG 2.1 A and AA) on every route at both sizes, in light and dark. Serious and
     critical findings fail.
-  - `touch`: the swipe for the menu, lists inside the app, columns at both sizes, and turning the step
+  - `touch`: the swipe for the menu, lists inside the app, columns at both sizes, the names on
+    dashboard cards while editing, the status bar icons in a light and dark app, and turning the step
     counter on, pausing it and leaving the app.
-  - `files`: backup, restore on an empty app, JSON and CSV export, import and undo through
-    Android's own file picker.
+  - `files`: backup, restore over existing data (with its warning) and on an empty app, JSON and CSV
+    export, import and undo through Android's own file picker.
 
   While working, `--routes /tools,/steps` runs only `pages` and `axe`, for those pages and the ones
   below them, and takes a screenshot of each. Run the whole check before a release.

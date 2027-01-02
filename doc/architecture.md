@@ -21,11 +21,13 @@ flowchart TB
       Commands["commands/ — app, db (settings), exercises, routines, plan, workouts, nutrition, body, insights, profile (and dashboards), steps, data (backup, export, import)"]
       Database["database/ — connection, migrations, repo, exercises, routines, plan, workouts, nutrition, body, progress, statistics, goals, profile, steps, dashboards, backup, transfer (JSON, CSV)"]
       Share["share.rs + SharePlugin.kt — Android share sheet"]
+      Bars["system_bars.rs + SystemBarsPlugin.kt — icon colour of the status and navigation bars"]
       Plugins["Tauri plugins — log, os, dialog, fs, persisted-scope, notification"]
       Steps["steps.rs + StepPlugin.kt — step counter"]
       Commands --> Database
       Commands --> Steps
       Commands --> Share
+      Commands --> Bars
     end
     StepService["StepService.kt — foreground service, step sensor"]
     StepDb[("step store (StepStore.kt)")]
@@ -96,6 +98,8 @@ This page has what the code does not explain by itself: the rules and the reason
   gesture, nor on fields, charts or rows that scroll sideways. The page has `touch-pan-y`, because the WebView
   otherwise takes the swipe for scrolling.
 - **Body estimates** are hidden when the profile says under 18. What is typed in a calculator is never saved.
+- **Status and navigation bar:** the app draws behind them, and Android colours their icons for the theme of the phone. The
+  appearance store tells it the theme of the app, at the start and after each change.
 - **After a restore, import or undo** `discardStorage()` stops any later write of old settings and the app loads
   again, so everything starts from the new data. Waiting settings are written before a backup.
 - **Without the Android app** a plain browser has no database: pages with data show a notice, the calculators work.

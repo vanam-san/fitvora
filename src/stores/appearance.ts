@@ -1,6 +1,6 @@
-import { usePreferredDark, useStorage } from '@vueuse/core'
+import { useMutationObserver, usePreferredDark, useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   APPEARANCE_STORAGE_KEY,
   DEFAULT_APPEARANCE,
@@ -9,6 +9,9 @@ import {
   type AppearancePreferences,
   type ThemeMode,
 } from '@/config/appearance'
+import { db } from '@/services/db'
+import { reportError } from '@/services/errors'
+import { runtimePlatform } from '@/services/native'
 
 /** Apply resolved appearance to the document root. Exported for tests. */
 export function applyAppearance(root: HTMLElement, prefs: AppearancePreferences, dark: boolean) {
@@ -51,6 +54,20 @@ export const useAppearanceStore = defineStore('appearance', () => {
     },
     { immediate: true, deep: true },
   )
+
+  // Android draws the clock and other icons over the app, and by itself follows only the phone's theme.
+  if (runtimePlatform() === 'android') {
+    // Dialogs and the menu darken the whole screen, also behind the clock, with an overlay directly in <body>.
+    const dimmed = ref(false)
+    const look = () => (dimmed.value = !!document.querySelector('body > [data-slot$="-overlay"]'))
+    useMutationObserver(document.body, look, { childList: true })
+    look()
+    watch(
+      () => isDark.value || dimmed.value,
+      (dark) => db.systemBarsDark(dark).catch((e) => reportError(e, 'Colouring the status bar failed')),
+      { immediate: true },
+    )
+  }
 
   function setMode(mode: ThemeMode) {
     prefs.value.mode = mode

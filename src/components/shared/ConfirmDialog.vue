@@ -17,7 +17,7 @@ import { confirmState, settleConfirm } from '@/composables/useConfirm'
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ confirmState.title }}</AlertDialogTitle>
-        <AlertDialogDescription v-if="confirmState.description">{{ confirmState.description }}</AlertDialogDescription>
+        <AlertDialogDescription v-if="confirmState.description" class="whitespace-pre-line">{{ confirmState.description }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel @click="settleConfirm(false)">{{ confirmState.cancelLabel }}</AlertDialogCancel>

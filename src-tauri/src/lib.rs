@@ -4,6 +4,7 @@ mod error;
 mod models;
 mod share;
 mod steps;
+mod system_bars;
 
 use tauri::Manager;
 
@@ -29,6 +30,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(share::init())
         .plugin(steps::init())
+        .plugin(system_bars::init())
         .invoke_handler(tauri::generate_handler![
             commands::app::app_info,
             commands::db::kv_load,
@@ -126,6 +128,7 @@ pub fn run() {
             commands::data::import_inspect,
             commands::data::import_apply,
             commands::app::share_text,
+            commands::app::system_bars_dark,
         ])
         .setup(|app| {
             log::info!(

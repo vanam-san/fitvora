@@ -10,6 +10,21 @@ from [fittrack](https://github.com/vanam-san/fittrack) at `b8136b8`, the source 
 
 Entries keep the paths of their time: user guide and screenshots were in `docs/`.
 
+## Uncommitted — fix: status bar icons, dashboard cards and the restore warning
+
+Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.
+
+- `A` `src-tauri/src/system_bars.rs`, `src-tauri/gen/android/app/src/main/java/dev/vanam/fitvora/SystemBarsPlugin.kt`; `M`
+  `src-tauri/{build.rs,src/lib.rs,src/commands/app.rs,capabilities/mobile.json}`, `src/stores/appearance.ts`, `src/services/db.ts`:
+  the icons of Android's bars follow the theme of the app. `enableEdgeToEdge` colours them once, for the theme of the phone, so
+  with the other theme only the coloured battery could be seen. They turn light while an overlay darkens the screen;
+  `src/components/layout/MobileDrawer.vue` darkens its own top edge to match.
+- `M` `src/components/dashboard/DashboardCard.vue`, `src/pages/dashboard/DashboardPage.vue`: name, value and buttons line up.
+- `M` `src/services/userData.ts`, `src/components/shared/ConfirmDialog.vue`, `src/pages/settings/DataSettings.vue`: a restore warns
+  that it replaces everything.
+- `M` `scripts/emulator-check.ts` (checks all three), tests, `README.md`; `A` `website/src/content/docs/start/features.md`; `M` the
+  website's pages and screenshots.
+
 ## Uncommitted — fix(history): keep the day as the text of a calendar button
 
 Its commit ID is assigned after this snapshot; reconcile this entry on the next refresh.

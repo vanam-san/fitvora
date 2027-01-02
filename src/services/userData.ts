@@ -65,16 +65,21 @@ async function replaceData(change: () => Promise<void>, message: string): Promis
   reloadWith(message)
 }
 
+/** Always asks, also when confirmations for deleting are turned off: nothing is merged. */
 export async function restoreBackup(confirm: Confirm, firstRun = false): Promise<void> {
   const source = await pickLocation([{ name: 'Backup', extensions: ['db'] }])
   if (!source) return
   const contents = describeBackup(await db.backupInspect(source))
   const ok = await confirm({
-    title: 'Restore this backup?',
+    title: firstRun ? 'Restore this backup?' : 'Replace everything with this backup?',
     description: firstRun
       ? `It has ${contents}.`
-      : `It has ${contents}. It replaces everything in the app, settings included. You can undo this once.`,
-    confirmLabel: 'Restore',
+      : [
+          'Everything now in Fitvora on this device will be deleted and replaced, settings included. Anything you added after this backup was made will be lost, unless it is also in the backup.',
+          `This backup has ${contents}.`,
+          'You can undo this once, in Settings → Your data.',
+        ].join('\n\n'),
+    confirmLabel: firstRun ? 'Restore' : 'Replace everything',
     destructive: !firstRun,
   })
   if (ok) await replaceData(() => db.backupRestore(source), 'Backup restored')

@@ -1,7 +1,7 @@
 use serde::Serialize;
 
 use crate::error::AppResult;
-use crate::share;
+use crate::{share, system_bars};
 
 /// Static information about the running application and host platform.
 #[derive(Debug, Clone, Serialize)]
@@ -37,4 +37,10 @@ pub fn app_info(app: tauri::AppHandle) -> AppInfo {
 #[tauri::command(async)]
 pub fn share_text(app: tauri::AppHandle, text: String) -> AppResult<()> {
     share::text(&app, &text)
+}
+
+/// Match the icons of Android's status and navigation bars to the theme of the app.
+#[tauri::command(async)]
+pub fn system_bars_dark(app: tauri::AppHandle, dark: bool) -> AppResult<()> {
+    system_bars::set_dark(&app, dark)
 }
