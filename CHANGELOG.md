@@ -10,6 +10,8 @@ projects' histories are in their own changelogs.
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-02
+
 ### Added
 
 - Fitvora for Windows and Linux. Restore the backup from your phone on the computer, or a computer's backup on your phone: it is the same file.
